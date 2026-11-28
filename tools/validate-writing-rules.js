@@ -92,6 +92,38 @@ const must = [
   ['b1u11', 'The club run has moved to Sunday. The park was wet. Runners arrive by nine. The place is the same.', 'reported statement'],
   ['b1u12', 'I am going to read a book. I am meeting a friend on Tuesday. The book might to take longer. If it is hard, I will try a short one.', 'base verb'],
   ['b1u12', 'I read a book. I meet a friend on Tuesday. It takes time. It is hard.', 'could not find an intention'],
+  ['b2u1', 'Ellie waited for a bus. She had already called a friend. She noticed a sign. She stopped. She met someone. She changed her routine.', 'past continuous'],
+  ['b2u1', 'Ellie was waiting for a bus. She called a friend. She noticed a sign. She stopped. She met someone. She changed her routine.', 'past perfect'],
+  ['b2u1', 'Ellie was waiting for a bus. She had went home. She noticed a sign. She stopped. She met someone. She changed her routine.', 'past participle'],
+  ['b2u2', 'Some visitors thought the hall would close. Lena said it would stay open. We will update the page. The sign will be ready soon. Thank you.', 'three reporting verbs'],
+  ['b2u2', 'Lena confirmed it. Priya asked where did the sign go. Tomas offered to make one. We will update the page. Thank you. Bye.', 'statement word order'],
+  ['b2u2', 'Lena confirmed it. Priya asked whether we need a sign. Tomas suggested to make one. We will update the page. Thank you. Bye.', 'suggested making'],
+  ['b2u2', 'Lena confirmed it. Priya asked whether we need a sign. Tomas offered making one. We will update the page. Thank you. Bye.', 'to + verb'],
+  ['b2u4', 'We changed the time. More people will come. We will check the entrance. We will collect feedback. Thank you.', 'could not find a passive form'],
+  ['b2u4', 'A new time has been approved. More people will come. The entrance should be checked. Feedback will be collected. Thank you.', 'expectation'],
+  ['b2u4', 'A new time has been approved. It is hoped that more people will come. We will check the entrance. We will collect feedback. Thank you.', 'modal passive'],
+  ['b2u4', 'A new time has be approved. It is hoped that more people will come. The entrance should be checked. Feedback will be collected. Thank you.', 'has / have been'],
+  ['b2u4', 'A new time has been approved. It is hoped that more people will come. The entrance should be check. Feedback will be collected. Thank you.', 'will be made'],
+  ['b2u5', 'We arrived late. If we would have checked the schedule, we would have left earlier. We might have caught a show if we had asked.', 'would” in the if-clause'],
+  ['b2u5', 'We arrived late. If we had checked the schedule, we would have left earlier. We left late.', 'twice'],
+  ['b2u5', 'We arrived late. If we had check the schedule, we would have left earlier. We might have caught a show if we had asked.', 'had check'],
+  ['b2u5', 'We arrived late. If we had checked the schedule, we would have went earlier. We might have caught a show if we had asked.', 'would have gone'],
+  ['b2u6', 'I wish our games night is closer. If only we’d asked people earlier. If we’d checked the timetable, we’d have more people now.', 'past form for the present'],
+  ['b2u6', 'Our games night is far. We should have asked people earlier. If we’d checked the timetable, we’d have more people now.', 'could not find a wish'],
+  ['b2u6', 'I wish our games night were closer. If only we had asked earlier. If we had checked the timetable, we would have asked earlier.', 'mixed conditional'],
+  ['b2u6', 'I wish our games night were closer. I wish I would have asked. If we’d checked the timetable, we’d have more people now.', 'had + past participle'],
+  ['b2u7', 'Someone must have dropped it. Ada might have returned it. It is in the library.', 'can’t have'],
+  ['b2u7', 'Someone must of dropped it. Ada might have returned it. It can’t have stayed in the bag.', 'must of'],
+  ['b2u7', 'It must have went. Ada might have returned it. It can’t have stayed in the bag.', 'must have gone'],
+  ['b2u7', 'Someone must have dropped it. Ada might have returned it. It mustn’t have stayed in the bag.', 'can’t have'],
+  ['b2u8', 'The concert will be at noon. Oak Hall is the venue. Maya runs the event. Doors open early.', 'two clauses'],
+  ['b2u8', 'The concert will be at noon. Oak Hall, that has a larger stage, is the venue. Maya, who runs the event, says tickets are valid. Doors open early.', 'Do not use “that”'],
+  ['b2u8', 'The concert will be at noon. Oak Hall, which has a larger stage, is the venue. Maya who runs the event says tickets are valid. Doors open early.', 'commas around'],
+  ['b2u10', 'Both clubs want the hall. The late booking caused problems. The art club needs time. We need a gap of twenty minutes. We can test it for a month.', 'it-cleft'],
+  ['b2u10', 'Both clubs want the hall. It was the late booking that caused problems. The art club needs time. We need a gap of twenty minutes. We can test it for a month.', 'what-cleft'],
+  ['b2u11', 'The reading group meets in a dark room. Last week we replaced a lamp. We also moved the shelves. Next week we will ask the group. Thank you.', 'have / get something done'],
+  ['b2u11', 'The reading group meets in a dark room. Last week we had a lamp replaced. We also moved the shelves. Next week we will ask the group. Thank you.', 'future form'],
+  ['b2u11', 'The reading group meets in a dark room. Last week we had a lamp replaced. Next week we’ll get the light check. Then we will ask the group.', 'past participle'],
   ['b2u1', 'a short text here', 'capital']
 ];
 must.forEach(([uid, text, expect]) => {
@@ -99,6 +131,21 @@ must.forEach(([uid, text, expect]) => {
   const p = u ? t(u.writing.free.prompt) : '';
   const msgs = WC.check(text, uid, p).filter(x => !x.ok).map(x => x.en).join(' | ');
   if (!msgs.toLowerCase().includes(expect.toLowerCase())) fail(uid + ' "' + text + '" should raise "' + expect + '" but got: ' + (msgs || '(nothing)'));
+});
+
+// 4. good answers (written differently from the app's examples) must raise NO tip — guards against false alarms
+const clean = [
+  ['b1u3', 'The train had already left. I had lost my ticket. I had met a friend. I had bought a drink.'],
+  ['b1u2', 'When I was young, I used to play outside every evening. We didn’t use to have a computer. These days I’m used to working with one. I’m not used to getting up early yet.'],
+  ['b2u5', 'We went hiking without a map and got lost. If we hadn’t left so late, we could have reached the hut before dark. We wouldn’t have been so cold if we’d brought warmer clothes. Next time we will plan the route first.'],
+  ['b2u6', 'I wish more people could join our chess club. I regret that we hadn’t advertised it sooner. If we had chosen a better day, we would have a bigger group now. Let’s move the meeting to Saturday.'],
+  ['b2u7', 'My umbrella is missing. The cloakroom is empty, so I must have left it on the train. Sam was with me, so he may have picked it up. It can’t have been stolen, because nobody knew it was there.'],
+  ['b2u11', 'Our club room is very cold in winter. Last month we got the windows repaired. We have also had a new heater installed. Next week we are going to have the carpet cleaned. In March we will ask members if the room feels warmer.']
+];
+clean.forEach(([uid, text]) => {
+  const u = Object.values(window.LEVEL_DATA).flatMap(l => l.units).find(x => x.id === uid);
+  const tips = WC.check(text, uid, u ? t(u.writing.free.prompt) : '').filter(x => !x.ok).map(x => x.en);
+  if (tips.length) fail(uid + ' good answer raised: ' + tips.join(' | '));
 });
 
 console.log((fails ? 'FAILED' : 'OK') + ' — ' + units + ' units checked, ' + ruled + ' with unit rules, ' + fails + ' failures');
