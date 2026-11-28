@@ -126,7 +126,7 @@ window.WRITING_RULES = window.WRITING_RULES || {};
     { test: PERFECT, ok: W('You used have / has + past participle.', 'คุณใช้ have / has + past participle แล้ว'), hint: W('I could not find have / has + past participle. Try “I have visited…”.', 'ไม่พบ have / has + past participle ลองเขียน “I have visited…”') },
     { test: /\b(never|ever)\b/i, ok: W('You used never or ever.', 'คุณใช้ never หรือ ever แล้ว'), hint: W('I could not find never or ever.', 'ไม่พบ never หรือ ever') }
   ], avoid: [
-    { test: /\b(have|has)\s+(went|saw|ate|did|took|came|wrote|bought)\b/i, hint: W('After have / has use the past participle: have gone, have seen, have eaten.', 'หลัง have / has ใช้ past participle: have gone, have seen, have eaten') }
+    { test: /\b(have|has)\s+(went|saw|ate|did|took|came|wrote)\b/i, hint: W('After have / has use the past participle: have gone, have seen, have eaten.', 'หลัง have / has ใช้ past participle: have gone, have seen, have eaten') }
   ] };
   R.a2u8 = { need: [
     { test: /\bthe\s+(\w{3,}est|most\s+\w+|best|worst|least\s+\w+|furthest|farthest)\b/i, ok: W('You used the + a superlative.', 'คุณใช้ the + superlative แล้ว'), hint: W('I could not find the + superlative. Try “the biggest”, “the most expensive”.', 'ไม่พบ the + superlative ลองเขียน “the biggest”, “the most expensive”') }
@@ -162,7 +162,8 @@ window.WRITING_RULES = window.WRITING_RULES || {};
   /* how many times a pattern is found in the text */
   const count = (re, t) => (t.match(new RegExp(re.source, 'gi')) || []).length;
   const TIME_PAST = /\b(yesterday|last\s+(?:week|month|year|night|summer|winter|spring|autumn|weekend|time|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\w+\s+ago|in\s+(?:19|20)\d\d)\b/i;
-  const WRONG_PP = '(?:went|saw|ate|did|took|came|wrote|bought|got|gave|left|forgot|lost|met|drank|swam|began|spoke|drove)';
+  /* simple-past forms that are NOT the past participle (left, lost, met, bought, got… are correct after have / had, so they are not listed) */
+  const WRONG_PP = '(?:went|saw|ate|did|took|came|wrote|gave|forgot|drank|swam|began|spoke|drove|rode|flew|wore|chose|broke|stole|threw|drew|fell|hid|knew|grew|ran|sang)';
 
   R.b1u1 = { need: [
     { test: t => count(PERFECT, t) >= 2, ok: W('You used the present perfect at least twice.', 'คุณใช้ present perfect อย่างน้อย 2 ประโยคแล้ว'), hint: W('I could not find two sentences with have / has + past participle. Try “I have visited…”, “I have never tried…”.', 'ไม่พบประโยค have / has + past participle ครบ 2 ประโยค ลองเขียน “I have visited…”, “I have never tried…”') },
@@ -260,5 +261,85 @@ window.WRITING_RULES = window.WRITING_RULES || {};
   ], avoid: [
     { test: new RegExp('\\b(?:might|may)\\s+(?:not\\s+)?(?:to|will|' + ING + ')\\b', 'i'), hint: W('After might / may use the base verb: it might rain (not “might to rain”).', 'หลัง might / may ใช้กริยาช่องเดียว: it might rain (ไม่ใช่ “might to rain”)') },
     { test: new RegExp('\\bgoing\\s+to\\s+' + ING + '\\b|\\bwill\\s+going\\b', 'i'), hint: W('After “going to” use the base verb: I am going to read. Do not mix will and going to.', 'หลัง “going to” ใช้กริยาช่องเดียว: I am going to read และไม่ใช้ will ปนกับ going to') }
+  ] };
+
+  /* ---------------- B2 ----------------
+     Only units whose grammar a rule can see (narrative tenses, reporting verbs, passive, third / mixed
+     conditionals, wish, modals of deduction, non-defining clauses, clefts, causative).
+     Units about meaning, audience or argument (3, 9, 12) use the universal checks only. */
+  const MOD = '(?:would|could|might|may|must|should|can[\'’]t|cannot|couldn[\'’]t|wouldn[\'’]t|mightn[\'’]t)';
+  const HAD_PP = new RegExp('\\b(?:had(?:n[\'’]t)?|[\'’]d)\\s+(?:(?:not|never|just|already|n[\'’]t|only)\\s+)*' + PP + '\\b', 'i');
+  const MODAL_HAVE_PP = new RegExp('\\b(?:would|could|might|wouldn[\'’]t|couldn[\'’]t|mightn[\'’]t)\\s+(?:(?:not|never|also|definitely|probably)\\s+)*have\\s+' + PP + '\\b|[\'’]d\\s+have\\s+' + PP + '\\b', 'i');
+  const MODAL_BASE = new RegExp('\\b(?:would|could|might|wouldn[\'’]t|couldn[\'’]t|mightn[\'’]t)\\s+(?:(?:not|never|also|definitely|probably)\\s+)*(?!have\\s+' + PP + '\\b)[a-z]+|[\'’]d\\s+(?!have\\s+' + PP + '\\b)[a-z]+', 'i');
+  const REPORTING = /\b(said|says|told|asked|confirmed|offered|explained|announced|added|suggested|mentioned|promised|agreed|denied|admitted|warned|claimed|reported|insisted|apologi[sz]ed|replied|answered|complained|recommended|reminded|invited|refused|thought|believed|argued)\b/gi;
+
+  R.b2u1 = { need: [
+    { test: /\b(?:was|were)\s+(?:not\s+|n['’]t\s+)?\w{2,}ing\b/i, ok: W('You used the past continuous to set the scene.', 'คุณใช้ past continuous เพื่อวางฉากแล้ว'), hint: W('I could not find the past continuous (was / were + verb-ing). Try “She was waiting for a bus.”', 'ไม่พบ past continuous (was / were + verb-ing) ลองเขียน “She was waiting for a bus.”') },
+    { test: HAD_PP, ok: W('You used the past perfect for something earlier.', 'คุณใช้ past perfect กับเหตุการณ์ที่เกิดก่อนแล้ว'), hint: W('I could not find the past perfect (had + past participle). Try “She had already called a friend.”', 'ไม่พบ past perfect (had + past participle) ลองเขียน “She had already called a friend.”') }
+  ], avoid: [
+    { test: new RegExp('\\bhad\\s+' + WRONG_PP + '\\b', 'i'), hint: W('After “had” use the past participle: had gone, had seen, had forgotten.', 'หลัง “had” ใช้ past participle: had gone, had seen, had forgotten') }
+  ] };
+  R.b2u2 = { need: [
+    { test: t => new Set((t.match(REPORTING) || []).map(x => x.toLowerCase())).size >= 3 || (t.match(REPORTING) || []).length >= 3, ok: W('You used at least three reporting verbs.', 'คุณใช้ reporting verb อย่างน้อย 3 ตัวแล้ว'), hint: W('I could not find three reporting verbs (said, confirmed, asked, offered…).', 'ไม่พบ reporting verb ครบ 3 ตัว (said, confirmed, asked, offered…)') }
+  ], avoid: [
+    { test: /\basked\s+(?:\w+\s+)?(?:what|where|when|why|how|who|which)\s+(?:do|does|did)\b/i, hint: W('In a reported question use statement word order: She asked where the shop was (not “where did the shop be”).', 'คำถามที่เล่าต่อใช้ลำดับคำแบบประโยคบอกเล่า: She asked where the shop was') },
+    { test: /\bsuggest(?:s|ed)?\s+to\s+[a-z]/i, hint: W('After “suggest” use -ing or that: She suggested making a sign (not “suggested to make”).', 'หลัง “suggest” ใช้ -ing หรือ that: She suggested making a sign (ไม่ใช่ “suggested to make”)') },
+    { test: new RegExp('\\b(?:promis|agre|offer|refus|threaten)\\w*\\s+' + ING + '\\b', 'i'), hint: W('After promise, agree, offer, refuse use to + verb: He offered to make one (not “offered making”).', 'หลัง promise, agree, offer, refuse ใช้ to + กริยา: He offered to make one (ไม่ใช่ “offered making”)') },
+    { test: /\bsaid\s+(?:me|him|her|us|them|you)\b/i, hint: W('Use “told” with a person (told me) and “said” without one (said that…).', 'ใช้ “told” กับคน (told me) และ “said” โดยไม่มีคน (said that…)') }
+  ] };
+  R.b2u4 = { need: [
+    { test: new RegExp('\\b' + BE + '\\s+(?:(?:not|also|now|already|formally|officially|n[\'’]t)\\s+)*' + PP + '\\b', 'i'), ok: W('You used a passive form to report a decision.', 'คุณใช้ passive รายงานการตัดสินใจแล้ว'), hint: W('I could not find a passive form. Try “A new time has been approved.”', 'ไม่พบ passive ลองเขียน “A new time has been approved.”') },
+    { test: /\bit\s+(?:is|was)\s+(?:hoped|expected|thought|believed|said|understood|reported|planned|agreed)\s+that\b|\b(?:is|are)\s+(?:expected|hoped|likely|thought|believed|planned|due|supposed|scheduled)\s+to\b/i, ok: W('You reported an expectation (“It is hoped that…”, “is expected to…”).', 'คุณรายงานสิ่งที่คาดหวังแล้ว (“It is hoped that…”, “is expected to…”)'), hint: W('I could not find an expectation. Try “It is hoped that…” or “… is expected to …”.', 'ไม่พบสิ่งที่คาดหวัง ลองเขียน “It is hoped that…” หรือ “… is expected to …”') },
+    { test: new RegExp('\\b(?:will|would|can|could|should|must|may|might|shall|needs?\\s+to|have\\s+to|has\\s+to|ought\\s+to)\\s+(?:(?:also|then|still|not|first)\\s+)*be\\s+' + PP + '\\b', 'i'), ok: W('You used a modal passive (will be…, should be…).', 'คุณใช้ modal passive แล้ว (will be…, should be…)'), hint: W('I could not find a modal passive. Try “Feedback should be collected.”', 'ไม่พบ modal passive ลองเขียน “Feedback should be collected.”') }
+  ], avoid: [
+    { test: /\b(?:will|would|can|could|should|must|may|might)\s+be\s+(?:make|do|check|collect|hold|send|give|take|approve|agree|improve|build|change|finish|complete|decide|open|close)\b/i, hint: W('After “will be / should be” use the past participle: will be made, should be collected.', 'หลัง “will be / should be” ใช้ past participle: will be made, should be collected') },
+    { test: /\b(?:has|have|had)\s+be\s+\w+ed\b|\b(?:has|have|had)\s+been\s+(?:approve|agree|decide|make|collect|build|change|hold|send|give|take|check)\b/i, hint: W('The present perfect passive is has / have been + past participle: has been approved.', 'present perfect passive คือ has / have been + past participle: has been approved') }
+  ] };
+  R.b2u5 = { need: [
+    { test: t => ifParts([t]).filter(x => HAD_PP.test(x)).length >= 2, ok: W('You used “if + had + past participle” at least twice.', 'คุณใช้ “if + had + past participle” อย่างน้อย 2 ครั้งแล้ว'), hint: W('I could not find “if + had + past participle” twice. Try “If we had checked the schedule, …”.', 'ไม่พบ “if + had + past participle” ครบ 2 ครั้ง ลองเขียน “If we had checked the schedule, …”') },
+    { test: t => count(MODAL_HAVE_PP, t) >= 2, ok: W('You used would / could / might have + past participle twice.', 'คุณใช้ would / could / might have + past participle ครบ 2 ครั้งแล้ว'), hint: W('I could not find would / could / might have + past participle twice. Try “we would have left earlier”.', 'ไม่พบ would / could / might have + past participle ครบ 2 ครั้ง ลองเขียน “we would have left earlier”') }
+  ], avoid: [
+    { test: t => ifParts([t]).some(x => /\bwould\b/i.test(x)), hint: W('Do not use “would” in the if-clause. Use “if + had + past participle”: If we had left earlier, we would have…', 'ในส่วน if ไม่ใช้ “would” ให้ใช้ “if + had + past participle”: If we had left earlier, we would have…') },
+    { test: new RegExp('\\bwould\\s+(?:not\\s+)?had\\b|\\b(?:would|could|might)\\s+(?:not\\s+)?have\\s+' + WRONG_PP + '\\b', 'i'), hint: W('After would / could / might have use the past participle: would have gone (not “would have went”).', 'หลัง would / could / might have ใช้ past participle: would have gone (ไม่ใช่ “would have went”)') },
+    { test: new RegExp('\\bif\\s+(?:\\w+\\s+)?had\\s+(?:go|see|eat|do|take|come|write|buy|get|give|leave|forget|check|ask|know|call|find|miss|catch|book)\\b', 'i'), hint: W('After “had” use the past participle: If we had checked (not “had check”).', 'หลัง “had” ใช้ past participle: If we had checked (ไม่ใช่ “had check”)') }
+  ] };
+  /* mixed conditional: if + had + participle with a present result, or a present / past-simple if with a “would have” result */
+  const mixedCond = (t, s) => s.some(x => {
+    const m = x.match(/\bif\b([^,.!?]*),\s*([^.!?]*)/i);
+    if (!m) return false;
+    const A = m[1], B = m[2], aPerf = HAD_PP.test(A), aPast = !aPerf && PAST.test(A);
+    return (aPerf && MODAL_BASE.test(B) && !MODAL_HAVE_PP.test(B)) || (aPast && MODAL_HAVE_PP.test(B));
+  });
+  R.b2u6 = { need: [
+    { test: /\bwish(?:es)?\b|\bif only\b/i, ok: W('You wrote a wish.', 'คุณเขียนความปรารถนาแล้ว'), hint: W('I could not find a wish. Try “I wish our games night were closer.”', 'ไม่พบความปรารถนา ลองเขียน “I wish our games night were closer.”') },
+    { test: new RegExp('\\bwish(?:es|ed)?\\s+(?:\\w+\\s+){0,3}?(?:had(?:n[\'’]t)?|[\'’]d)\\s+(?:not\\s+)?' + PP + '\\b|\\bif only\\s+(?:\\w+\\s*)?(?:had(?:n[\'’]t)?|[\'’]d)\\s+(?:not\\s+)?' + PP + '\\b|\\bregret(?:s|ted)?\\b|\\bshould(?:n[\'’]t)?\\s+have\\s+' + PP + '\\b', 'i'), ok: W('You wrote a past regret (wish / if only + had + past participle, or “I regret…”).', 'คุณเขียนความเสียดายในอดีตแล้ว (wish / if only + had + past participle)'), hint: W('I could not find a past regret. Try “If only we had asked earlier.”', 'ไม่พบความเสียดายในอดีต ลองเขียน “If only we had asked earlier.”') },
+    { test: mixedCond, ok: W('You wrote a mixed conditional (past cause, present result).', 'คุณเขียน mixed conditional แล้ว (เหตุในอดีต ผลในปัจจุบัน)'), hint: W('I could not find a mixed conditional. Try “If we had checked the timetable, we would have more people now.”', 'ไม่พบ mixed conditional ลองเขียน “If we had checked the timetable, we would have more people now.”') }
+  ], avoid: [
+    { test: /\bwish(?:es|ed)?\s+(?:I|we|you|they|he|she|it)\s+(?:am|is|are|can|will|have|has|do|does|know|go|live|get)\b|\bwish(?:es|ed)?\s+(?:[a-z'’-]+\s+){1,4}?(?:am|is|are|can|will|has|do|does)\b/i, hint: W('After “wish” use a past form for the present: I wish I knew (not “I wish I know”).', 'หลัง “wish” ใช้รูปอดีตสำหรับปัจจุบัน: I wish I knew (ไม่ใช่ “I wish I know”)') },
+    { test: /\bwish(?:es|ed)?\s+(?:\w+\s+)?(?:would|could)\s+have\b/i, hint: W('For a past regret use had + past participle: I wish I had asked (not “would have asked”).', 'ความเสียดายในอดีตใช้ had + past participle: I wish I had asked (ไม่ใช่ “would have asked”)') }
+  ] };
+  R.b2u7 = { need: [
+    { test: new RegExp('\\bmust\\s+have\\s+' + PP + '\\b', 'i'), ok: W('You used “must have” for a strong deduction.', 'คุณใช้ “must have” สำหรับการสรุปที่มั่นใจมากแล้ว'), hint: W('I could not find “must have” + past participle. Try “someone must have returned it.”', 'ไม่พบ “must have” + past participle ลองเขียน “someone must have returned it.”') },
+    { test: new RegExp('\\b(?:might|may|could)\\s+have\\s+' + PP + '\\b', 'i'), ok: W('You used “might have” for a possibility.', 'คุณใช้ “might have” สำหรับความเป็นไปได้แล้ว'), hint: W('I could not find “might have” + past participle. Try “she might have taken it.”', 'ไม่พบ “might have” + past participle ลองเขียน “she might have taken it.”') },
+    { test: new RegExp('\\b(?:can[\'’]t|cannot|can\\s+not|couldn[\'’]t)\\s+have\\s+' + PP + '\\b', 'i'), ok: W('You used “can’t have” for something impossible.', 'คุณใช้ “can’t have” สำหรับสิ่งที่เป็นไปไม่ได้แล้ว'), hint: W('I could not find “can’t have” + past participle. Try “it can’t have stayed in the bag.”', 'ไม่พบ “can’t have” + past participle ลองเขียน “it can’t have stayed in the bag.”') }
+  ], avoid: [
+    { test: new RegExp('\\b' + MOD + '\\s+have\\s+' + WRONG_PP + '\\b|\\b(?:must|might|may|could|can[\'’]t|should|would)\\s+(?:of|had)\\b', 'i'), hint: W('After must / might / can’t use “have” + past participle: must have gone (not “must of gone” or “must have went”).', 'หลัง must / might / can’t ใช้ “have” + past participle: must have gone (ไม่ใช่ “must of gone” หรือ “must have went”)') },
+    { test: /\bmust(?:n['’]t|\s+not)\s+have\b/i, hint: W('To say something was impossible, use “can’t have” + past participle (not “mustn’t have”).', 'การบอกว่าเป็นไปไม่ได้ ใช้ “can’t have” + past participle (ไม่ใช่ “mustn’t have”)') }
+  ] };
+  R.b2u8 = { need: [
+    { test: t => count(/,\s*(?:which|who|whose|where|when)\b/, t) >= 2, ok: W('You added two details with non-defining relative clauses.', 'คุณเพิ่มรายละเอียด 2 อย่างด้วย non-defining relative clause แล้ว'), hint: W('I could not find two clauses with “, which / , who …”. Try “Oak Hall, which has a larger stage, is the new venue.”', 'ไม่พบประโยคย่อยแบบ “, which / , who …” ครบ 2 ครั้ง ลองเขียน “Oak Hall, which has a larger stage, is the new venue.”') }
+  ], avoid: [
+    { test: /,\s*that\b/i, hint: W('Do not use “that” for extra information. Use which (things) or who (people): “Oak Hall, which has…”.', 'ข้อมูลเสริมไม่ใช้ “that” ให้ใช้ which (สิ่งของ) หรือ who (คน): “Oak Hall, which has…”') },
+    { test: (t, s) => s.some(x => /^(?:[A-Z][a-z]+\s+){1,2}(?:who|which|whose)\b/.test(x)) || /[a-z]\s+(?:[A-Z][a-z]+\s+){1,2}(?:who|which|whose)\s+[a-z]/.test(t), hint: W('Put commas around extra information about a name: “Maya, who runs the event, says…”.', 'ข้อมูลเสริมเกี่ยวกับชื่อให้ใส่ comma ครอบ: “Maya, who runs the event, says…”') }
+  ] };
+  R.b2u10 = { need: [
+    { test: (t, s) => s.some(x => !/\?\s*$/.test(x) && /\bit\s+(?:is|was|['’]s)\s+(?:not\s+)?(?:[a-z'’-]+\s+){1,7}?(?:that|who|which)\b/i.test(x)), ok: W('You used an it-cleft (It was … that …).', 'คุณใช้ it-cleft แล้ว (It was … that …)'), hint: W('I could not find an it-cleft. Try “It was the late booking that caused problems.”', 'ไม่พบ it-cleft ลองเขียน “It was the late booking that caused problems.”') },
+    { test: (t, s) => s.some(x => !/\?\s*$/.test(x) && /\bwhat\s+(?:[a-z'’-]+\s+){1,4}?(?:is|was|are|were)\b/i.test(x)), ok: W('You used a what-cleft (What we need is …).', 'คุณใช้ what-cleft แล้ว (What we need is …)'), hint: W('I could not find a what-cleft. Try “What we need is a gap between sessions.”', 'ไม่พบ what-cleft ลองเขียน “What we need is a gap between sessions.”') }
+  ] };
+  R.b2u11 = { need: [
+    { test: /\b(?:had|have|has|having|get|gets|got|getting)\s+(?:the\s+|a\s+|an\s+|our\s+|my\s+|their\s+|its\s+|his\s+|her\s+)?(?:[a-z'’-]+\s+){1,5}?(?:\w{3,}ed|replaced|fixed|repaired|cleaned|painted|installed|checked|moved|changed|renewed|built|made|done|cut|set|put|taken|given|sent|kept|held|sold|fitted|mended|serviced|tested)\b/i, ok: W('You used have / get + object + past participle.', 'คุณใช้ have / get + object + past participle แล้ว'), hint: W('I could not find have / get something done. Try “We had a broken lamp replaced.”', 'ไม่พบ have / get something done ลองเขียน “We had a broken lamp replaced.”') },
+    { test: /\b(?:will|['’]ll|going\s+to|shall)\s+(?:also\s+|then\s+)?(?:have|get)\b/i, ok: W('You used a future form for a service still to arrange.', 'คุณใช้รูปอนาคตกับบริการที่ยังต้องจัดแล้ว'), hint: W('I could not find a future form. Try “Next week we’ll get the light checked.”', 'ไม่พบรูปอนาคต ลองเขียน “Next week we’ll get the light checked.”') }
+  ], avoid: [
+    { test: /\bget\s+(?:the|a|an|our|my|their|his|her)\s+(?:[a-z'’-]+\s+)?(?:fix|repair|replace|check|clean|paint|install|change|move|renew|mend|service|test)\b/i, hint: W('With “get something done” use the past participle: get the light checked (not “get the light check”).', 'โครงสร้าง “get something done” ใช้ past participle: get the light checked (ไม่ใช่ “get the light check”)') }
   ] };
 })();
