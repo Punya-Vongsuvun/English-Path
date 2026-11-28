@@ -1802,7 +1802,8 @@ const BOOK = { A1: BOOK_A1, A2: BOOK_A2, B1: BOOK_B1 };
 const GIFT_STICKERS = ['🦄', '🐼', '🦊', '🐬', '🚀', '🌈', '🍦', '🎈', '🐢', '🦋', '🍉', '🎸', '🏝️', '🧸', '🪁', '🐙', '🦁', '🍩', '⛵', '🌻'];
 const MASCOT = [
   { at: 0, name: 'Egg' }, { at: 8, name: 'Cracking egg' }, { at: 25, name: 'Hatchling' },
-  { at: 55, name: 'Chick' }, { at: 100, name: 'Young bird' }, { at: 150, name: 'Star bird' }, { at: 250, name: 'Super star bird' }
+  { at: 55, name: 'Chick' }, { at: 100, name: 'Young bird' }, { at: 150, name: 'Star bird' }, { at: 250, name: 'Super star bird' },
+  { at: 400, name: 'Star explorer' }
 ];
 const mascotStage = n => MASCOT.reduce((s, m, i) => n >= m.at ? i : s, 0);
 
@@ -1966,6 +1967,25 @@ function mascotSvg(stage) {
     + `<ellipse cx="60" cy="66" rx="34" ry="38" fill="${body}"/><ellipse cx="60" cy="80" rx="22" ry="20" fill="${belly}"/>`
     + `<path d="M50 32 C44 22 50 16 53 13 C56 22 55 28 50 32Z M60 30 C55 18 61 11 64 8 C67 18 66 25 60 30Z M70 32 C69 24 74 18 78 16 C80 24 76 29 70 32Z" fill="${dark}"/>`
     + eyes(56, 5, 12) + beak(65) + cheeks(70) + feet;
+  else if (stage === 7) s = `
+    <circle cx="60" cy="60" r="54" fill="#dbeafe"/>
+    <path d="M9 83C25 51 91 28 109 43c15 13-15 45-50 54C32 104 10 99 9 89" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/>
+    <path d="M13 34l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM103 16l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM108 74l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#fbbf24"/>
+    <ellipse cx="60" cy="111" rx="28" ry="4" fill="#312e81" opacity=".14"/>
+    <path d="M83 78l22 16-22 5z" fill="#4338ca"/>
+    <path d="M33 63Q19 61 12 48Q10 69 32 82ZM87 63q14-2 21-15 2 21-20 34Z" fill="#6366f1"/>
+    <ellipse cx="60" cy="66" rx="35" ry="39" fill="#8b7cf8"/>
+    <ellipse cx="60" cy="80" rx="23" ry="21" fill="#ece9ff"/>
+    <path d="M50 33c-7-9-4-17 0-22 5 7 6 14 0 22zm20 0c-1-8 4-14 8-16 2 7-1 13-8 16z" fill="#6366f1"/>
+    <path d="M60 5l4 10 11 1-8 7 2 10-9-5-9 5 2-10-8-7 11-1z" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="48" cy="56" r="5" fill="#1f2040"/>
+    <circle cx="72" cy="56" r="5" fill="#1f2040"/>
+    <circle cx="49.5" cy="54.5" r="1.9" fill="#fff"/>
+    <circle cx="73.5" cy="54.5" r="1.9" fill="#fff"/>
+    <circle cx="40" cy="69" r="5" fill="#fb7185" opacity=".45"/>
+    <circle cx="80" cy="69" r="5" fill="#fb7185" opacity=".45"/>
+    <path d="M53 64h14l-7 9zM46 103l-6 7h12zM74 103l-6 7h12z" fill="#f59e0b"/>
+    <path d="M60 82l2 4 5 1-3 3v5l-4-2-4 2v-5l-3-3 5-1z" fill="#3b82f6"/>`;
   else s = sh + '<path d="M92 84 L114 98 L90 100Z" fill="#3b82f6"/><ellipse cx="18" cy="74" rx="10" ry="19" fill="#3b82f6" transform="rotate(16 18 74)"/><ellipse cx="102" cy="74" rx="10" ry="19" fill="#3b82f6" transform="rotate(-16 102 74)"/>'
     + `<ellipse cx="60" cy="66" rx="35" ry="39" fill="${body}"/><ellipse cx="60" cy="80" rx="23" ry="21" fill="${belly}"/>`
     + `<path d="M50 32 C44 22 50 16 53 13 C56 22 55 28 50 32Z M70 32 C69 24 74 18 78 16 C80 24 76 29 70 32Z" fill="#3b82f6"/>`

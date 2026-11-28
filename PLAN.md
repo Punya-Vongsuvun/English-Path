@@ -63,7 +63,7 @@
 |---|---|---|
 | 1 | โครงแอป, เลือกเสียง, ทดสอบไมค์, สอบวัดระดับ, Home/Learn/Review/Profile, Backup/Restore, Dark mode, นับเวลาเรียน + Streak | ✅ เสร็จ ผู้ใช้ตรวจบน iPhone แล้ว |
 | 2 | เนื้อหา A1–A2: Unit ละ ฟัง/อ่าน/เขียน/พูด/คำศัพท์ + ระบบทบทวนคำศัพท์ (Spaced Repetition) + **สอบเลื่อนระดับ** + ของสะสม/โหมด Kid | ✅ อนุมัติแผนแล้ว (ดูข้อ 8) — ขั้น 2a ✅ เสร็จ · ขั้น 2b ✅ เสร็จ · ขั้น 2c ✅ เสร็จ (ตรวจในเบราว์เซอร์จำลอง iPhone/iPad) ⏳ ผู้ใช้ทดลองบนเครื่องจริง · ถัดไป: เฟส 3 (B1–B2) |
-| 3 | เนื้อหา B1–B2 | ⏳ กำลังทำ — ขั้น 3a (B1) ทำแล้ว Unit 1–8 (ดูข้อ 8.15) · ที่เหลือ: B1 Unit 9–12, คลังข้อสอบ B1, มาสคอตขั้นใหม่, แล้วขั้น 3b (B2) |
+| 3 | เนื้อหา B1–B2 | ✅ ขั้น 3a (B1) ครบและตรวจบนจอจำลองแล้ว (ดูข้อ 8.15) · ⏳ ผู้ใช้ทดสอบไมค์และเสียงจริง · ขั้น 3b (B2) รอ |
 | 4 | เนื้อหา C1–C2 | รอ |
 | 5 (ไม่บังคับ) | ตรวจการออกเสียงละเอียด / AI ตรวจงานเขียน (มีค่าใช้จ่าย) | รอ — ต้องถามก่อน |
 
@@ -194,10 +194,12 @@
 - **เลขดาวต่อ Unit:** สูงสุด 13 (Speaking ได้ 1 ดาว) — แก้แล้วใน `app.js` (`UNIT_MAX_STARS`)
 - **คำศัพท์ A1/A2:** แก้คำเฉพาะ/ไม่เป็นสากลแล้ว (baht→dollar, portion→plate, volunteer→team, refund→change, feast→cake, climate→tree) · `volunteer` ให้ใส่ใน B1 Unit 9 (Community), `refund` อยู่ใน B1 Unit 8 แล้ว
 
-**หัวข้อ B1:** 1 Life Experiences · present perfect vs past simple ✅ · 2 Habits & Routines · used to/be used to ✅ · 3 Travel Stories · past perfect ✅ · 4 Health & Lifestyle · present perfect continuous ✅ · 5 Work & Careers · must/have to/allowed to ✅ · 6 Education & Learning · gerund vs infinitive ✅ · 7 Media & Technology · passive ✅ · 8 Money & Shopping · second conditional ✅ · 9 Community & Relationships · relative clauses (who/which/that/where) ⏳ · 10 Food & Culture · quantifiers, too/enough, so/such ⏳ · 11 News & Events · reported speech ⏳ · 12 Plans & Dreams · future forms, modals of probability ⏳
+**หัวข้อ B1:** 1 Life Experiences · present perfect vs past simple ✅ · 2 Habits & Routines · used to/be used to ✅ · 3 Travel Stories · past perfect ✅ · 4 Health & Lifestyle · present perfect continuous ✅ · 5 Work & Careers · must/have to/allowed to ✅ · 6 Education & Learning · gerund vs infinitive ✅ · 7 Media & Technology · passive ✅ · 8 Money & Shopping · second conditional ✅ · 9 Community & Relationships · relative clauses (who/which/that/where) ✅ · 10 Food & Culture · quantifiers, too/enough, so/such ✅ · 11 News & Events · reported speech ✅ · 12 Plans & Dreams · future forms, modals of probability ✅
 **หัวข้อ B2 (ยังไม่ทำ):** 1 Life Changes · narrative tenses · 2 Communication · reported speech + reporting verbs · 3 Work & Leadership · future continuous/future perfect · 4 Society & Change · passive (ขั้นสูง) · 5 Regrets & Choices · third conditional · 6 Wishes & Hopes · wish/if only, mixed conditionals · 7 Guesses & Deductions · modals of deduction (past) · 8 Media & News · non-defining relative clauses · 9 Environment & Global Issues · although/despite/whereas · 10 Opinions & Debate · cleft sentences · 11 Health & Wellbeing · causative have/get something done · 12 Culture & Identity · gerund/infinitive ขั้นสูง, linking words (รายการนี้อยู่ใน `COMING_UNITS.B2` ใน `app.js` เพื่อแสดง "Coming soon")
 
 **ทำแล้ว (ขั้น 3a ชุด 1–2):** `levels/b1.js` Unit 1–8 · `index.html` โหลด b1.js · `app.js`: สติกเกอร์ B1 12 ใบ (`BOOK_B1`, สมุดนับตามจำนวน Unit ที่มีจริง), เหรียญ B1 Champion, `UNIT_MAX_STARS = 13`, `COMING_UNITS.B2`, เวอร์ชัน 3.0.0 (Phase 3a) · ตรวจแล้ว: syntax, ตัวตรวจข้อมูล (4 ตัวเลือกไม่ซ้ำ, เฉลยสองภาษา, ตัวอย่างประโยคมีคำศัพท์, จำนวนบรรทัดไทย/อังกฤษตรงกัน), เล่นบทอ่านครบ 100% บน iPhone/iPad
-**ยังไม่ได้ตรวจ/ค้าง:** บท Speaking และ Dictation (ต้องใช้ไมค์/เสียง — ผู้ใช้ทดสอบเอง), ตรวจข้อ 8.11 ครบหลังจบ 3a
-**ที่เหลือใน 3a:** (1) B1 Unit 9–12 (2) `LEVEL_DATA.B1.exam` ตามรูปแบบ `a2.js` (3) เหรียญ/มาสคอตขั้นใหม่ (เสนอภาพก่อน) (4) ตรวจข้อ 8.11 และอัปเดตสถานะ · **ขั้น 3b:** `levels/b2.js` Unit 1–12 + คลังข้อสอบ B2 + สติกเกอร์ `BOOK_B2` + เหรียญ B2 Champion + มาสคอตขั้นใหม่
+**ทำแล้ว (ขั้น 3a ส่วนที่เหลือ):** B1 Unit 9–12 (มี `volunteer` ใน Unit 9) · คลังข้อสอบ B1 ครบตามจำนวนที่ตกลง · Pip ขั้น 8 “Star explorer” ที่ 400 ดาว ใช้ภาพ SVG ที่ผู้ใช้อนุมัติ
+**ผลตรวจขั้น 3a:** `node tools/validate-level.js B1 --require-exam` ได้ OK (12 Unit, 0 errors, 0 warnings) · Chromium จำลองจอ iPhone 390×844 และ iPad 820×1180 เปิดหน้าที่เกี่ยวข้อง ทำบทเรียนใหม่ครบ 20 บทต่อจอ คะแนนและดาวถูกต้อง ตรวจภาษาช่วยทั้ง 6 ข้อ ทำข้อสอบ B1 ได้ 40/40 ปลดล็อก B2 ได้ถ้วยและเหรียญ ตรวจข้อมูลตัวอย่างจากเฟส 1, Backup → Restore แบบข้อความ, ลิงก์ในหน้าที่ทดสอบ และ Pip ที่ 399/400 ดาว
+**รอตรวจบนเครื่องจริง:** ไมค์ การอัดเสียง และเสียงอ่าน (รวม Dictation และ Speaking) ให้ผู้ใช้ทดสอบ
+**ขั้น 3b:** `levels/b2.js` Unit 1–12 + คลังข้อสอบ B2 + สติกเกอร์ `BOOK_B2` + เหรียญ B2 Champion + มาสคอตขั้นใหม่
 **ค้างอื่น (ไม่ได้สั่งให้ทำในเฟสนี้):** สถิติ Profile ตามข้อ 8.7 (ดาวรวม, คำที่เรียน/จำแม่น, คะแนนเฉลี่ย, กราฟ 7 วัน) — ผู้ใช้เลือกทำเป็นขั้นเล็กแยกหลัง B1 หรือ B2
