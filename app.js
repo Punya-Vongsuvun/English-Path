@@ -810,6 +810,7 @@ const INSTR = {
   meaningType: { en: 'Type the English word for this meaning.', th: 'พิมพ์คำภาษาอังกฤษที่มีความหมายนี้' },
   order: { en: 'Tap the words in the correct order.', th: 'แตะคำเพื่อเรียงเป็นประโยคที่ถูกต้อง' },
   translate: { en: 'Translate into English.', th: 'แปลประโยคนี้เป็นภาษาอังกฤษ' },
+  pickWord: { en: 'Choose the English word for this meaning.', th: 'เลือกคำภาษาอังกฤษที่มีความหมายตรงกัน' },
   tf: { en: 'True or false?', th: 'จริงหรือเท็จ?' },
   listenQ: { en: 'Listen, then answer.', th: 'ฟังแล้วตอบคำถาม' },
   readQ: { en: 'Read the text, then answer.', th: 'อ่านบทความแล้วตอบคำถาม' }
@@ -821,6 +822,75 @@ const TXT = {
   transLabel: { en: 'Short summary', th: 'คำแปลภาษาไทย' },
   freeWrite: { en: 'Write your answer on paper or here. Then check the example.', th: 'เขียนคำตอบของคุณ (บนกระดาษหรือในช่องนี้) แล้วดูตัวอย่างคำตอบ' },
   checklist: { en: 'Check your own writing:', th: 'ตรวจงานเขียนของคุณเอง:' }
+};
+/* Standard study guidance shown before every lesson (en / th) */
+const G = (en, th) => ({ en, th });
+const SKILL_GUIDE = {
+  vocab: {
+    how: [
+      G('Look at each card: the picture, the word and the example sentence.', 'ดูบัตรคำทีละใบ: ภาพ คำศัพท์ และประโยคตัวอย่าง'),
+      G('Tap the speaker. Listen, then say the word aloud 2–3 times.', 'แตะลำโพงเพื่อฟัง แล้วพูดตามออกเสียง 2–3 ครั้ง'),
+      G('Read the meaning and the example. Try to make your own sentence.', 'อ่านความหมายและประโยคตัวอย่าง ลองแต่งประโยคของตัวเอง'),
+      G('In the test you choose meanings, fill in sentences and type words you hear.', 'ในแบบทดสอบจะต้องเลือกความหมาย เติมประโยค และพิมพ์คำที่ได้ยิน')
+    ],
+    tips: [
+      G('Learn words inside sentences, not alone. Sentences help you remember.', 'จำคำศัพท์ในประโยค ไม่ใช่จำคำเดี่ยวๆ จะจำได้ดีกว่า'),
+      G('Your new words come back in the Review tab after 1, 2, 4, 7, 15 and 30 days.', 'คำใหม่จะกลับมาให้ทบทวนในแท็บ Review หลัง 1, 2, 4, 7, 15 และ 30 วัน')
+    ]
+  },
+  listening: {
+    how: [
+      G('Press Play. You can listen as many times as you like. Use Slow if it is too fast.', 'กด Play ฟังได้ไม่จำกัดครั้ง ถ้าเร็วไปให้กด Slow'),
+      G('First listen for the gist: who is talking, and about what?', 'ฟังครั้งแรกเอาใจความ: ใครคุยกัน เรื่องอะไร'),
+      G('Listen again for details: names, numbers, places, jobs.', 'ฟังอีกครั้งเพื่อจับรายละเอียด: ชื่อ ตัวเลข สถานที่ อาชีพ'),
+      G('In the test, read the question first, then listen again if you need to.', 'ตอนทดสอบ ให้อ่านคำถามก่อน แล้วฟังซ้ำได้ถ้าต้องการ')
+    ],
+    tips: [
+      G('You do not need to understand every word. Find the key words.', 'ไม่ต้องเข้าใจทุกคำ ให้จับคำสำคัญ'),
+      G('Names and numbers are strong clues for the answer.', 'ชื่อและตัวเลขเป็นเบาะแสสำคัญของคำตอบ')
+    ]
+  },
+  reading: {
+    how: [
+      G('Read the title and the first sentence to find the topic.', 'อ่านชื่อเรื่องและประโยคแรกเพื่อหาหัวข้อ'),
+      G('Read the whole text once without stopping to get the main idea.', 'อ่านทั้งหมดรอบแรกโดยไม่หยุด เพื่อจับใจความหลัก'),
+      G('Read again and look for details. Tap any word to hear it.', 'อ่านอีกรอบเพื่อหารายละเอียด แตะคำไหนก็ได้เพื่อฟังเสียง'),
+      G('For each question, find the sentence in the text that gives the answer.', 'แต่ละข้อ ให้หาประโยคในบทอ่านที่เป็นคำตอบ')
+    ],
+    tips: [
+      G('Most short texts have: a title, an opening sentence (the topic), detail sentences and an ending.', 'ข้อความสั้นส่วนใหญ่ประกอบด้วย: ชื่อเรื่อง ประโยคเปิด (บอกหัวข้อ) ประโยครายละเอียด และประโยคปิด'),
+      G('True / False: one wrong word makes a sentence false. Check every word.', 'ข้อจริง/เท็จ: ผิดแค่คำเดียวประโยคก็เป็นเท็จ ให้ตรวจทุกคำ')
+    ]
+  },
+  writing: {
+    how: [
+      G('Read the grammar patterns and the example sentences above.', 'อ่านรูปแบบไวยากรณ์และประโยคตัวอย่างด้านบน'),
+      G('In the test you fill in words, put words in order and translate into English.', 'ในแบบทดสอบจะต้องเติมคำ เรียงคำ และแปลเป็นภาษาอังกฤษ'),
+      G('Typed answers are checked automatically. Spelling counts.', 'คำตอบที่พิมพ์จะตรวจอัตโนมัติ และการสะกดมีผล'),
+      G('The free-writing task is not scored: write, then compare with the example and check your own work.', 'งานเขียนอิสระไม่นับคะแนน: เขียนเสร็จแล้วเทียบกับตัวอย่างและตรวจงานตัวเอง')
+    ],
+    tips: [
+      G('English word order: Subject – Verb – the rest. Example: I am a student.', 'ลำดับคำในภาษาอังกฤษ: ประธาน – กริยา – ส่วนที่เหลือ เช่น I am a student.'),
+      G('Before you finish, check: capital letter, spelling, verb (am / is / are, have / has), full stop.', 'ก่อนส่งงาน ตรวจ: ตัวพิมพ์ใหญ่ การสะกด กริยา (am / is / are, have / has) และจุด')
+    ]
+  },
+  speaking: {
+    how: [
+      G('Listen to the sentence, then say it aloud.', 'ฟังประโยค แล้วพูดตามออกเสียง'),
+      G('Tap Speak: the app shows which words it heard (an estimate).', 'แตะ Speak: แอปจะแสดงว่าได้ยินคำไหนบ้าง (เป็นค่าประมาณ)'),
+      G('Or tap Record, then play your voice and compare it with the original.', 'หรือแตะ Record แล้วเล่นเสียงของคุณเทียบกับเสียงต้นฉบับ'),
+      G('Finish all the sentences and the question to pass this lesson.', 'ทำครบทุกประโยคและคำถามเพื่อผ่านบทนี้')
+    ],
+    tips: [
+      G('Speak slowly and clearly first. Speed comes later.', 'พูดช้าๆ ให้ชัดก่อน ความเร็วค่อยตามมา'),
+      G('Stress the important words and copy the rhythm of the voice.', 'เน้นเสียงคำสำคัญและเลียนจังหวะของเสียงต้นฉบับ')
+    ]
+  }
+};
+const TEST_INFO = {
+  test: G('After the learning part there is a short test. You see straight away if each answer is right, and at the end you get all the correct answers with reasons. When you come back to this lesson you study first, and the test has new questions.',
+    'หลังส่วนเรียนจะมีแบบทดสอบสั้นๆ ตอบแต่ละข้อแล้วรู้ผลทันที และเมื่อจบจะเฉลยทุกข้อพร้อมเหตุผล เมื่อกลับมาทำบทนี้อีกครั้งต้องเรียนก่อน และข้อสอบจะเป็นชุดใหม่'),
+  speaking: G('Speaking is practice, so there is no test and no score. Finish all the sentences to pass.', 'การพูดเป็นการฝึก จึงไม่มีข้อสอบและไม่มีคะแนน ทำครบทุกประโยคก็ผ่าน')
 };
 const tr = (o, lang) => (o && typeof o === 'object' && !Array.isArray(o)) ? (o[lang] ?? o.en) : o;
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -927,56 +997,89 @@ function bindPlayer(root, text) {
 const bottomHtml = (label, disabled) => `<div class="sticky-bottom" data-bottom><button class="btn" data-next ${disabled ? 'disabled' : ''}>${label}</button></div>`;
 
 /* ---------- Build the steps of a lesson (stored so a resumed lesson is identical) ---------- */
-function mcFromData(q, ctx, instr) {
-  if (q.t === 'tf') return { k: 'mc', score: 1, ctx, instr: 'tf', q: q.q, options: [{ en: 'True', th: 'จริง' }, { en: 'False', th: 'เท็จ' }], a: q.a ? 0 : 1 };
-  const idx = shuffle(q.o.map((_, i) => i));
-  return { k: 'mc', score: 1, ctx, instr, q: q.q, options: idx.map(i => q.o[i]), a: idx.indexOf(q.a) };
+function pickFresh(pool, n, rec, tag) {
+  // Draw n ids that were not used in earlier attempts; never repeat the previous attempt's set.
+  rec.seen = rec.seen || {}; rec.last = rec.last || {};
+  const seen = new Set(rec.seen[tag] || []), last = new Set(rec.last[tag] || []);
+  n = Math.min(n, pool.length);
+  const unused = pool.filter(id => !seen.has(id));
+  let chosen;
+  if (unused.length >= n) chosen = shuffle(unused).slice(0, n);
+  else {
+    chosen = unused.concat(shuffle(pool.filter(id => seen.has(id) && !last.has(id)))).slice(0, n);
+    if (chosen.length < n) chosen = chosen.concat(shuffle(pool.filter(id => !chosen.includes(id))).slice(0, n - chosen.length));
+    rec.seen[tag] = [];
+  }
+  rec.seen[tag] = (rec.seen[tag] || []).concat(chosen);
+  rec.last[tag] = chosen;
+  return chosen;
 }
-function buildSteps(unit, skill) {
-  const S = [];
+const numOf = id => parseInt(id.slice(1), 10);
+function mcFromData(q, ctx, instr) {
+  if (q.t === 'tf') return { k: 'mc', score: 1, ctx, instr: 'tf', q: q.q, options: [{ en: 'True', th: 'จริง' }, { en: 'False', th: 'เท็จ' }], a: q.a ? 0 : 1, why: q.why };
+  const idx = shuffle(q.o.map((_, i) => i));
+  return { k: 'mc', score: 1, ctx, instr, q: q.q, options: idx.map(i => q.o[i]), a: idx.indexOf(q.a), why: q.why };
+}
+const DICT_WHY = { en: 'Write exactly the words you hear. Check each word and its spelling.', th: 'เขียนคำที่ได้ยินให้ตรงทุกคำ และตรวจการสะกด' };
+function buildSteps(unit, skill, rec) {
+  const learn = [{ k: 'brief' }];
+  const test = [];
+  const extra = [];
   if (skill === 'vocab') {
-    const ids = unit.vocab.map((_, i) => i);
-    ids.forEach(wi => S.push({ k: 'card', wi }));
-    const pool = shuffle(ids);
-    pool.slice(0, 8).forEach(wi => {
-      const w = unit.vocab[wi];
-      const others = shuffle(ids.filter(i => i !== wi)).slice(0, 3);
-      const all = shuffle([wi, ...others]);
-      S.push({ k: 'mc', score: 1, instr: 'meaning', word: w.w, options: all.map(i => ({ en: unit.vocab[i].en, th: unit.vocab[i].th })), a: all.indexOf(wi) });
+    const V = unit.vocab, ids = V.map((_, i) => i);
+    ids.forEach(wi => learn.push({ k: 'card', wi }));
+    const four = wi => shuffle([wi, ...shuffle(ids.filter(i => i !== wi)).slice(0, 3)]);
+    pickFresh(ids.map(i => 'm' + i), 6, rec, 'vm').map(numOf).forEach(wi => {
+      const w = V[wi], all = four(wi);
+      test.push({ k: 'mc', score: 1, instr: 'meaning', word: w.w, wi, options: all.map(i => ({ en: V[i].en, th: V[i].th })), ow: all.map(i => V[i].w), a: all.indexOf(wi),
+        why: { en: `“${w.w}” means: ${w.en}. Example: ${w.ex}`, th: `“${w.w}” แปลว่า “${w.th}” ตัวอย่าง: ${w.ex} (${w.exTh})` } });
     });
-    shuffle(ids).filter(wi => blankSentence(unit.vocab[wi].ex, unit.vocab[wi].w)).slice(0, 6).forEach(wi => {
-      const w = unit.vocab[wi];
-      const others = shuffle(ids.filter(i => i !== wi)).slice(0, 3);
-      const all = shuffle([wi, ...others]);
-      S.push({ k: 'mc', score: 1, instr: 'fill', blank: 1, q: blankSentence(w.ex, w.w), options: all.map(i => unit.vocab[i].w), a: all.indexOf(wi) });
+    pickFresh(ids.map(i => 'p' + i), 4, rec, 'vp').map(numOf).forEach(wi => {
+      const w = V[wi], all = four(wi);
+      test.push({ k: 'mc', score: 1, instr: 'pickWord', q: { en: w.en, th: w.th }, wi, options: all.map(i => V[i].w), a: all.indexOf(wi),
+        why: { en: `“${w.w}” means: ${w.en}.`, th: `“${w.w}” แปลว่า “${w.th}”` } });
     });
-    shuffle(ids).slice(0, 6).forEach(wi => S.push({ k: 'type', score: 1, instr: 'dictWord', audioText: unit.vocab[wi].w, answers: [unit.vocab[wi].w] }));
-  } else if (skill === 'listening') {
-    const l = unit.listening;
-    S.push({ k: 'intro', ctx: 'listening' });
-    l.questions.forEach(q => S.push(mcFromData(q, 'listening', 'listenQ')));
-    l.dictation.forEach(s => S.push({ k: 'type', score: 1, instr: 'dictSent', audioText: s, answers: [s] }));
-    S.push({ k: 'wrap', ctx: 'listening' });
-  } else if (skill === 'reading') {
-    const r = unit.reading;
-    S.push({ k: 'intro', ctx: 'reading' });
-    r.questions.forEach(q => S.push(mcFromData(q, 'reading', 'readQ')));
-    S.push({ k: 'wrap', ctx: 'reading' });
+    pickFresh(ids.filter(i => blankSentence(V[i].ex, V[i].w)).map(i => 'f' + i), 5, rec, 'vf').map(numOf).forEach(wi => {
+      const w = V[wi], all = four(wi);
+      test.push({ k: 'mc', score: 1, instr: 'fill', blank: 1, wi, q: blankSentence(w.ex, w.w), options: all.map(i => V[i].w), a: all.indexOf(wi),
+        why: { en: `The full sentence is “${w.ex}”. “${w.w}” means ${w.en}.`, th: `ประโยคเต็มคือ “${w.ex}” (${w.exTh}) คำว่า “${w.w}” แปลว่า ${w.th}` } });
+    });
+    pickFresh(ids.map(i => 'd' + i), 5, rec, 'vd').map(numOf).forEach(wi => {
+      const w = V[wi];
+      test.push({ k: 'type', score: 1, instr: 'dictWord', audioText: w.w, answers: [w.w],
+        why: { en: `The word is spelled “${w.w}”. Listen again and check each letter.`, th: `คำนี้สะกดว่า “${w.w}” ฟังอีกครั้งและตรวจทีละตัวอักษร` } });
+    });
+  } else if (skill === 'listening' || skill === 'reading') {
+    const l = unit[skill];
+    learn.push({ k: 'intro', ctx: skill });
+    pickFresh(l.questions.map((_, i) => 'q' + i), 5, rec, 'q').map(numOf).sort((x, y) => x - y)
+      .forEach(i => test.push(mcFromData(l.questions[i], skill, skill === 'listening' ? 'listenQ' : 'readQ')));
+    if (skill === 'listening') {
+      pickFresh(l.dictation.map((_, i) => 'd' + i), 2, rec, 'd').map(numOf).sort((x, y) => x - y)
+        .forEach(i => test.push({ k: 'type', score: 1, instr: 'dictSent', audioText: l.dictation[i], answers: [l.dictation[i]], why: DICT_WHY }));
+    }
+    extra.push({ k: 'wrap', ctx: skill });
   } else if (skill === 'writing') {
     const w = unit.writing;
-    w.fills.forEach(f => S.push({ k: 'type', score: 1, instr: 'typeFill', blank: 1, q: f.q, answers: f.a }));
-    w.orders.forEach(o => S.push({ k: 'order', score: 1, instr: 'order', words: shuffle(o.s.split(' ')), answer: o.s, th: o.th }));
-    w.translate.forEach(t => S.push({ k: 'type', score: 1, instr: 'translate', stim: t.th, answers: t.a }));
-    S.push({ k: 'free', prompt: w.free.prompt, sample: w.free.sample, checklist: w.free.checklist });
+    pickFresh(w.fills.map((_, i) => 'f' + i), 4, rec, 'wf').map(numOf).sort((x, y) => x - y)
+      .forEach(i => test.push({ k: 'type', score: 1, instr: 'typeFill', blank: 1, q: w.fills[i].q, answers: w.fills[i].a, why: w.fills[i].why }));
+    pickFresh(w.orders.map((_, i) => 'o' + i), 2, rec, 'wo').map(numOf).sort((x, y) => x - y)
+      .forEach(i => test.push({ k: 'order', score: 1, instr: 'order', words: shuffle(w.orders[i].s.split(' ')), answer: w.orders[i].s, th: w.orders[i].th, why: w.orders[i].why }));
+    pickFresh(w.translate.map((_, i) => 't' + i), 2, rec, 'wt').map(numOf).sort((x, y) => x - y)
+      .forEach(i => test.push({ k: 'type', score: 1, instr: 'translate', stim: w.translate[i].th, answers: w.translate[i].a, why: w.translate[i].why }));
+    extra.push({ k: 'free', prompt: w.free.prompt, sample: w.free.sample, checklist: w.free.checklist });
   } else if (skill === 'speaking') {
-    unit.speaking.sentences.forEach((s, i) => S.push({ k: 'speak', sentence: s, n: i + 1, of: unit.speaking.sentences.length }));
-    S.push({ k: 'speakq', q: unit.speaking.question.q, sample: unit.speaking.question.sample });
+    unit.speaking.sentences.forEach((s, i) => test.push({ k: 'speak', sentence: s, n: i + 1, of: unit.speaking.sentences.length }));
+    test.push({ k: 'speakq', q: unit.speaking.question.q, sample: unit.speaking.question.sample });
+    return learn.concat(test);
   }
-  return S;
+  return learn.concat([{ k: 'testIntro', n: test.length }], test, extra);
 }
 function startLesson(uid, skill) {
   const f = findUnit(uid);
-  state.activeLesson = { unitId: uid, skill, step: 0, results: {}, langs: {}, spent: 0, last: Date.now(), startedAt: new Date().toISOString(), steps: buildSteps(f.unit, skill) };
+  const key = uid + ':' + skill;
+  const rec = state.lessons[key] || (state.lessons[key] = { stars: 0, best: 0, attempts: 0 });
+  state.activeLesson = { unitId: uid, skill, step: 0, results: {}, given: {}, langs: {}, spent: 0, last: Date.now(), startedAt: new Date().toISOString(), steps: buildSteps(f.unit, skill, rec) };
   save();
   return state.activeLesson;
 }
@@ -1018,10 +1121,10 @@ function exercise(box, st, lang, unit, onCheck, onNext, nextLabel) {
   const bottom = $('[data-bottom]', box), check = $('[data-next]', box);
   let done = false;
 
-  function finish(ok, ansText) {
+  function finish(ok, ansText, given) {
     done = true;
     SFX.play(ok ? 'ok' : 'bad');
-    onCheck && onCheck(ok);
+    onCheck && onCheck(ok, given);
     const msg = ok ? pick(PRAISE[kid ? 'kid' : 'adult'].ok) : PRAISE[kid ? 'kid' : 'adult'].bad;
     bottom.innerHTML = `<div class="fb ${ok ? 'ok' : kid ? 'soft' : 'bad'}"><b>${esc(msg)}</b>${ok ? '' : `<div>Answer: <b>${esc(ansText)}</b></div>`}</div>
       <button class="btn" data-go>${nextLabel || 'Continue'}</button>`;
@@ -1040,7 +1143,7 @@ function exercise(box, st, lang, unit, onCheck, onNext, nextLabel) {
     check.onclick = () => {
       if (chosen === null || done) return;
       opts.forEach((b, k) => { b.disabled = true; if (k === st.a) b.classList.add('right'); else if (k === chosen) b.classList.add('wrong'); });
-      finish(chosen === st.a, tr(st.options[st.a], lang));
+      finish(chosen === st.a, tr(st.options[st.a], lang), tr(st.options[chosen], lang));
     };
   } else if (st.k === 'type') {
     const inp = $('input.ans', box);
@@ -1050,7 +1153,7 @@ function exercise(box, st, lang, unit, onCheck, onNext, nextLabel) {
       if (done || !inp.value.trim()) return;
       const ok = st.answers.some(a => normAns(a) === normAns(inp.value));
       inp.disabled = true; inp.classList.add(ok ? 'right' : 'wrong');
-      finish(ok, st.answers[0]);
+      finish(ok, st.answers[0], inp.value.trim());
     };
   } else if (st.k === 'order') {
     const bank = $('[data-bank]', box), build = $('[data-build]', box);
@@ -1068,7 +1171,7 @@ function exercise(box, st, lang, unit, onCheck, onNext, nextLabel) {
     check.onclick = () => {
       if (done) return;
       const ok = normAns(placed.map(i => st.words[i]).join(' ')) === normAns(st.answer);
-      finish(ok, st.answer);
+      finish(ok, st.answer, placed.map(i => st.words[i]).join(' '));
       draw();
     };
   }
@@ -1165,6 +1268,7 @@ ROUTES.lesson = (view, [uid, skill]) => {
 };
 
 function lessonView(view, A, unit) {
+  A.given = A.given || {};
   const total = A.steps.length, i = A.step;
   if (i >= total) { finishLesson(A, unit); return; }
   const st = A.steps[i];
@@ -1195,7 +1299,31 @@ function lessonView(view, A, unit) {
   };
   const simple = (html, label, disabled) => { box.innerHTML = html + bottomHtml(label, disabled); return $('[data-next]', box); };
 
-  if (st.k === 'card') {
+  if (st.k === 'brief') {
+    const sk = SKILLS.find(s => s.id === A.skill), g = SKILL_GUIDE[A.skill], br = (unit.brief || {})[A.skill];
+    const th = lang === 'th' ? ' lang="th"' : '';
+    const li = arr => arr.map(x => `<li${th}>${esc(tr(x, lang))}</li>`).join('');
+    const btn = simple(`<span class="chip">${sk.icon} ${sk.name} · Unit ${findUnit(A.unitId).idx + 1}</span>
+      <h1 style="margin-top:10px">${esc(unit.title)}</h1>
+      ${br ? `<div class="card"><h3>What you will learn</h3><p style="margin:0"${th}>${esc(tr(br.goal, lang))}</p></div>
+      <div class="card"><h3>Key points</h3><ul class="steps">${li(br.points)}</ul></div>` : ''}
+      <div class="card"><h3>How this lesson works</h3><ol class="steps">${li(g.how)}</ol></div>
+      <div class="card"><h3>Study tips</h3><ul class="steps">${li(g.tips)}</ul></div>
+      <div class="card"><h3>About the test</h3><p style="margin:0"${th}>${esc(tr(TEST_INFO[A.skill === 'speaking' ? 'speaking' : 'test'], lang))}</p></div>`, 'Start learning');
+    btn.onclick = next;
+  } else if (st.k === 'testIntro') {
+    const th = lang === 'th' ? ' lang="th"' : '';
+    const lines = [
+      G(`${st.n} questions.`, `${st.n} ข้อ`),
+      G('The questions are new each time you study this lesson.', 'ข้อสอบจะเป็นชุดใหม่ทุกครั้งที่กลับมาเรียนบทนี้'),
+      G('After each answer you see if it is right.', 'ตอบแต่ละข้อแล้วจะรู้ผลทันที'),
+      G('At the end you see all the correct answers with reasons.', 'เมื่อจบจะเฉลยทุกข้อพร้อมเหตุผล'),
+      G('60% = 1 star · 80% = 2 stars · 95% = 3 stars.', '60% = 1 ดาว · 80% = 2 ดาว · 95% = 3 ดาว')
+    ];
+    const btn = simple(`<div class="center" style="padding-top:12px"><div style="font-size:60px">📝</div><h1>Ready for the test?</h1></div>
+      <div class="card"><ul class="steps">${lines.map(x => `<li${th}>${esc(tr(x, lang))}</li>`).join('')}</ul></div>`, 'Start the test');
+    btn.onclick = next;
+  } else if (st.k === 'card') {
     const w = unit.vocab[st.wi];
     const btn = simple(`<span class="chip">New word ${st.wi + 1} of ${unit.vocab.length}</span>
       <div class="flash"><div class="flash-e">${esc(w.e)}</div><div class="flash-w">${esc(w.w)}</div>
@@ -1251,10 +1379,52 @@ function lessonView(view, A, unit) {
     $('#ex-show', box).onclick = () => { $('#exBox', box).style.display = 'block'; $('#ex-show', box).style.display = 'none'; bindSpeaking($('#exBox', box), st.sample); };
     btn.onclick = () => { ASR.stop(); Recorder.stop(); next(); };
   } else {
-    exercise(box, st, lang, unit, ok => { A.results[i] = ok; A.step = Math.max(A.step, i + 1); save(); }, next);
+    exercise(box, st, lang, unit, (ok, given) => { A.results[i] = ok; A.given[i] = given || ''; A.step = Math.max(A.step, i + 1); save(); }, next);
   }
 }
 
+/* Answer key item for one scored question: what was asked, your answer, the correct one, and why */
+function reviewItem(A, unit, i, n) {
+  const st = A.steps[i], lang = A.langs[i] || state.settings.helpLang, th = lang === 'th';
+  const ok = !!A.results[i], given = A.given[i] || '';
+  const V = unit.vocab, byWord = w => V.find(x => x.w === w);
+  const item = { n, ok, given, why: st.why ? tr(st.why, lang) : '', note: '', label: '', correct: '', target: '' };
+  if (st.k === 'mc') {
+    item.correct = tr(st.options[st.a], lang);
+    item.label = st.instr === 'meaning' ? `What does “${st.word}” mean?` : st.instr === 'pickWord' ? tr(st.q, lang) : st.q;
+    if (!ok) {
+      const ci = st.options.findIndex(o => tr(o, lang) === given);
+      if (st.instr === 'meaning' && ci >= 0 && st.ow) {
+        item.note = th ? `คุณเลือกความหมายของคำว่า “${st.ow[ci]}” ไม่ใช่ “${st.word}”` : `You chose the meaning of “${st.ow[ci]}”, not “${st.word}”.`;
+      } else if ((st.instr === 'fill' || st.instr === 'pickWord') && ci >= 0 && byWord(st.options[ci])) {
+        const x = byWord(st.options[ci]);
+        item.note = st.instr === 'fill'
+          ? (th ? `“${x.w}” แปลว่า ${x.th} จึงใช้เติมประโยคนี้ไม่ได้` : `“${x.w}” means ${x.en}, so it does not fit this sentence.`)
+          : (th ? `“${x.w}” แปลว่า ${x.th} เป็นคนละความหมายกับที่ถาม` : `“${x.w}” means ${x.en}. That is a different meaning.`);
+      } else {
+        item.note = th ? `คุณตอบ “${given}” ซึ่งยังไม่ถูกต้อง ลองกลับไปอ่านหรือฟังข้อความอีกครั้ง` : `You answered “${given}”. That is not correct. Go back to the text and check.`;
+      }
+    }
+  } else {
+    // typed or ordered answers: show which words were wrong
+    const answers = st.k === 'order' ? [st.answer] : st.answers;
+    item.correct = answers[0];
+    item.label = st.instr === 'dictWord' ? 'Listen and type the word.' : st.instr === 'dictSent' ? 'Listen and type the sentence.'
+      : st.instr === 'translate' ? st.stim : st.instr === 'order' ? 'Put the words in order.' + (th && st.th ? ' ' + st.th : '') : st.q;
+    if (!ok) {
+      let best = answers[0], bs = -1;
+      answers.forEach(a => { const s = compareWords(a, given).score; if (s > bs) { bs = s; best = a; } });
+      item.target = best;
+      const r = compareWords(best, given);
+      const missing = r.tokens.filter((w, k) => !r.hit[k]);
+      const extra = given.split(/\s+/).filter(Boolean).length > r.tokens.length;
+      item.note = missing.length
+        ? (th ? `ตรวจคำเหล่านี้อีกครั้ง: ${missing.join(', ')}` : `Check these words: ${missing.join(', ')}.`)
+        : (extra ? (th ? 'คุณเขียนคำเกินมา' : 'You wrote extra words.') : '');
+    }
+  }
+  return item;
+}
 function finishLesson(A, unit) {
   const f = findUnit(A.unitId);
   const scored = A.steps.map((s, i) => s.score ? i : -1).filter(i => i >= 0);
@@ -1281,11 +1451,28 @@ function finishLesson(A, unit) {
   A.spent += Math.min(120, (Date.now() - A.last) / 1000);
   state.lastResult = {
     unitId: A.unitId, skill: A.skill, pct, correct, total, stars, speaking, newWords, improved,
-    secs: Math.round(A.spent), unlocked: (!wasUnlocked && nowUnlocked) ? levelUnits(f.code)[f.idx + 1].title : ''
+    secs: Math.round(A.spent), unlocked: (!wasUnlocked && nowUnlocked) ? levelUnits(f.code)[f.idx + 1].title : '',
+    review: scored.map((i, n) => reviewItem(A, unit, i, n + 1))
   };
   state.activeLesson = null;
   save();
   go('done');
+}
+function answerKeyHtml(items) {
+  const wrong = items.filter(x => !x.ok).length;
+  const rows = items.map(x => {
+    const diff = !x.ok && x.target ? wordsHtml(compareWords(x.target, x.given)) : '';
+    return `<div class="rv ${x.ok ? 'ok' : 'bad'}">
+      <div class="rv-h"><span class="rv-n">${x.n}</span><span class="rv-q">${esc(x.label)}</span><span class="rv-m">${x.ok ? '✓' : '✗'}</span></div>
+      ${x.ok ? '' : `<div class="rv-l">Your answer: <b>${esc(x.given || '—')}</b></div>`}
+      <div class="rv-l">Correct answer: <b>${esc(x.correct)}</b></div>
+      ${diff ? `<div class="rv-d">${diff}</div>` : ''}
+      ${x.note ? `<div class="rv-l rv-note"><b>What went wrong:</b> ${esc(x.note)}</div>` : ''}
+      ${x.why ? `<div class="rv-l"><b>Why:</b> ${esc(x.why)}</div>` : ''}
+    </div>`;
+  }).join('');
+  return `<div class="card"><h2>Answer key</h2>
+    <p class="small muted" style="margin-top:0">${wrong ? `${wrong} question${wrong === 1 ? '' : 's'} to learn from. Read the reasons below.` : 'All correct. Read the reasons to remember them.'}</p>${rows}</div>`;
 }
 
 ROUTES.done = view => {
@@ -1306,7 +1493,7 @@ ROUTES.done = view => {
       <div class="stars big">${[1, 2, 3].map(n => `<span class="star ${n <= R.stars ? 'on' : ''}" style="animation-delay:${0.3 + n * 0.3}s">★</span>`).join('')}</div>
       <h1 style="margin-top:6px">${R.speaking ? 'Completed!' : R.pct + '%'}</h1>
       <p class="muted" style="margin-top:0">${esc(praise)}</p>
-      ${!R.speaking && R.stars === 0 ? '<p class="small muted">You need 60% to earn a star. Try again!</p>' : ''}
+      ${!R.speaking && R.stars === 0 ? '<p class="small muted">You need 60% to earn a star. Study the answer key below, then try again!</p>' : ''}
       ${R.improved ? '<p class="small" style="color:var(--ok);font-weight:700">New best!</p>' : ''}
     </div>
     <div class="grid2">
@@ -1315,9 +1502,10 @@ ROUTES.done = view => {
       ${R.skill === 'vocab' ? `<div class="stat"><b>${R.newWords}</b><span>New words for Review</span></div>` : ''}
     </div>
     ${R.unlocked ? `<div class="card" style="text-align:center"><b>🔓 Unlocked: ${esc(R.unlocked)}</b></div>` : ''}
+    ${R.review && R.review.length ? answerKeyHtml(R.review) : ''}
     <div class="stack" style="margin-top:16px">
       ${nextSkill ? `<button class="btn" id="nextl">Next lesson: ${SKILLS[idx + 1].name}</button>` : ''}
-      <button class="btn ${nextSkill ? 'secondary' : ''}" id="again">Try again</button>
+      <button class="btn ${nextSkill ? 'secondary' : ''}" id="again">Study again (new test)</button>
       <button class="btn ghost" id="unit">Back to unit</button>
     </div>`;
   if (R.stars > 0) {
@@ -1509,7 +1697,7 @@ ROUTES.profile = view => {
     const ok = await confirmModal({ title: 'Reset all data?', text: 'This deletes your level, test results, lessons, review words and study time from this iPhone. This cannot be undone.', okText: 'Delete everything', danger: true });
     if (!ok) return;
     try { localStorage.removeItem(STORE_KEY); } catch { }
-    state = defaultState(); applyTheme(); applyMode(); welcomeStep = 0; go('welcome');
+    state = defaultState(); RV = null; applyTheme(); applyMode(); welcomeStep = 0; go('welcome');
   };
 };
 
