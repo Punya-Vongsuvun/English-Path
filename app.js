@@ -3,7 +3,7 @@
    Data is stored on this iPhone only (localStorage). Everything stays inside the app. */
 'use strict';
 
-const APP_VERSION = '3.0.0 (Phase 3a)';
+const APP_VERSION = '3.1.0 (Phase 3b)';
 const STORE_KEY = 'englishPath.v1';
 
 const LEVELS = [
@@ -1798,12 +1798,14 @@ const BOOK_A2 = [['🙂', 'People'], ['📜', 'Past'], ['✈️', 'Travel'], ['�
   ['💼', 'Work'], ['🏪', 'Services'], ['💻', 'Tech'], ['🎊', 'Holidays'], ['🌿', 'Nature'], ['💬', 'Feelings']];
 const BOOK_B1 = [['🧳', 'Experience'], ['🔁', 'Habits'], ['🧭', 'Stories'], ['🏃', 'Lifestyle'], ['🧑‍💼', 'Careers'], ['🎓', 'Learning'],
   ['📰', 'Media'], ['💰', 'Money'], ['🤝', 'Community'], ['🍜', 'Culture'], ['📣', 'News'], ['🌠', 'Dreams']];
-const BOOK = { A1: BOOK_A1, A2: BOOK_A2, B1: BOOK_B1 };
+const BOOK_B2 = [['🔄', 'Changes'], ['💬', 'Talk'], ['🧑‍🤝‍🧑', 'Leadership'], ['🏘️', 'Society'], ['🔀', 'Choices'], ['🌈', 'Hopes'],
+  ['🔍', 'Clues'], ['🗞️', 'News'], ['🌍', 'Environment'], ['🗣️', 'Debate'], ['💚', 'Wellbeing'], ['🧵', 'Identity']];
+const BOOK = { A1: BOOK_A1, A2: BOOK_A2, B1: BOOK_B1, B2: BOOK_B2 };
 const GIFT_STICKERS = ['🦄', '🐼', '🦊', '🐬', '🚀', '🌈', '🍦', '🎈', '🐢', '🦋', '🍉', '🎸', '🏝️', '🧸', '🪁', '🐙', '🦁', '🍩', '⛵', '🌻'];
 const MASCOT = [
   { at: 0, name: 'Egg' }, { at: 8, name: 'Cracking egg' }, { at: 25, name: 'Hatchling' },
   { at: 55, name: 'Chick' }, { at: 100, name: 'Young bird' }, { at: 150, name: 'Star bird' }, { at: 250, name: 'Super star bird' },
-  { at: 400, name: 'Star explorer' }
+  { at: 400, name: 'Star explorer' }, { at: 600, name: 'Sky captain' }
 ];
 const mascotStage = n => MASCOT.reduce((s, m, i) => n >= m.at ? i : s, 0);
 
@@ -1839,7 +1841,8 @@ const BADGES = [
   { id: 'gift', e: '🎁', n: 'Gift Opener', d: 'Open your first gift box', t: () => state.rewards.gifts.opened >= 1 },
   { id: 'exam', e: '🏆', n: 'A1 Champion', d: 'Pass the A1 level exam', t: () => !!state.rewards.trophies.A1 },
   { id: 'exam2', e: '🥇', n: 'A2 Champion', d: 'Pass the A2 level exam', t: () => !!state.rewards.trophies.A2 },
-  { id: 'exam3', e: '🎖️', n: 'B1 Champion', d: 'Pass the B1 level exam', t: () => !!state.rewards.trophies.B1 }
+  { id: 'exam3', e: '🎖️', n: 'B1 Champion', d: 'Pass the B1 level exam', t: () => !!state.rewards.trophies.B1 },
+  { id: 'exam4', e: '🏅', n: 'B2 Champion', d: 'Pass the B2 level exam', t: () => !!state.rewards.trophies.B2 }
 ];
 
 /* ---------- Daily missions (3) and weekly challenge (1) ---------- */
@@ -1967,6 +1970,30 @@ function mascotSvg(stage) {
     + `<ellipse cx="60" cy="66" rx="34" ry="38" fill="${body}"/><ellipse cx="60" cy="80" rx="22" ry="20" fill="${belly}"/>`
     + `<path d="M50 32 C44 22 50 16 53 13 C56 22 55 28 50 32Z M60 30 C55 18 61 11 64 8 C67 18 66 25 60 30Z M70 32 C69 24 74 18 78 16 C80 24 76 29 70 32Z" fill="${dark}"/>`
     + eyes(56, 5, 12) + beak(65) + cheeks(70) + feet;
+  else if (stage === 8) s = `
+    <circle cx="60" cy="61" r="54" fill="#dbeafe"/>
+    <path d="M7 73h18m-11 6h11m68-32h17m-11 6h11" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M19 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2zm82 36 2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fbbf24"/>
+    <ellipse cx="60" cy="111" rx="30" ry="4.5" fill="#312e81" opacity=".14"/>
+    <path d="M81 79q17 1 28 18l-22 3z" fill="#4338ca"/>
+    <path d="M35 64Q20 64 12 50Q10 73 31 85ZM85 65q16-3 22-16 4 22-19 37z" fill="#6366f1"/>
+    <ellipse cx="60" cy="66" rx="35" ry="39" fill="#8b7cf8"/>
+    <ellipse cx="60" cy="83" rx="23" ry="19" fill="#ece9ff"/>
+    <path d="M44 36q-7-12 0-22 8 8 7 18m19 0q3-11 12-15 3 9-4 17" fill="#4338ca"/>
+    <path d="M31 40q4-14 11-19 12-7 30-3l16 7-2 12-16 6-26-1z" fill="#2563eb"/>
+    <path d="M31 40q25-10 55-3l-4 7q-24-5-44 3z" fill="#172554"/>
+    <path d="M59 20l2 4 5 1-4 3 1 4-4-2-4 2 1-4-4-3 5-1z" fill="#fbbf24"/>
+    <circle cx="48" cy="57" r="5" fill="#1f2040"/>
+    <circle cx="72" cy="57" r="5" fill="#1f2040"/>
+    <circle cx="49.5" cy="55.5" r="1.9" fill="#fff"/>
+    <circle cx="73.5" cy="55.5" r="1.9" fill="#fff"/>
+    <circle cx="40" cy="68" r="5" fill="#fb7185" opacity=".45"/>
+    <circle cx="80" cy="68" r="5" fill="#fb7185" opacity=".45"/>
+    <path d="M53 64h14l-7 9zM46 103l-6 7h12zM74 103l-6 7h12z" fill="#f59e0b"/>
+    <path d="M34 72q27 11 52 0l-3 8q-24 9-46 0z" fill="#0e7490"/>
+    <path d="M72 78q13 5 22 2l-3 5 4 4q-14 4-24-4z" fill="#0891b2"/>
+    <circle cx="60" cy="91" r="7" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
+    <path d="M64 87l-2 6-6 2 2-6z" fill="#fff7ed"/>`;
   else if (stage === 7) s = `
     <circle cx="60" cy="60" r="54" fill="#dbeafe"/>
     <path d="M9 83C25 51 91 28 109 43c15 13-15 45-50 54C32 104 10 99 9 89" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/>
