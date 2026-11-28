@@ -1657,6 +1657,30 @@ function reviewDone(view) {
   $('#fin').onclick = () => { RV = null; render(); };
 }
 
+/* ================= Profile stats (Phase 2 item 8.7) ================= */
+function profileStatsHtml() {
+  const idx = wordIndex();
+  const keys = Object.keys(state.vocab).filter(k => idx[k]);
+  const mastered = keys.filter(k => state.vocab[k].box === 6).length;
+  // Average score = mean of best % over attempted lessons (Speaking is not scored, so it is left out)
+  const scored = Object.keys(state.lessons).filter(k => !k.endsWith(':speaking') && state.lessons[k].attempts > 0);
+  const avg = scored.length ? Math.round(scored.reduce((n, k) => n + (state.lessons[k].best || 0), 0) / scored.length) + '%' : '–';
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const key = addDays(todayKey(), -i), [y, m, d] = key.split('-').map(Number);
+    days.push({ sec: state.stats.secondsByDate[key] || 0, label: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][new Date(y, m - 1, d).getDay()], today: i === 0 });
+  }
+  const max = Math.max(60, ...days.map(x => x.sec));
+  const bars = days.map(x => `<div class="wk-col${x.today ? ' today' : ''}"><div class="wk-bar"><i style="height:${x.sec ? Math.max(6, Math.round(x.sec / max * 100)) : 0}%"></i></div><b>${x.sec ? Math.round(x.sec / 60) : 0}</b><span>${x.label}</span></div>`).join('');
+  return `<div class="grid2" style="margin-top:12px">
+      <div class="stat"><b>${totalStars()}</b><span>Total stars</span></div>
+      <div class="stat"><b>${avg}</b><span>Average score</span></div>
+      <div class="stat"><b>${keys.length}</b><span>Words learned</span></div>
+      <div class="stat"><b>${mastered}</b><span>Words mastered</span></div>
+    </div>
+    <div class="card"><h2>Last 7 days</h2><div class="wk-chart">${bars}</div><p class="small muted" style="margin:8px 0 0">Study minutes per day</p></div>`;
+}
+
 /* ================= Profile & Settings ================= */
 ROUTES.profile = view => {
   const P = state.placement;
@@ -1675,6 +1699,7 @@ ROUTES.profile = view => {
       <div class="stat"><b>${fmtMin(todaySeconds())}</b><span>Today</span></div>
       <div class="stat"><b>${fmtMin(state.stats.totalSeconds)}</b><span>Total study time</span></div>
     </div>
+    ${profileStatsHtml()}
 
     ${state.settings.mode === 'kid' ? '<div class="card"><h2>My rewards</h2><p class="small muted" style="margin-top:0">Your mascot, stickers, medals and cups.</p><button class="btn" id="rw-open">Open my rewards</button></div>' : rewardsAllHtml()}
 
