@@ -3,7 +3,7 @@
    Data is stored on this iPhone only (localStorage). Everything stays inside the app. */
 'use strict';
 
-const APP_VERSION = '2.0.0 (Phase 2a)';
+const APP_VERSION = '2.1.0 (Phase 2b)';
 const STORE_KEY = 'englishPath.v1';
 
 const LEVELS = [
@@ -70,7 +70,14 @@ function defaultState() {
     vocab: {},
     reviewLog: { date: '', count: 0 },
     activeLesson: null,
-    lastResult: null
+    lastResult: null,
+    // Phase 2b (new sections only)
+    exams: { session: null, lastResult: null },
+    rewards: {
+      badges: {}, trophies: {}, counters: { reviewed: 0 },
+      gifts: { unopened: 0, opened: 0, stickers: [] },
+      daily: null, missions: { date: '', list: [], claimed: false }, week: null
+    }
   };
 }
 function deepMerge(base, extra) {
@@ -364,7 +371,7 @@ const todaySeconds = () => state.stats.secondsByDate[todayKey()] || 0;
 /* ================= Router ================= */
 let currentRoute = '';
 const ROUTES = {};
-const NO_TAB_ROUTES = ['welcome', 'test', 'result', 'lesson', 'done'];
+const NO_TAB_ROUTES = ['welcome', 'test', 'result', 'lesson', 'done', 'exam', 'examresult'];
 const TAB_OF = { level: 'learn', unit: 'learn' };
 function go(route) { if (location.hash === '#/' + route) render(); else location.hash = '#/' + route; }
 function render() {
@@ -373,6 +380,8 @@ function render() {
   let r = parts[0], args = parts.slice(1);
   if (!ROUTES[r]) { r = 'home'; args = []; }
   if (!state.onboarded && !['welcome', 'test', 'result'].includes(r)) { r = 'welcome'; args = []; }
+  if (state.onboarded) checkRewards();
+  TAB_OF.rewards = state.settings.mode === 'kid' ? 'home' : 'profile';
   currentRoute = r;
   document.body.classList.toggle('no-tabs', NO_TAB_ROUTES.includes(r));
   $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.route === (TAB_OF[r] || r)));
@@ -757,6 +766,7 @@ ROUTES.home = view => {
     <p class="muted" style="margin:6px 0 0">${hello}</p>
     <h1>Let's learn <span class="grad-text">English</span></h1>
     ${mainCard}
+    ${state.settings.mode === 'kid' ? kidHomeRewards() : ''}
     <div class="card"><div class="row">
       <div class="ring-wrap">${ringSvg(Math.min(1, sec / (goal * 60)))}
         <div class="ring-label"><b id="ring-min">${Math.floor(sec / 60)}</b><span class="small muted">of ${goal} min</span></div></div>
@@ -773,6 +783,7 @@ ROUTES.home = view => {
         <span class="feature" style="margin:0"><span class="fi">${I.review}</span></span><b>Review</b><span class="small muted">${dueCount()} word${dueCount() === 1 ? '' : 's'} due today</span></button>
     </div>`;
   $('#cont') && ($('#cont').onclick = () => go('test'));
+  bindRewards(view);
   $('#place') && ($('#place').onclick = () => startPlacement());
   $('#learn') && ($('#learn').onclick = () => go('learn'));
   $('#q-learn').onclick = () => go('learn');
@@ -915,7 +926,7 @@ const SFX = {
     try {
       this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
       const c = this.ctx; if (c.state === 'suspended') c.resume();
-      const seq = { ok: [[660, .09], [880, .12]], bad: [[300, .14], [240, .16]], star: [[523, .1], [659, .1], [784, .16]], done: [[523, .1], [659, .1], [784, .1], [1047, .25]] }[kind] || [];
+      const seq = { ok: [[660, .09], [880, .12]], bad: [[300, .14], [240, .16]], star: [[523, .1], [659, .1], [784, .16]], done: [[523, .1], [659, .1], [784, .1], [1047, .25]], gift: [[523, .08], [659, .08], [784, .08], [1047, .08], [1319, .25]] }[kind] || [];
       let t = c.currentTime;
       seq.forEach(([f, d]) => {
         const o = c.createOscillator(), g = c.createGain();
@@ -1100,7 +1111,8 @@ function exercise(box, st, lang, unit, onCheck, onNext, nextLabel) {
   const spoken = st.audioText || (st.ctx === 'listening' && unit ? speakText(unit.listening.text) : null);
   let h = st.instr ? `<span class="chip">${esc(INSTR[st.instr][lang])}</span>` : '';
   if (st.ctx === 'reading' && unit) h += `<div class="passage" style="margin-top:12px">${tapWords(unit.reading.text)}</div>`;
-  if (spoken) h += playerHtml();
+  if (st.passage) h += `<div class="passage" style="margin-top:12px">${tapWords(st.passage)}</div>`;
+  if (spoken) h += st.playKey ? limitedPlayerHtml() : playerHtml();
   if (st.stim) h += `<div class="card stim" lang="th">${esc(st.stim)}</div>`;
   if (st.word) h += `<div class="bigword">${esc(st.word)} <button class="icon-btn" data-say aria-label="Hear the word">${I.volume}</button></div>`;
   if (st.q) h += `<p class="q-text">${typeof st.q === 'object' ? esc(tr(st.q, lang)) : (st.blank ? blankify(st.q) : esc(st.q))}</p>`;
@@ -1115,7 +1127,7 @@ function exercise(box, st, lang, unit, onCheck, onNext, nextLabel) {
   }
   h += bottomHtml('Check', true);
   box.innerHTML = h;
-  if (spoken) bindPlayer(box, spoken);
+  if (spoken) { if (st.playKey) bindLimitedPlayer(box, spoken, st.playKey, st.maxPlays || 2); else bindPlayer(box, spoken); }
   bindTapWords(box);
   const sayBtn = $('[data-say]', box); if (sayBtn) sayBtn.onclick = () => TTS.speak(st.word);
   const bottom = $('[data-bottom]', box), check = $('[data-next]', box);
@@ -1123,8 +1135,13 @@ function exercise(box, st, lang, unit, onCheck, onNext, nextLabel) {
 
   function finish(ok, ansText, given) {
     done = true;
-    SFX.play(ok ? 'ok' : 'bad');
+    if (!st.noFb) SFX.play(ok ? 'ok' : 'bad');
     onCheck && onCheck(ok, given);
+    if (st.noFb) {   // exam room: no right / wrong shown until the end
+      bottom.innerHTML = `<button class="btn" data-go>${nextLabel || 'Next'}</button>`;
+      $('[data-go]', bottom).onclick = onNext;
+      return;
+    }
     const msg = ok ? pick(PRAISE[kid ? 'kid' : 'adult'].ok) : PRAISE[kid ? 'kid' : 'adult'].bad;
     bottom.innerHTML = `<div class="fb ${ok ? 'ok' : kid ? 'soft' : 'bad'}"><b>${esc(msg)}</b>${ok ? '' : `<div>Answer: <b>${esc(ansText)}</b></div>`}</div>
       <button class="btn" data-go>${nextLabel || 'Continue'}</button>`;
@@ -1142,7 +1159,7 @@ function exercise(box, st, lang, unit, onCheck, onNext, nextLabel) {
     });
     check.onclick = () => {
       if (chosen === null || done) return;
-      opts.forEach((b, k) => { b.disabled = true; if (k === st.a) b.classList.add('right'); else if (k === chosen) b.classList.add('wrong'); });
+      opts.forEach((b, k) => { b.disabled = true; if (st.noFb) return; if (k === st.a) b.classList.add('right'); else if (k === chosen) b.classList.add('wrong'); });
       finish(chosen === st.a, tr(st.options[st.a], lang), tr(st.options[chosen], lang));
     };
   } else if (st.k === 'type') {
@@ -1152,7 +1169,7 @@ function exercise(box, st, lang, unit, onCheck, onNext, nextLabel) {
     check.onclick = () => {
       if (done || !inp.value.trim()) return;
       const ok = st.answers.some(a => normAns(a) === normAns(inp.value));
-      inp.disabled = true; inp.classList.add(ok ? 'right' : 'wrong');
+      inp.disabled = true; if (!st.noFb) inp.classList.add(ok ? 'right' : 'wrong');
       finish(ok, st.answers[0], inp.value.trim());
     };
   } else if (st.k === 'order') {
@@ -1183,7 +1200,7 @@ ROUTES.learn = view => {
   const items = LEVELS.map((L, i) => {
     const n = i + 1;
     const status = n < cur ? 'passed' : n === cur ? 'current' : 'locked';
-    const label = status === 'passed' ? 'Placed above this level' : status === 'current' ? 'Your current level' : 'Locked — pass the level exam';
+    const label = status === 'passed' ? (state.rewards.trophies[L.code] ? 'Level passed 🏆' : 'Placed above this level') : status === 'current' ? 'Your current level' : 'Locked — pass the level exam';
     let prog = '';
     if (status !== 'locked') {
       const p = levelProgress(L.code);
@@ -1229,8 +1246,10 @@ ROUTES.level = (view, [code]) => {
     <h1>${L.code} · ${L.name}</h1>
     <div class="bar" style="margin:10px 0 4px"><i style="width:${p.total ? Math.round(p.done / p.total * 100) : 0}%"></i></div>
     <p class="small muted" style="margin:0 0 8px">${p.done} of ${p.total} lessons passed · ★ ${p.stars} of ${p.maxStars}</p>
-    ${us.length ? cards : '<div class="card empty"><h2>Coming soon</h2><p class="muted">This level will arrive in a later update.</p></div>'}`;
+    ${us.length ? cards : '<div class="card empty"><h2>Coming soon</h2><p class="muted">This level will arrive in a later update.</p></div>'}
+    ${examCardHtml(code)}`;
   $('#back').onclick = () => go('learn');
+  bindExamCard(view, code);
   $$('[data-unit]', view).forEach(b => b.onclick = () => go('unit/' + b.dataset.unit));
   $$('[data-locked]', view).forEach(b => b.onclick = () => toast('Finish the previous unit first'));
 };
@@ -1437,8 +1456,14 @@ function finishLesson(A, unit) {
   const rec = state.lessons[key] || { stars: 0, best: 0, attempts: 0 };
   const wasUnlocked = f.idx + 1 < levelUnits(f.code).length ? unitUnlocked(f.code, f.idx + 1) : true;
   const improved = stars > rec.stars;
+  const snap = rewardSnapshot(), prevStars = rec.stars;
   rec.stars = Math.max(rec.stars, stars); rec.best = Math.max(rec.best, pct); rec.attempts++; rec.lastDate = todayKey();
   state.lessons[key] = rec;
+  const D = dailyRec(), Wk = ensureWeek();
+  if (stars >= 1) { D.lessons++; Wk.lessons++; }
+  if (!speaking && pct >= 80) D.good++;
+  if (!speaking && stars === 3) D.three++;
+  Wk.stars += Math.max(0, stars - prevStars);
   let newWords = 0;
   if (A.skill === 'vocab') {
     const due = addDays(todayKey(), 1);
@@ -1455,6 +1480,13 @@ function finishLesson(A, unit) {
     review: scored.map((i, n) => reviewItem(A, unit, i, n + 1))
   };
   state.activeLesson = null;
+  const out = checkRewards(true), now = rewardSnapshot();
+  state.lastResult.rewards = {
+    stickers: now.earned.filter(id => !snap.earned.includes(id)).map(stickerOf),
+    golds: now.gold.filter(id => !snap.gold.includes(id)).map(stickerOf),
+    badges: out.badges, gift: out.gift, weekly: out.weekly,
+    mascot: mascotStage(now.stars) > mascotStage(snap.stars) ? mascotStage(now.stars) : null
+  };
   save();
   go('done');
 }
@@ -1469,6 +1501,7 @@ function answerKeyHtml(items) {
       ${diff ? `<div class="rv-d">${diff}</div>` : ''}
       ${x.note ? `<div class="rv-l rv-note"><b>What went wrong:</b> ${esc(x.note)}</div>` : ''}
       ${x.why ? `<div class="rv-l"><b>Why:</b> ${esc(x.why)}</div>` : ''}
+      ${x.whyTh ? `<div class="rv-l" lang="th"><b>เหตุผล:</b> ${esc(x.whyTh)}</div>` : ''}
     </div>`;
   }).join('');
   return `<div class="card"><h2>Answer key</h2>
@@ -1502,12 +1535,14 @@ ROUTES.done = view => {
       ${R.skill === 'vocab' ? `<div class="stat"><b>${R.newWords}</b><span>New words for Review</span></div>` : ''}
     </div>
     ${R.unlocked ? `<div class="card" style="text-align:center"><b>🔓 Unlocked: ${esc(R.unlocked)}</b></div>` : ''}
+    ${rewardsBoxHtml(R.rewards)}
     ${R.review && R.review.length ? answerKeyHtml(R.review) : ''}
     <div class="stack" style="margin-top:16px">
       ${nextSkill ? `<button class="btn" id="nextl">Next lesson: ${SKILLS[idx + 1].name}</button>` : ''}
       <button class="btn ${nextSkill ? 'secondary' : ''}" id="again">Study again (new test)</button>
       <button class="btn ghost" id="unit">Back to unit</button>
     </div>`;
+  bindRewards(view);
   if (R.stars > 0) {
     setTimeout(() => { SFX.play(R.stars === 3 ? 'done' : 'star'); }, 600);
     confetti(kid ? 60 : (R.stars === 3 ? 18 : 8));
@@ -1597,6 +1632,8 @@ function reviewStep(view) {
     v.due = addDays(t, BOX_DAYS[v.box - 1]); v.last = t;
     if (state.reviewLog.date !== t) state.reviewLog = { date: t, count: 0 };
     state.reviewLog.count++;
+    state.rewards.counters.reviewed++;
+    ensureWeek().reviewDays[t] = 1;
     if (ok) RV.ok++;
     save();
   }, () => { RV.i++; render(); });
@@ -1633,6 +1670,8 @@ ROUTES.profile = view => {
       <div class="stat"><b>${fmtMin(todaySeconds())}</b><span>Today</span></div>
       <div class="stat"><b>${fmtMin(state.stats.totalSeconds)}</b><span>Total study time</span></div>
     </div>
+
+    ${state.settings.mode === 'kid' ? '<div class="card"><h2>My rewards</h2><p class="small muted" style="margin-top:0">Your mascot, stickers, medals and cups.</p><button class="btn" id="rw-open">Open my rewards</button></div>' : rewardsAllHtml()}
 
     <div class="card"><h2>Placement test</h2>
       <p class="small muted" style="margin-top:0">Retake it any time to check your level. Your current level will be updated to the new result.</p>
@@ -1671,6 +1710,8 @@ ROUTES.profile = view => {
     <p class="center small muted">English Path ${esc(APP_VERSION)}</p>`;
 
   bindRateField(view);
+  bindRewards(view);
+  $('#rw-open') && ($('#rw-open').onclick = () => go('rewards'));
   $('#retake').onclick = () => state.testSession ? go('test') : startPlacement();
   const vs = $('#voice');
   if (vs) vs.onchange = () => { state.settings.voiceURI = vs.value; save(); TTS.speak('Hello! This is my voice.'); };
@@ -1747,6 +1788,466 @@ async function applyBackup(text) {
   state = deepMerge(defaultState(), obj.state);
   save(); applyTheme(); applyMode(); toast('Progress restored');
   go(state.onboarded ? 'home' : 'welcome');
+}
+
+/* ================= Phase 2b: collectibles (stickers, medals, cups, missions, gift boxes, mascot) ================= */
+const BOOK_A1 = [['👋', 'Hello'], ['🔢', 'Numbers'], ['👪', 'Family'], ['💼', 'Jobs'], ['⏰', 'Routine'], ['🍎', 'Food'],
+  ['🏠', 'Home'], ['🛍️', 'Shopping'], ['⚽', 'Free time'], ['☔', 'Weather'], ['🗺️', 'Town'], ['🎉', 'Weekend']];
+const GIFT_STICKERS = ['🦄', '🐼', '🦊', '🐬', '🚀', '🌈', '🍦', '🎈', '🐢', '🦋', '🍉', '🎸', '🏝️', '🧸', '🪁', '🐙', '🦁', '🍩', '⛵', '🌻'];
+const MASCOT = [
+  { at: 0, name: 'Egg' }, { at: 8, name: 'Cracking egg' }, { at: 25, name: 'Hatchling' },
+  { at: 55, name: 'Chick' }, { at: 100, name: 'Young bird' }, { at: 150, name: 'Star bird' }
+];
+const mascotStage = n => MASCOT.reduce((s, m, i) => n >= m.at ? i : s, 0);
+
+const allUnits = () => Object.keys(LEVEL_DATA).flatMap(code => LEVEL_DATA[code].units.filter(u => !u.soon));
+const unitComplete = u => !u.soon && unitDone(u) === UNIT_SKILLS.length;
+const unitGold = u => unitComplete(u) && UNIT_SKILLS.every(sk => sk === 'speaking' ? lessonRec(u.id, sk).stars >= 1 : lessonRec(u.id, sk).stars === 3);
+const totalStars = () => Object.values(state.lessons).reduce((n, r) => n + (r.stars || 0), 0);
+const totalPassed = () => Object.values(state.lessons).filter(r => r.stars >= 1).length;
+function stickerOf(uid) {
+  const i = levelUnits('A1').findIndex(u => u.id === uid);
+  const b = BOOK_A1[i] || ['⭐', 'Unit'];
+  return { e: b[0], n: b[1] };
+}
+function rewardSnapshot() {
+  const us = allUnits();
+  return { earned: us.filter(unitComplete).map(u => u.id), gold: us.filter(unitGold).map(u => u.id), stars: totalStars() };
+}
+
+/* ---------- Medals (badges) ---------- */
+const BADGES = [
+  { id: 'first', e: '🌱', n: 'First Step', d: 'Pass your first lesson', t: () => totalPassed() >= 1 },
+  { id: 'three', e: '🌟', n: 'Shining Star', d: 'Get 3 stars in a lesson', t: () => Object.values(state.lessons).some(r => r.stars === 3) },
+  { id: 's25', e: '⭐', n: '25 Stars', d: 'Collect 25 stars', t: () => totalStars() >= 25 },
+  { id: 's50', e: '💫', n: '50 Stars', d: 'Collect 50 stars', t: () => totalStars() >= 50 },
+  { id: 's100', e: '✨', n: '100 Stars', d: 'Collect 100 stars', t: () => totalStars() >= 100 },
+  { id: 'u1', e: '🧩', n: 'First Unit', d: 'Finish 1 unit', t: () => allUnits().filter(unitComplete).length >= 1 },
+  { id: 'u6', e: '🧱', n: 'Six Units', d: 'Finish 6 units', t: () => allUnits().filter(unitComplete).length >= 6 },
+  { id: 'u12', e: '🏅', n: 'Twelve Units', d: 'Finish 12 units', t: () => allUnits().filter(unitComplete).length >= 12 },
+  { id: 'st3', e: '🔥', n: '3-Day Streak', d: 'Study 3 days in a row', t: () => state.stats.bestStreak >= 3 },
+  { id: 'st7', e: '🚀', n: '7-Day Streak', d: 'Study 7 days in a row', t: () => state.stats.bestStreak >= 7 },
+  { id: 'st30', e: '🌋', n: '30-Day Streak', d: 'Study 30 days in a row', t: () => state.stats.bestStreak >= 30 },
+  { id: 'w50', e: '🧠', n: 'Word Wizard', d: 'Review 50 words', t: () => state.rewards.counters.reviewed >= 50 },
+  { id: 'gift', e: '🎁', n: 'Gift Opener', d: 'Open your first gift box', t: () => state.rewards.gifts.opened >= 1 },
+  { id: 'exam', e: '🏆', n: 'A1 Champion', d: 'Pass the A1 level exam', t: () => !!state.rewards.trophies.A1 }
+];
+
+/* ---------- Daily missions (3) and weekly challenge (1) ---------- */
+function dailyRec() {
+  const R = state.rewards, t = todayKey();
+  if (!R.daily || R.daily.date !== t) R.daily = { date: t, lessons: 0, good: 0, three: 0 };
+  return R.daily;
+}
+const MISSIONS = [
+  { id: 'lesson', text: 'Pass 1 lesson', target: 1, val: () => dailyRec().lessons },
+  { id: 'good', text: 'Score 80% or more in a lesson', target: 1, val: () => dailyRec().good },
+  { id: 'three', text: 'Earn 3 stars in a lesson', target: 1, val: () => dailyRec().three },
+  { id: 'minutes', text: 'Study for 5 minutes', target: 5, val: () => Math.floor(todaySeconds() / 60), unit: 'min' },
+  { id: 'review', text: 'Review 5 words', target: 5, val: () => state.reviewLog.date === todayKey() ? state.reviewLog.count : 0 }
+];
+function seededOrder(arr, seed) {
+  let h = 7; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { h = (h * 1664525 + 1013904223) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function ensureMissions() {
+  const R = state.rewards, t = todayKey();
+  if (R.missions.date === t && R.missions.list.length === 3) return R.missions;
+  const pool = MISSIONS.filter(m => m.id !== 'review' || dueKeys().length >= 5).map(m => m.id);
+  R.missions = { date: t, list: seededOrder(pool, t).slice(0, 3), claimed: false };
+  save();
+  return R.missions;
+}
+function missionState(id) {
+  const m = MISSIONS.find(x => x.id === id), v = m.val();
+  return { m, v: Math.min(v, m.target), done: v >= m.target };
+}
+const WEEKLY = [
+  { id: 'lessons', text: 'Pass 8 lessons this week', target: 8, val: w => w.lessons },
+  { id: 'days', text: 'Study on 4 different days this week', target: 4, val: () => weekDaysStudied() },
+  { id: 'stars', text: 'Earn 10 new stars this week', target: 10, val: w => w.stars },
+  { id: 'review', text: 'Review words on 3 different days this week', target: 3, val: w => Object.keys(w.reviewDays).length }
+];
+function mondayKey() {
+  const d = new Date(), x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return dateKey(x);
+}
+function ensureWeek() {
+  const R = state.rewards, id = mondayKey();
+  if (R.week && R.week.id === id) return R.week;
+  const [y, m, d] = id.split('-').map(Number);
+  const n = Math.floor(Date.UTC(y, m - 1, d) / (7 * 86400000));
+  R.week = { id, ch: WEEKLY[n % WEEKLY.length].id, lessons: 0, stars: 0, reviewDays: {}, claimed: false };
+  save();
+  return R.week;
+}
+function weekDaysStudied() {
+  const [y, m, d] = ensureWeek().id.split('-').map(Number);
+  let n = 0;
+  for (let i = 0; i < 7; i++) if ((state.stats.secondsByDate[dateKey(new Date(y, m - 1, d + i))] || 0) >= 60) n++;
+  return n;
+}
+function weeklyState() {
+  const w = ensureWeek(), c = WEEKLY.find(x => x.id === w.ch), v = c.val(w);
+  return { c, w, v: Math.min(v, c.target), done: v >= c.target };
+}
+
+/* Check everything that can be earned. quiet = do not show a message (the lesson summary shows it). */
+function checkRewards(quiet) {
+  const R = state.rewards, out = { badges: [], gift: 0, weekly: false };
+  let changed = false;
+  const miss = ensureMissions();
+  BADGES.forEach(b => { if (!R.badges[b.id] && b.t()) { R.badges[b.id] = todayKey(); out.badges.push(b.id); changed = true; } });
+  if (!miss.claimed && miss.list.every(id => missionState(id).done)) { miss.claimed = true; R.gifts.unopened++; out.gift++; changed = true; }
+  const ws = weeklyState();
+  if (!ws.w.claimed && ws.done) { ws.w.claimed = true; R.gifts.unopened++; out.gift++; out.weekly = true; changed = true; }
+  if (changed) save();
+  if (!quiet && (out.gift || out.badges.length)) {
+    toast(out.gift ? (out.weekly ? '🎁 Weekly challenge done! You got a gift box' : '🎁 Missions done! You got a gift box')
+      : out.badges.length > 1 ? `🏅 ${out.badges.length} new medals!` : `🏅 New medal: ${BADGES.find(b => b.id === out.badges[0]).n}`);
+  }
+  return out;
+}
+
+function openGift(after) {
+  const G = state.rewards.gifts, kid = state.settings.mode === 'kid';
+  if (G.unopened < 1) return;
+  const have = new Set(G.stickers);
+  const left = GIFT_STICKERS.map((_, i) => i).filter(i => !have.has(i));
+  const idx = left.length ? pick(left) : Math.floor(Math.random() * GIFT_STICKERS.length);
+  const isNew = !have.has(idx);
+  G.unopened--; G.opened++;
+  if (isNew) G.stickers.push(idx);
+  save();
+  SFX.play('gift'); confetti(kid ? 50 : 14);
+  openModal(`<div class="center gift-open">
+      <div class="gift-box">🎁</div>
+      <div class="gift-sticker">${GIFT_STICKERS[idx]}</div>
+      <h2>${isNew ? 'A new sticker!' : 'You have this one already'}</h2>
+      <p class="muted small">${isNew ? 'It is in your gift stickers now.' : 'Open the next gift box to find a new one.'}</p>
+      <button class="btn" data-x>Great!</button></div>`, m => {
+    $('[data-x]', m).onclick = () => { closeModal(); checkRewards(); after && after(); };
+  });
+}
+
+/* ---------- Mascot "Pip" (drawn in code, no picture files) ---------- */
+function mascotSvg(stage) {
+  const sh = '<ellipse cx="60" cy="111" rx="30" ry="5" fill="#000" opacity=".12"/>';
+  const egg = '<path d="M60 12C84 12 98 50 98 76 98 96 82 108 60 108 38 108 22 96 22 76 22 50 36 12 60 12Z" fill="#fff7e8" stroke="#e8d9b8" stroke-width="3"/>';
+  const spots = '<circle cx="46" cy="62" r="6" fill="#c7c0fb"/><circle cx="76" cy="50" r="5" fill="#c7c0fb"/><circle cx="72" cy="88" r="7" fill="#c7c0fb"/><circle cx="44" cy="90" r="4" fill="#c7c0fb"/>';
+  const shine = '<ellipse cx="44" cy="38" rx="6" ry="12" fill="#fff" opacity=".8" transform="rotate(20 44 38)"/>';
+  const eyes = (y, r, dx) => `<circle cx="${60 - dx}" cy="${y}" r="${r}" fill="#1f2040"/><circle cx="${60 + dx}" cy="${y}" r="${r}" fill="#1f2040"/><circle cx="${60 - dx + 1.5}" cy="${y - 1.5}" r="${r * .38}" fill="#fff"/><circle cx="${60 + dx + 1.5}" cy="${y - 1.5}" r="${r * .38}" fill="#fff"/>`;
+  const beak = y => `<path d="M53 ${y} L67 ${y} L60 ${y + 9}Z" fill="#f59e0b"/>`;
+  const cheeks = y => `<circle cx="40" cy="${y}" r="5" fill="#fb7185" opacity=".45"/><circle cx="80" cy="${y}" r="5" fill="#fb7185" opacity=".45"/>`;
+  const feet = '<path d="M46 104 l-6 7 h12z M74 104 l-6 7 h12z" fill="#f59e0b"/>';
+  const body = '#8b7cf8', dark = '#6d5df6', belly = '#ece9ff';
+  let s = '';
+  if (stage === 0) s = sh + egg + spots + shine;
+  else if (stage === 1) s = sh + egg + spots + shine
+    + '<path d="M32 66 L44 56 L54 68 L64 54 L76 68 L88 58 L88 68 L76 78 L64 66 L54 80 L44 66 L32 76Z" fill="#8b7cf8"/><circle cx="52" cy="70" r="2.6" fill="#fff"/><circle cx="70" cy="65" r="2.6" fill="#fff"/>';
+  else if (stage === 2) s = sh + `<circle cx="60" cy="64" r="28" fill="${body}"/><path d="M60 38 C55 28 62 23 65 20 C67 28 65 34 60 38Z" fill="${dark}"/>`
+    + eyes(60, 4.5, 10) + beak(66) + cheeks(70)
+    + '<path d="M24 78 L36 68 L46 80 L60 66 L74 80 L84 68 L96 78 C96 98 82 109 60 109 38 109 24 98 24 78Z" fill="#fff7e8" stroke="#e8d9b8" stroke-width="3"/><circle cx="44" cy="92" r="4" fill="#c7c0fb"/><circle cx="74" cy="94" r="5" fill="#c7c0fb"/>';
+  else if (stage === 3) s = sh + `<ellipse cx="22" cy="74" rx="8" ry="15" fill="${dark}" transform="rotate(14 22 74)"/><ellipse cx="98" cy="74" rx="8" ry="15" fill="${dark}" transform="rotate(-14 98 74)"/>`
+    + `<circle cx="60" cy="68" r="31" fill="${body}"/><ellipse cx="60" cy="80" rx="20" ry="17" fill="${belly}"/><path d="M60 38 C55 27 62 22 65 19 C67 28 65 34 60 38Z" fill="${dark}"/>`
+    + eyes(60, 4.8, 11) + beak(68) + cheeks(72) + feet;
+  else if (stage === 4) s = sh + `<path d="M92 84 L112 96 L90 98Z" fill="${dark}"/><ellipse cx="18" cy="74" rx="9" ry="18" fill="${dark}" transform="rotate(16 18 74)"/><ellipse cx="102" cy="74" rx="9" ry="18" fill="${dark}" transform="rotate(-16 102 74)"/>`
+    + `<ellipse cx="60" cy="66" rx="34" ry="38" fill="${body}"/><ellipse cx="60" cy="80" rx="22" ry="20" fill="${belly}"/>`
+    + `<path d="M50 32 C44 22 50 16 53 13 C56 22 55 28 50 32Z M60 30 C55 18 61 11 64 8 C67 18 66 25 60 30Z M70 32 C69 24 74 18 78 16 C80 24 76 29 70 32Z" fill="${dark}"/>`
+    + eyes(56, 5, 12) + beak(65) + cheeks(70) + feet;
+  else s = sh + '<path d="M92 84 L114 98 L90 100Z" fill="#3b82f6"/><ellipse cx="18" cy="74" rx="10" ry="19" fill="#3b82f6" transform="rotate(16 18 74)"/><ellipse cx="102" cy="74" rx="10" ry="19" fill="#3b82f6" transform="rotate(-16 102 74)"/>'
+    + `<ellipse cx="60" cy="66" rx="35" ry="39" fill="${body}"/><ellipse cx="60" cy="80" rx="23" ry="21" fill="${belly}"/>`
+    + `<path d="M50 32 C44 22 50 16 53 13 C56 22 55 28 50 32Z M70 32 C69 24 74 18 78 16 C80 24 76 29 70 32Z" fill="#3b82f6"/>`
+    + '<path d="M60 4 L64 14 L75 15 L67 22 L69 33 L60 27 L51 33 L53 22 L45 15 L56 14Z" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round"/>'
+    + eyes(58, 5, 12) + beak(67) + cheeks(72) + feet
+    + '<path d="M10 30 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z M108 24 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#fbbf24"/>';
+  return `<svg viewBox="0 0 120 120" role="img" aria-label="Pip, your mascot: ${MASCOT[stage].name}">${s}</svg>`;
+}
+
+/* ---------- Collectible blocks (the same blocks are used in Profile for Adult and on Home / Rewards for Kid) ---------- */
+function mascotHtml(cls = '') {
+  const n = totalStars(), st = mascotStage(n), nx = MASCOT[st + 1];
+  return `<div class="mascot-card ${cls}">
+    <div class="mascot st${st}">${mascotSvg(st)}</div>
+    <div class="grow"><b class="mascot-name">Pip · ${MASCOT[st].name}</b>
+      <div class="small muted">★ ${n} stars collected</div>
+      ${nx ? `<div class="bar" style="margin-top:8px"><i style="width:${Math.round((n - MASCOT[st].at) / (nx.at - MASCOT[st].at) * 100)}%"></i></div>
+        <div class="small muted" style="margin-top:4px">${nx.at - n} more star${nx.at - n === 1 ? '' : 's'} to grow into: ${nx.name}</div>`
+        : '<div class="small" style="margin-top:6px;font-weight:700;color:var(--p1)">Pip is fully grown!</div>'}</div></div>`;
+}
+function missionsHtml(showGift = true) {
+  const miss = ensureMissions(), g = state.rewards.gifts, ws = weeklyState();
+  const row = (done, text, v, target, unit) => `<div class="mission ${done ? 'done' : ''}"><span class="mk">${done ? '✅' : '⬜'}</span><span class="mt">${esc(text)}</span><span class="mp">${v}/${target}${unit ? ' ' + unit : ''}</span></div>`;
+  return `<div class="card"><h2>Today’s missions</h2>
+    ${miss.list.map(id => { const s = missionState(id); return row(s.done, s.m.text, s.v, s.m.target, s.m.unit); }).join('')}
+    <p class="small muted" style="margin:8px 0 0">${miss.claimed ? 'All done today. Great work! 🎉' : 'Finish all 3 to get a gift box 🎁'}</p>
+    <h3 style="margin-top:16px">Weekly challenge</h3>
+    ${row(ws.done, ws.c.text, ws.v, ws.c.target)}
+    <p class="small muted" style="margin:8px 0 0">${ws.w.claimed ? 'Challenge complete. You got a gift box! 🎁' : 'Complete it to get a gift box 🎁'}</p>
+    ${showGift && g.unopened ? `<button class="btn gift-btn" data-opengift style="margin-top:14px">🎁 Open a gift box${g.unopened > 1 ? ` (${g.unopened} waiting)` : ''}</button>` : ''}
+  </div>`;
+}
+function stickerBookHtml(preview) {
+  const us = levelUnits('A1'), G = state.rewards.gifts;
+  let earned = 0, golds = 0;
+  const cells = us.map((u, i) => {
+    const on = unitComplete(u), gold = on && unitGold(u);
+    if (on) earned++; if (gold) golds++;
+    return `<div class="sticker ${on ? 'on' : ''} ${gold ? 'gold' : ''}" title="${esc(u.title)}"><span class="se">${on ? BOOK_A1[i][0] : '?'}</span><span class="sn">${BOOK_A1[i][1]}</span>${gold ? '<i class="gm">★</i>' : ''}</div>`;
+  });
+  if (preview) {
+    const shown = cells.filter((c, i) => unitComplete(us[i])).slice(-8).join('');
+    return `<div class="card"><div class="row between"><h2 style="margin:0">Sticker book</h2><span class="small muted">${earned} of 24 · ${golds} gold</span></div>
+      ${shown ? `<div class="sticker-grid" style="margin-top:12px">${shown}</div>` : '<p class="muted small">Finish all 5 lessons of a unit to get your first sticker.</p>'}
+      <button class="btn secondary" id="rw-all" style="margin-top:12px">Open sticker book &amp; rewards</button></div>`;
+  }
+  const locked = Array.from({ length: 12 }, (_, i) => `<div class="sticker"><span class="se">🔒</span><span class="sn">A2 · ${i + 1}</span></div>`).join('');
+  return `<div class="card"><div class="row between"><h2 style="margin:0">Sticker book</h2><span class="small muted">${earned} of 24 · ${golds} gold</span></div>
+    <p class="small muted" style="margin:6px 0 10px">Finish all 5 lessons of a unit to earn its sticker. Get 3 stars in every lesson (and finish Speaking) to make it gold ★.</p>
+    <div class="sticker-grid">${cells.join('')}${locked}</div>
+    <h3 style="margin-top:16px">Gift stickers <span class="small muted">${G.stickers.length} of ${GIFT_STICKERS.length}</span></h3>
+    <div class="gift-grid">${GIFT_STICKERS.map((e, i) => `<span class="${G.stickers.includes(i) ? 'on' : ''}">${G.stickers.includes(i) ? e : '·'}</span>`).join('')}</div></div>`;
+}
+function badgesHtml() {
+  const R = state.rewards;
+  const n = BADGES.filter(b => R.badges[b.id]).length;
+  return `<div class="card"><div class="row between"><h2 style="margin:0">Medals</h2><span class="small muted">${n} of ${BADGES.length}</span></div>
+    <div class="badge-grid" style="margin-top:12px">${BADGES.map(b => R.badges[b.id]
+      ? `<div class="badge on"><span class="be">${b.e}</span><b>${esc(b.n)}</b><span class="small muted">${esc(b.d)}</span></div>`
+      : `<div class="badge"><span class="be">🔒</span><b>${esc(b.n)}</b><span class="small muted">${esc(b.d)}</span></div>`).join('')}</div></div>`;
+}
+function cupsHtml() {
+  const T = state.rewards.trophies;
+  return `<div class="card"><h2>Level cups</h2><div class="cup-row">${LEVELS.map(L => T[L.code]
+    ? `<div class="cup on"><span class="ce">🏆</span><b>${L.code}</b><span class="small muted">${fmtDate(T[L.code].date + 'T12:00:00')}</span></div>`
+    : `<div class="cup"><span class="ce">🏆</span><b>${L.code}</b><span class="small muted">Pass the exam</span></div>`).join('')}</div></div>`;
+}
+const rewardsAllHtml = () => `<h2 style="margin:18px 0 8px">Rewards</h2>${mascotHtml('card')}${missionsHtml()}${stickerBookHtml(false)}${badgesHtml()}${cupsHtml()}`;
+function kidHomeRewards() {
+  const g = state.rewards.gifts;
+  return `${mascotHtml('card kid-hero')}
+    ${g.unopened ? `<button class="btn gift-btn" data-opengift style="margin-bottom:12px">🎁 Open your gift box${g.unopened > 1 ? ` (${g.unopened})` : ''}</button>` : ''}
+    ${missionsHtml(false)}${stickerBookHtml(true)}`;
+}
+function bindRewards(root) {
+  $$('[data-opengift]', root).forEach(b => b.onclick = () => openGift(() => render()));
+  const all = $('#rw-all', root); if (all) all.onclick = () => go('rewards');
+}
+ROUTES.rewards = view => {
+  view.innerHTML = `<h1>Rewards</h1>${mascotHtml('card')}${missionsHtml()}${stickerBookHtml(false)}${badgesHtml()}${cupsHtml()}`;
+  bindRewards(view);
+};
+/* Rewards box on the lesson summary page */
+function rewardsBoxHtml(rw) {
+  const miss = ensureMissions(), done = miss.list.filter(id => missionState(id).done).length;
+  const lines = [];
+  if (rw) {
+    rw.stickers.forEach(s => lines.push(`<div class="rw-line"><span class="rw-e">${s.e}</span><span><b>New sticker: ${esc(s.n)}</b><br><span class="small muted">You finished a whole unit!</span></span></div>`));
+    rw.golds.forEach(s => lines.push(`<div class="rw-line"><span class="rw-e gold">${s.e}</span><span><b>Gold sticker: ${esc(s.n)}</b><br><span class="small muted">3 stars in every lesson!</span></span></div>`));
+    rw.badges.forEach(id => { const b = BADGES.find(x => x.id === id); lines.push(`<div class="rw-line"><span class="rw-e">${b.e}</span><span><b>New medal: ${esc(b.n)}</b><br><span class="small muted">${esc(b.d)}</span></span></div>`); });
+    if (rw.mascot !== null) lines.push(`<div class="rw-line"><span class="rw-e mini">${mascotSvg(rw.mascot)}</span><span><b>Pip grew: ${MASCOT[rw.mascot].name}!</b><br><span class="small muted">Keep collecting stars.</span></span></div>`);
+    if (rw.gift) lines.push(`<div class="rw-line"><span class="rw-e">🎁</span><span><b>You got a gift box!</b><br><span class="small muted">${rw.weekly ? 'Weekly challenge complete.' : 'All 3 missions complete.'}</span></span><button class="btn small" data-opengift>Open</button></div>`);
+  }
+  return `<div class="card rw-box"><h2>Rewards</h2>${lines.join('') || '<p class="small muted" style="margin:0 0 8px">No new stickers or medals this time. Keep going!</p>'}
+    <div class="small muted" style="margin-top:8px">Today’s missions: <b>${done} of 3</b> done${miss.claimed ? ' · gift box earned 🎁' : ''}</div></div>`;
+}
+
+/* ================= Phase 2b: level exam ================= */
+const EXAM_PARTS = [
+  { sk: 'vocab', name: 'Vocabulary', n: 10 }, { sk: 'grammar', name: 'Grammar', n: 10 }, { sk: 'reading', name: 'Reading', n: 8 },
+  { sk: 'listening', name: 'Listening', n: 8 }, { sk: 'writing', name: 'Writing', n: 4 }, { sk: 'speaking', name: 'Speaking', n: 2 }
+];
+const EXAM_TOTAL_PASS = 85, EXAM_SKILL_PASS = 70;
+const examRec = code => state.exams[code] || (state.exams[code] = { history: [], seen: {}, last: {} });
+function examEligible(code) {
+  const p = levelProgress(code);
+  return p.total > 0 && p.done === p.total;
+}
+function buildExam(code) {
+  const E = LEVEL_DATA[code].exam, rec = examRec(code), steps = [];
+  const ids = (arr, tag, n) => pickFresh(arr.map((_, i) => tag + i), n, rec, tag).map(numOf);
+  const mc = (q, sk, extra) => Object.assign(mcFromData(q, null, 'choose'), { sk, noFb: true, blank: /_{3}/.test(q.q) }, extra);
+  EXAM_PARTS.forEach(part => {
+    if (part.sk === 'vocab') ids(E.vocab, 'v', 10).forEach(i => steps.push(mc(E.vocab[i], 'vocab')));
+    else if (part.sk === 'grammar') ids(E.grammar, 'g', 10).forEach(i => steps.push(mc(E.grammar[i], 'grammar')));
+    else if (part.sk === 'reading') ids(E.reading, 'r', 2).forEach((pi, k) => E.reading[pi].questions.forEach(q =>
+      steps.push(mc(q, 'reading', { instr: 'readQ', passage: E.reading[pi].text, title: E.reading[pi].title, group: `Text ${k + 1} of 2` }))));
+    else if (part.sk === 'listening') ids(E.listening, 'l', 2).forEach((pi, k) => E.listening[pi].questions.forEach(q =>
+      steps.push(mc(q, 'listening', { instr: 'listenQ', audioText: speakText(E.listening[pi].text), playKey: 'L' + pi, maxPlays: 2, title: E.listening[pi].title, group: `Recording ${k + 1} of 2` }))));
+    else if (part.sk === 'writing') ids(E.writing, 'w', 4).forEach(i => {
+      const w = E.writing[i], base = { score: 1, sk: 'writing', noFb: true, why: w.why };
+      if (w.k === 'fill') steps.push({ ...base, k: 'type', instr: 'typeFill', blank: 1, q: w.q, answers: w.a });
+      else if (w.k === 'order') steps.push({ ...base, k: 'order', instr: 'order', words: shuffle(w.s.split(' ')), answer: w.s, th: w.th });
+      else steps.push({ ...base, k: 'type', instr: 'translate', stim: w.th, answers: w.a });
+    });
+    else ids(E.speaking, 's', 2).forEach((i, k) => steps.push({ k: 'speak', sk: 'speaking', sentence: E.speaking[i], n: k + 1, of: 2 }));
+  });
+  return steps;
+}
+function startExam(code) {
+  state.exams.session = { code, step: 0, steps: buildExam(code), results: {}, given: {}, plays: {}, spent: 0, last: Date.now(), startedAt: new Date().toISOString() };
+  save();
+  go('exam/' + code);
+}
+function examCardHtml(code) {
+  const D = LEVEL_DATA[code];
+  if (!D || !D.exam) return '';
+  const rec = examRec(code), T = state.rewards.trophies[code], S = state.exams.session, p = levelProgress(code);
+  let inner;
+  if (S && S.code === code) inner = `<p class="muted" style="margin-top:0">Your exam is saved at question ${Math.min(S.step + 1, S.steps.length)} of ${S.steps.length}.</p><button class="btn" data-exam="go">Continue exam</button>`;
+  else if (!examEligible(code)) inner = `<p class="muted" style="margin-top:0">Get at least 1 star in every lesson to unlock the exam.</p><div class="bar"><i style="width:${Math.round(p.done / p.total * 100)}%"></i></div><p class="small muted" style="margin:6px 0 0">${p.done} of ${p.total} lessons passed</p>`;
+  else inner = `<p class="muted" style="margin-top:0">${T ? `You passed on ${fmtDate(T.date + 'T12:00:00')} (${T.pct}%). You can take it again for practice.` : 'You finished every lesson. Ready to show what you know?'}</p><button class="btn" data-exam="go">${T ? 'Take the exam again' : 'Go to the exam'}</button>`;
+  return `<div class="card exam-card ${T ? 'passed' : ''}"><div class="row"><span style="font-size:34px">${T ? '🏆' : '📝'}</span><div><h2 style="margin:0">${code} Level exam</h2>
+    <div class="small muted">${T ? 'Level passed' : rec.history.length ? `${rec.history.length} attempt${rec.history.length === 1 ? '' : 's'} so far` : '40 questions'}</div></div></div>${inner}</div>`;
+}
+function bindExamCard(root, code) {
+  const b = $('[data-exam]', root); if (b) b.onclick = () => go('exam/' + code);
+}
+const examNeed = n => Math.ceil(n * EXAM_SKILL_PASS / 100);
+ROUTES.exam = (view, [code]) => {
+  const D = LEVEL_DATA[code];
+  if (!D || !D.exam || levelIndex(code) > (levelIndex(state.progress.currentLevel) || 1)) { go('learn'); return; }
+  const S = state.exams.session;
+  if (S && S.code !== code) { go('level/' + S.code); return; }
+  if (!S) {
+    if (!examEligible(code)) { go('level/' + code); return; }
+    const rec = examRec(code);
+    view.innerHTML = `
+      <button class="btn ghost small" id="back" style="width:auto;padding-left:0">‹ ${code}</button>
+      <div class="center" style="padding-top:6px"><div style="font-size:60px">📝</div><h1>${code} Level exam</h1>
+        <p class="muted" style="margin-top:0">Show what you learned in A1.</p></div>
+      <div class="card"><h2>The exam</h2>
+        ${EXAM_PARTS.map(p => `<div class="row between small" style="padding:4px 0"><span>${p.name}${p.sk === 'speaking' ? ' <span class="muted">(not scored)</span>' : ''}</span><b>${p.n} questions</b></div>`).join('')}
+        <div class="row between" style="padding:8px 0 0;border-top:1px solid var(--line);margin-top:6px"><b>Scored questions</b><b>40</b></div></div>
+      <div class="card"><h2>To pass</h2><ul class="steps">
+        <li>Total score: <b>${EXAM_TOTAL_PASS}% or more</b> (34 of 40).</li>
+        <li>Every skill: <b>${EXAM_SKILL_PASS}% or more</b> (Vocabulary ${examNeed(10)}/10, Grammar ${examNeed(10)}/10, Reading ${examNeed(8)}/8, Listening ${examNeed(8)}/8, Writing ${examNeed(4)}/4).</li></ul></div>
+      <div class="card"><h2>Good to know</h2><ul class="steps">
+        <li>You do not see if an answer is right until the end. Then you get every answer with reasons in English and Thai.</li>
+        <li>In Listening you can play each recording 2 times.</li>
+        <li>The exam is in English only. There is no help-language button.</li>
+        <li>You can stop and continue later. Your place is saved.</li>
+        <li>Each new attempt uses questions you have not seen yet.</li></ul></div>
+      ${rec.history.length ? `<div class="card"><h2>Your attempts</h2>${rec.history.slice(-5).reverse().map(h => `<div class="row between small" style="padding:4px 0"><span>${fmtDate(h.date)}</span><b style="color:var(${h.passed ? '--ok' : '--muted'})">${h.pct}% · ${h.passed ? 'Passed' : 'Not yet'}</b></div>`).join('')}</div>` : ''}
+      <div class="sticky-bottom"><button class="btn" id="start">Start the exam</button></div>`;
+    $('#back').onclick = () => go('level/' + code);
+    $('#start').onclick = () => startExam(code);
+    return;
+  }
+  if (S.step >= S.steps.length) { finishExam(S); return; }
+  const i = S.step, total = S.steps.length, st = S.steps[i];
+  const partNo = EXAM_PARTS.findIndex(p => p.sk === st.sk) + 1, part = EXAM_PARTS[partNo - 1];
+  S.last = Date.now();
+  view.innerHTML = `
+    <div class="test-top">
+      <button class="icon-btn" id="quit" aria-label="Stop exam">${I.close}</button>
+      <div class="bar"><i style="width:${Math.round(i / total * 100)}%"></i></div>
+      <span class="small muted">${i + 1}/${total}</span>
+    </div>
+    <span class="chip">Part ${partNo} of ${EXAM_PARTS.length} · ${part.name}${st.group ? ' · ' + st.group : ''}</span>
+    <div id="ex" style="margin-top:6px"></div>`;
+  $('#quit').onclick = async () => {
+    const ok = await confirmModal({ title: 'Stop the exam?', text: 'Your answers are saved. You can continue later from the A1 page.', okText: 'Stop for now' });
+    if (ok) { TTS.stop(); ASR.stop(); Recorder.stop(); go('level/' + code); }
+  };
+  const box = $('#ex', view);
+  const next = () => { S.spent += Math.min(120, (Date.now() - S.last) / 1000); S.step = Math.max(S.step, i + 1); save(); render(); };
+  if (st.k === 'speak') {
+    box.innerHTML = `<p class="small muted" style="margin:8px 0 0">Practice only — not scored.</p>${speakingBlock(st.sentence)}${bottomHtml(i === total - 1 ? 'Finish exam' : 'Next', false)}`;
+    bindSpeaking(box, st.sentence);
+    $('[data-next]', box).onclick = () => { ASR.stop(); Recorder.stop(); next(); };
+    return;
+  }
+  exercise(box, st, 'en', null, (ok, given) => { S.results[i] = ok; S.given[i] = given || ''; S.step = Math.max(S.step, i + 1); save(); }, next, i === total - 1 ? 'Finish exam' : 'Next');
+};
+function finishExam(S) {
+  const code = S.code, rec = examRec(code);
+  const skills = {};
+  EXAM_PARTS.filter(p => p.sk !== 'speaking').forEach(p => { skills[p.sk] = { c: 0, t: 0 }; });
+  S.steps.forEach((st, i) => { if (st.score) { skills[st.sk].t++; if (S.results[i]) skills[st.sk].c++; } });
+  let c = 0, t = 0;
+  Object.keys(skills).forEach(k => { const s = skills[k]; s.pct = Math.round(s.c / s.t * 100); s.ok = s.c / s.t * 100 >= EXAM_SKILL_PASS; c += s.c; t += s.t; });
+  const pct = Math.round(c / t * 100), passed = c / t * 100 >= EXAM_TOTAL_PASS && Object.values(skills).every(s => s.ok);
+  S.langs = {}; S.steps.forEach((_, i) => { S.langs[i] = 'en'; });
+  const review = [];
+  S.steps.forEach((st, i) => {
+    if (!st.score) return;
+    const item = reviewItem(S, { vocab: [] }, i, review.length + 1);
+    item.whyTh = st.why && typeof st.why === 'object' ? tr(st.why, 'th') : '';
+    if ((st.sk === 'vocab' || st.sk === 'grammar') && item.note) item.note = item.note.replace('Go back to the text and check.', 'Read the reason below.');
+    review.push(item);
+  });
+  const date = todayKey();
+  rec.history.push({ date, pct, c, t, skills, passed });
+  let firstPass = false;
+  if (passed) {
+    if (!state.rewards.trophies[code]) { state.rewards.trophies[code] = { date, pct }; firstPass = true; }
+    if (levelIndex(state.progress.currentLevel) <= levelIndex(code)) state.progress.currentLevel = levelByIndex(levelIndex(code) + 1).code;
+  }
+  const out = checkRewards(true);
+  state.exams.lastResult = { code, date, pct, c, t, skills, passed, firstPass, secs: Math.round(S.spent), review, badges: out.badges };
+  state.exams.session = null;
+  save();
+  go('examresult/' + code);
+}
+const EXAM_ADVICE = {
+  vocab: 'Vocabulary: redo the Vocabulary lessons and practise your words in the Review tab.',
+  grammar: 'Grammar: read the grammar tips in the Reading lessons and redo the Writing lessons.',
+  reading: 'Reading: redo the Reading lessons. Read the whole text first, then find the sentence that gives each answer.',
+  listening: 'Listening: redo the Listening lessons. Play the recording again and use the Slow button.',
+  writing: 'Writing: redo the Writing lessons. Check spelling, a / an, and verb endings (-s, -ed, -ing).'
+};
+ROUTES.examresult = (view, [code]) => {
+  const R = state.exams.lastResult;
+  if (!R || R.code !== code) { go('level/' + code); return; }
+  const kid = state.settings.mode === 'kid';
+  const weak = EXAM_PARTS.filter(p => R.skills[p.sk] && !R.skills[p.sk].ok);
+  const nextL = levelByIndex(levelIndex(code) + 1);
+  const mins = R.secs >= 60 ? `${Math.floor(R.secs / 60)} min` : `${R.secs} s`;
+  view.innerHTML = `
+    <div class="center" style="padding-top:14px">
+      <span class="chip">${code} Level exam</span>
+      <div style="font-size:72px;line-height:1.1;margin-top:8px">${R.passed ? '🏆' : '💪'}</div>
+      <h1 style="margin-top:4px">${R.passed ? 'You passed!' : kid ? 'Almost there!' : 'Not passed yet'}</h1>
+      <p class="muted" style="margin-top:0">${R.passed ? (R.firstPass ? `${code} cup earned. ${nextL.code} is unlocked.` : 'Well done. You passed again.') : 'Read the answers below, practise, and try again with new questions.'}</p>
+    </div>
+    <div class="grid2">
+      <div class="stat"><b>${R.pct}%</b><span>Total score (need ${EXAM_TOTAL_PASS}%)</span></div>
+      <div class="stat"><b>${R.c} / ${R.t}</b><span>Correct · ${mins}</span></div>
+    </div>
+    <div class="card"><h2>Your skills</h2>
+      ${EXAM_PARTS.filter(p => R.skills[p.sk]).map(p => { const s = R.skills[p.sk]; return `<div style="margin:10px 0"><div class="row between"><b>${p.name}</b><span class="small" style="color:var(${s.ok ? '--ok' : '--bad'});font-weight:700">${s.c}/${s.t} · ${s.pct}% ${s.ok ? '✓' : '— need 70%'}</span></div>
+        <div class="bar skillbar ${s.ok ? '' : 'low'}"><i style="width:${s.pct}%"></i><b class="mark"></b></div></div>`; }).join('')}
+      <p class="small muted" style="margin:6px 0 0">The line on each bar is 70%.</p></div>
+    ${R.passed ? '' : `<div class="card"><h2>What to practise</h2>${weak.length ? `<ul class="steps">${weak.map(p => `<li>${esc(EXAM_ADVICE[p.sk])}</li>`).join('')}</ul>`
+      : '<p style="margin:0">Every skill is above 70%, but the total is below 85%. Practise every skill a little more.</p>'}</div>`}
+    ${R.badges.length ? `<div class="card"><h2>Rewards</h2>${R.badges.map(id => { const b = BADGES.find(x => x.id === id); return `<div class="rw-line"><span class="rw-e">${b.e}</span><span><b>New medal: ${esc(b.n)}</b><br><span class="small muted">${esc(b.d)}</span></span></div>`; }).join('')}</div>` : ''}
+    ${answerKeyHtml(R.review)}
+    <div class="stack" style="margin-top:16px">
+      ${R.passed ? `<button class="btn" id="go-learn">Back to Learn</button>` : `<button class="btn" id="retake">Take the exam again</button><button class="btn secondary" id="go-learn">Back to Learn</button>`}
+    </div>`;
+  if (R.passed) { setTimeout(() => SFX.play('done'), 500); confetti(kid ? 70 : 24); }
+  $('#go-learn').onclick = () => go(R.passed ? 'learn' : 'level/' + code);
+  const rt = $('#retake'); if (rt) rt.onclick = () => startExam(code);
+};
+function limitedPlayerHtml() {
+  return `<div class="player"><button class="play-big sm" data-play aria-label="Play recording">${I.play}</button></div><p class="center small muted" data-left></p>`;
+}
+function bindLimitedPlayer(root, text, key, max) {
+  const S = state.exams.session, p = $('[data-play]', root), left = $('[data-left]', root);
+  if (!S || !p) return;
+  S.plays = S.plays || {};
+  const upd = () => { const n = max - (S.plays[key] || 0); left.textContent = `${n} play${n === 1 ? '' : 's'} left for this recording`; p.disabled = n <= 0; p.style.opacity = n <= 0 ? .45 : 1; };
+  upd();
+  p.onclick = () => {
+    if ((S.plays[key] || 0) >= max) return;
+    S.plays[key] = (S.plays[key] || 0) + 1; save(); upd();
+    p.classList.add('playing');
+    TTS.speak(text, { onend: () => p.classList.remove('playing') });
+  };
 }
 
 /* ================= Start ================= */
