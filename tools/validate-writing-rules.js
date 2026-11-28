@@ -124,6 +124,16 @@ const must = [
   ['b2u11', 'The reading group meets in a dark room. Last week we replaced a lamp. We also moved the shelves. Next week we will ask the group. Thank you.', 'have / get something done'],
   ['b2u11', 'The reading group meets in a dark room. Last week we had a lamp replaced. We also moved the shelves. Next week we will ask the group. Thank you.', 'future form'],
   ['b2u11', 'The reading group meets in a dark room. Last week we had a lamp replaced. Next week we’ll get the light check. Then we will ask the group.', 'past participle'],
+  ['c1u8', 'I went back to the bus stop. A red glove lay under the bench. I nearly walked away. Then I noticed a note. It was from the driver. Later I found my key.', 'participle clause'],
+  ['c1u8', 'Having checked both pockets, I went back to the bus stop. A red glove lay under the bench. I nearly walked away. I noticed a note. It was from the driver. I found my key.', 'time phrase'],
+  ['c1u8', 'Having checked both pockets, the bus arrived. A red glove lay under the bench. I nearly walked away. Then I noticed a note. It was from the driver. I found my key.', 'share one subject'],
+  ['c1u8', 'Having check both pockets, I went back to the bus stop. A red glove lay under the bench. I nearly walked away. Then I noticed a note. It was from the driver. I found my key.', 'Having” use the past participle'],
+  ['c1u8', 'Having checked both pockets, I went back to the bus stop. A red glove lay under the bench. I nearly walked away. Only then I noticed a note. It was from the driver. I found my key.', 'auxiliary before the subject'],
+  ['c2u9', 'When the market opened that morning, there were stalls under every tree, a queue at the bread table and more children than anyone had expected. We were ready. They came to browse, they stayed to chat and they left with bags. Note: I would pause after “We were ready”.', 'could not find an inversion'],
+  ['c2u9', 'When the market opened that morning, there were stalls under every tree, a queue at the bread table and more children than anyone had expected. Never we have seen so many neighbours. They came to browse, they stayed to chat and they left with bags. Note: I would pause after “ready”.', 'auxiliary comes before the subject'],
+  ['c2u9', 'The market opened that morning. Never have so many neighbours turned up on a rainy day. They came to browse, they stayed to chat and they left with bags. Note: I would pause after “day”.', 'long flowing sentence'],
+  ['c2u9', 'When the market opened that morning, there were stalls under every tree, a queue at the bread table and more children than anyone had expected. Never have so many neighbours turned up on a rainy day. They came to browse, they stayed to chat and they left with bags of vegetables from the market stall.', 'short punchy sentence'],
+  ['c2u9', 'When the market opened that morning, there were stalls under every tree, a queue at the bread table and more children than anyone had expected. We were ready. Never have so many neighbours turned up on a rainy day. They came to browse, they stayed to chat and they left with bags of vegetables.', 'where you would pause'],
   ['b2u1', 'a short text here', 'capital']
 ];
 must.forEach(([uid, text, expect]) => {
@@ -140,6 +150,8 @@ const clean = [
   ['b2u5', 'We went hiking without a map and got lost. If we hadn’t left so late, we could have reached the hut before dark. We wouldn’t have been so cold if we’d brought warmer clothes. Next time we will plan the route first.'],
   ['b2u6', 'I wish more people could join our chess club. I regret that we hadn’t advertised it sooner. If we had chosen a better day, we would have a bigger group now. Let’s move the meeting to Saturday.'],
   ['b2u7', 'My umbrella is missing. The cloakroom is empty, so I must have left it on the train. Sam was with me, so he may have picked it up. It can’t have been stolen, because nobody knew it was there.'],
+  ['c1u8', 'After leaving the café, I walked to the station. My train had been cancelled, so I waited. Soon a stranger offered me an umbrella, and we talked until the rain stopped. Only later did I realise she was my new neighbour. We still say hello every morning, and I always smile. She even lends me books from her small shelf by the door, and I return them with a note, a biscuit or a flower from my balcony.'],
+  ['c2u9', 'On the morning of the fair, the field was full of stalls, flags and families who had come early to find a good place. We were ready. Rarely have I seen the village so alive. We built it, we shared it and we loved it. Nobody had asked for prizes, speeches or photographs; they wanted bread, music and a place to sit together when the sun finally came out over the hill and the children ran across the grass towards the tea tent, laughing at nothing at all. Note: I would pause after “ready”, then slow down at “Rarely have I seen”.'],
   ['b2u11', 'Our club room is very cold in winter. Last month we got the windows repaired. We have also had a new heater installed. Next week we are going to have the carpet cleaned. In March we will ask members if the room feels warmer.']
 ];
 clean.forEach(([uid, text]) => {
