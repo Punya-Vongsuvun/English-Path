@@ -79,7 +79,9 @@ function defaultState() {
       daily: null, missions: { date: '', list: [], claimed: false }, week: null
     },
     // Phase 6 (new topic only): Weekend Words
-    weekly: { sets: {} }
+    weekly: { sets: {} },
+    // Registration (new topic only): one account per device, approved once by the owner
+    profile: { name: '', nick: '', registeredAt: null, approved: false }
   };
 }
 function deepMerge(base, extra) {
@@ -373,7 +375,7 @@ const todaySeconds = () => state.stats.secondsByDate[todayKey()] || 0;
 /* ================= Router ================= */
 let currentRoute = '';
 const ROUTES = {};
-const NO_TAB_ROUTES = ['welcome', 'test', 'result', 'lesson', 'done', 'exam', 'examresult'];
+const NO_TAB_ROUTES = ['register', 'welcome', 'test', 'result', 'lesson', 'done', 'exam', 'examresult'];
 const TAB_OF = { level: 'learn', unit: 'learn' };
 function go(route) { if (location.hash === '#/' + route) render(); else location.hash = '#/' + route; }
 function render() {
@@ -381,7 +383,8 @@ function render() {
   const parts = ((location.hash || '').replace(/^#\/?/, '') || 'home').split('/');
   let r = parts[0], args = parts.slice(1);
   if (!ROUTES[r]) { r = 'home'; args = []; }
-  if (!state.onboarded && !['welcome', 'test', 'result'].includes(r)) { r = 'welcome'; args = []; }
+  if (!state.profile.approved) { r = 'register'; args = []; }   // nothing opens until the owner has approved this device
+  else if (!state.onboarded && !['welcome', 'test', 'result'].includes(r)) { r = 'welcome'; args = []; }
   if (state.onboarded) checkRewards();
   TAB_OF.rewards = state.settings.mode === 'kid' ? 'home' : 'profile';
   currentRoute = r;
@@ -402,6 +405,57 @@ document.addEventListener('click', e => {
   if (url.origin !== location.origin || a.target === '_blank') { e.preventDefault(); toast('External links are disabled in English Path'); }
 });
 
+/* ================= Registration (first run, once; owner approval) ================= */
+// SHA-256 of 'englishpath-owner:' + the owner's code. The code itself is not stored in the app.
+// This is a simple on-device gate: there is no server, so it is not strong security.
+const OWNER_CODE_HASH = '486067e6d1cf9d8373957168948ece8c347cae178d2bbfc4a808baa6baf800af';
+async function ownerCodeOk(code) {
+  if (!(window.crypto && crypto.subtle)) return null;
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('englishpath-owner:' + code));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('') === OWNER_CODE_HASH;
+}
+const nickName = () => state.profile.nick || '';
+ROUTES.register = view => {
+  const P = state.profile;
+  if (!P.registeredAt) {
+    view.innerHTML = `
+      <div class="welcome-hero" style="padding-top:20px">
+        <div class="app-logo">${I.path}</div>
+        <h1>Create your account</h1>
+        <p class="muted">You only do this once on this device.</p>
+      </div>
+      <div class="card">
+        <div class="field"><label for="rg-name">Your name</label><input type="text" id="rg-name" maxlength="40" autocomplete="off" placeholder="Full name"></div>
+        <div class="field"><label for="rg-nick">Name we call you</label><input type="text" id="rg-nick" maxlength="20" autocomplete="off" placeholder="Nickname"></div>
+        <p class="small muted" id="rg-err" style="color:var(--bad);min-height:1.2em;margin:0"></p>
+      </div>
+      <button class="btn" id="rg-go">Continue</button>`;
+    $('#rg-go').onclick = () => {
+      const name = $('#rg-name').value.trim().replace(/\s+/g, ' '), nick = $('#rg-nick').value.trim().replace(/\s+/g, ' ');
+      if (!name || !nick) { $('#rg-err').textContent = 'Please fill in both names.'; return; }
+      P.name = name; P.nick = nick; P.registeredAt = new Date().toISOString(); save(); render();
+    };
+    return;
+  }
+  view.innerHTML = `
+    <div class="welcome-hero" style="padding-top:20px">
+      <div class="app-logo">${I.check}</div>
+      <h1>Waiting for approval</h1>
+      <p class="muted">Hi ${esc(P.nick)}! The owner of English Path needs to approve this device. Ask the owner to enter the approval code.</p>
+    </div>
+    <div class="card">
+      <div class="field"><label for="rg-code">Approval code</label><input type="text" id="rg-code" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" placeholder="Owner code"></div>
+      <p class="small muted" id="rg-err" style="color:var(--bad);min-height:1.2em;margin:0"></p>
+    </div>
+    <div class="stack"><button class="btn" id="rg-ok">Approve</button></div>`;
+  $('#rg-ok').onclick = async () => {
+    const r = await ownerCodeOk($('#rg-code').value.trim());
+    if (r === null) { $('#rg-err').textContent = 'Approval needs a secure connection (https).'; return; }
+    if (!r) { $('#rg-err').textContent = 'That code is not correct.'; return; }
+    P.approved = true; save(); welcomeStep = 0; go(state.onboarded ? 'home' : 'welcome');
+  };
+};
+
 /* ================= Welcome (first-run setup) ================= */
 let welcomeStep = 0;
 ROUTES.welcome = view => {
@@ -411,6 +465,7 @@ ROUTES.welcome = view => {
       <div class="welcome-hero">
         <div class="app-logo">${I.path}</div>
         <h1>English <span class="grad-text">Path</span></h1>
+        <p><b>Welcome, ${esc(nickName())}!</b></p>
         <p class="muted">Improve your English step by step, from A1 to C2 — the CEFR international standard.</p>
       </div>
       <div class="card">
@@ -765,7 +820,7 @@ ROUTES.home = view => {
       <button class="btn white" id="learn">Continue Learning</button></div>`;
   }
   view.innerHTML = `
-    <p class="muted" style="margin:6px 0 0">${hello}</p>
+    <p class="muted" style="margin:6px 0 0">${hello}, ${esc(nickName())}</p>
     <h1>Let's learn <span class="grad-text">English</span></h1>
     ${mainCard}
     ${state.settings.mode === 'kid' ? kidHomeRewards() : ''}
@@ -1530,7 +1585,7 @@ ROUTES.done = view => {
       <span class="chip">${skill.icon} ${skill.name} · ${esc(f.unit.title)}</span>
       <div class="stars big">${[1, 2, 3].map(n => `<span class="star ${n <= R.stars ? 'on' : ''}" style="animation-delay:${0.3 + n * 0.3}s">★</span>`).join('')}</div>
       <h1 style="margin-top:6px">${R.speaking ? 'Completed!' : R.pct + '%'}</h1>
-      <p class="muted" style="margin-top:0">${esc(praise)}</p>
+      <p class="muted" style="margin-top:0"><b>${esc(nickName())}</b> — ${esc(praise)}</p>
       ${!R.speaking && R.stars === 0 ? '<p class="small muted">You need 60% to earn a star. Study the answer key below, then try again!</p>' : ''}
       ${R.improved ? '<p class="small" style="color:var(--ok);font-weight:700">New best!</p>' : ''}
     </div>
@@ -1692,7 +1747,7 @@ ROUTES.profile = view => {
   view.innerHTML = `
     <h1>Profile</h1>
     <div class="card hero"><div class="row"><div class="level-badge">${L.code}</div>
-      <div><b style="font-size:20px">${L.name}</b><div class="muted small">${P.done ? `Placement test: ${fmtDate(P.date)}` : 'Placement test not taken yet'}</div></div></div></div>
+      <div><b style="font-size:20px">${esc(nickName())}</b><div class="muted small">${esc(state.profile.name)}</div><div class="muted small">${L.name} · ${P.done ? `Placement test: ${fmtDate(P.date)}` : 'Placement test not taken yet'}</div></div></div></div>
     <div class="grid2">
       <div class="stat"><b>${currentStreak()}</b><span>Day streak</span></div>
       <div class="stat"><b>${state.stats.bestStreak}</b><span>Best streak</span></div>
@@ -1765,7 +1820,7 @@ ROUTES.profile = view => {
   $('#backup').onclick = backupData;
   $('#restore').onclick = restoreData;
   $('#reset').onclick = async () => {
-    const ok = await confirmModal({ title: 'Reset all data?', text: 'This deletes your level, test results, lessons, review words and study time from this iPhone. This cannot be undone.', okText: 'Delete everything', danger: true });
+    const ok = await confirmModal({ title: 'Reset all data?', text: 'This deletes your registration, level, test results, lessons, review words and study time from this iPhone. This cannot be undone.', okText: 'Delete everything', danger: true });
     if (!ok) return;
     try { localStorage.removeItem(STORE_KEY); } catch { }
     state = defaultState(); RV = null; applyTheme(); applyMode(); welcomeStep = 0; go('welcome');
@@ -2327,11 +2382,11 @@ ROUTES.examresult = (view, [code]) => {
     <div class="center" style="padding-top:14px">
       <span class="chip">${code} Level exam</span>
       <div style="font-size:72px;line-height:1.1;margin-top:8px">${R.passed ? '🏆' : '💪'}</div>
-      <h1 style="margin-top:4px">${R.passed ? 'You passed!' : kid ? 'Almost there!' : 'Not passed yet'}</h1>
+      <h1 style="margin-top:4px">${R.passed ? `You passed, ${esc(nickName())}!` : kid ? 'Almost there!' : 'Not passed yet'}</h1>
       <p class="muted" style="margin-top:0">${R.passed ? (R.firstPass ? (lastLevel ? `${code} cup earned.` : `${code} cup earned. ${nextL.code} is unlocked.`) : 'Well done. You passed again.') : 'Read the answers below, practise, and try again with new questions.'}</p>
     </div>
     ${R.passed && lastLevel ? `<div class="card" style="text-align:center"><div style="font-size:44px">🎓</div><h2 style="margin:4px 0">Course complete</h2>
-      <p class="muted" style="margin:0">You have finished every level of English Path, from A1 to C2. Your lessons and review words stay here, so you can keep practising any time.</p></div>` : ''}
+      <p class="muted" style="margin:0">Congratulations, ${esc(state.profile.name)}! You have finished every level of English Path, from A1 to C2. Your lessons and review words stay here, so you can keep practising any time.</p></div>` : ''}
     <div class="grid2">
       <div class="stat"><b>${R.pct}%</b><span>Total score (need ${EXAM_TOTAL_PASS}%)</span></div>
       <div class="stat"><b>${R.c} / ${R.t}</b><span>Correct · ${mins}</span></div>
