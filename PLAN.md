@@ -63,7 +63,7 @@
 |---|---|---|
 | 1 | โครงแอป, เลือกเสียง, ทดสอบไมค์, สอบวัดระดับ, Home/Learn/Review/Profile, Backup/Restore, Dark mode, นับเวลาเรียน + Streak | ✅ เสร็จ ผู้ใช้ตรวจบน iPhone แล้ว |
 | 2 | เนื้อหา A1–A2: Unit ละ ฟัง/อ่าน/เขียน/พูด/คำศัพท์ + ระบบทบทวนคำศัพท์ (Spaced Repetition) + **สอบเลื่อนระดับ** + ของสะสม/โหมด Kid | ✅ อนุมัติแผนแล้ว (ดูข้อ 8) — ขั้น 2a ✅ เสร็จ · ขั้น 2b ✅ เสร็จ · ขั้น 2c ✅ เสร็จ (ตรวจในเบราว์เซอร์จำลอง iPhone/iPad) ⏳ ผู้ใช้ทดลองบนเครื่องจริง · ถัดไป: เฟส 3 (B1–B2) |
-| 3 | เนื้อหา B1–B2 | รอ |
+| 3 | เนื้อหา B1–B2 | ⏳ กำลังทำ — ขั้น 3a (B1) ทำแล้ว Unit 1–8 (ดูข้อ 8.15) · ที่เหลือ: B1 Unit 9–12, คลังข้อสอบ B1, มาสคอตขั้นใหม่, แล้วขั้น 3b (B2) |
 | 4 | เนื้อหา C1–C2 | รอ |
 | 5 (ไม่บังคับ) | ตรวจการออกเสียงละเอียด / AI ตรวจงานเขียน (มีค่าใช้จ่าย) | รอ — ต้องถามก่อน |
 
@@ -187,3 +187,17 @@
 - **มาสคอต Pip:** เพิ่มขั้นที่ 7 "Super star bird" ที่ 250 ดาว (รวมเป็น 7 ขั้น: 0 / 8 / 25 / 55 / 100 / 150 / 250)
 - **ผ่านสอบ A2:** ได้ถ้วย A2 และปลดล็อก B1 (หน้า B1 ยังเป็น "Coming soon" จนถึงเฟส 3)
 - **ยังค้าง (ไม่ได้สั่ง):** สถิติ Profile ตามข้อ 8.7, เลขดาวเต็มต่อ Unit/ระดับในหน้า Learn ยังนับ Speaking เป็น 3 ดาว, รายการคำศัพท์ A1/A2 ให้ผู้ใช้ตรวจ
+
+### 8.15 เฟส 3 (B1–B2) — ข้อตกลงและความคืบหน้า
+**ข้อตกลง (ผู้ใช้อนุมัติ "ตามคำแนะนำทุกข้อ"):** ทำ B1 (ขั้น 3a) ก่อน แล้ว B2 (ขั้น 3b) · ไฟล์ `levels/b1.js`, `levels/b2.js` ใช้รูปแบบเดียวกับ a1/a2 · บทอ่าน B1 ~200–260 คำ, B2 ~300–450 คำ · เนื้อหา CEFR มาตรฐานชีวิตประจำวัน ห้ามศัพท์เฉพาะทางและเรื่องส่วนตัวของผู้ใช้ · ทุกบทตามข้อ 8.12 · เกณฑ์สอบเลื่อนระดับเหมือนข้อ 8.4/8.13 (คลังข้อสอบ Vocab 20, Grammar 20, Reading 4 บท, Listening 4 บท, Writing 8, Speaking 4)
+- **สติกเกอร์:** +12 ใบต่อระดับ (B1 = 36, B2 = 48) · **เหรียญ:** เพิ่ม B1 Champion (ทำแล้ว) และ B2 Champion (ยังไม่ทำ) · **มาสคอต Pip:** เพิ่มขั้นใหม่ขั้นละ 1 ขั้นต่อระดับ (เช่น 400 / 600 ดาว) ต้องเสนอภาพ SVG ให้ผู้ใช้ดูก่อนใช้
+- **เลขดาวต่อ Unit:** สูงสุด 13 (Speaking ได้ 1 ดาว) — แก้แล้วใน `app.js` (`UNIT_MAX_STARS`)
+- **คำศัพท์ A1/A2:** แก้คำเฉพาะ/ไม่เป็นสากลแล้ว (baht→dollar, portion→plate, volunteer→team, refund→change, feast→cake, climate→tree) · `volunteer` ให้ใส่ใน B1 Unit 9 (Community), `refund` อยู่ใน B1 Unit 8 แล้ว
+
+**หัวข้อ B1:** 1 Life Experiences · present perfect vs past simple ✅ · 2 Habits & Routines · used to/be used to ✅ · 3 Travel Stories · past perfect ✅ · 4 Health & Lifestyle · present perfect continuous ✅ · 5 Work & Careers · must/have to/allowed to ✅ · 6 Education & Learning · gerund vs infinitive ✅ · 7 Media & Technology · passive ✅ · 8 Money & Shopping · second conditional ✅ · 9 Community & Relationships · relative clauses (who/which/that/where) ⏳ · 10 Food & Culture · quantifiers, too/enough, so/such ⏳ · 11 News & Events · reported speech ⏳ · 12 Plans & Dreams · future forms, modals of probability ⏳
+**หัวข้อ B2 (ยังไม่ทำ):** 1 Life Changes · narrative tenses · 2 Communication · reported speech + reporting verbs · 3 Work & Leadership · future continuous/future perfect · 4 Society & Change · passive (ขั้นสูง) · 5 Regrets & Choices · third conditional · 6 Wishes & Hopes · wish/if only, mixed conditionals · 7 Guesses & Deductions · modals of deduction (past) · 8 Media & News · non-defining relative clauses · 9 Environment & Global Issues · although/despite/whereas · 10 Opinions & Debate · cleft sentences · 11 Health & Wellbeing · causative have/get something done · 12 Culture & Identity · gerund/infinitive ขั้นสูง, linking words (รายการนี้อยู่ใน `COMING_UNITS.B2` ใน `app.js` เพื่อแสดง "Coming soon")
+
+**ทำแล้ว (ขั้น 3a ชุด 1–2):** `levels/b1.js` Unit 1–8 · `index.html` โหลด b1.js · `app.js`: สติกเกอร์ B1 12 ใบ (`BOOK_B1`, สมุดนับตามจำนวน Unit ที่มีจริง), เหรียญ B1 Champion, `UNIT_MAX_STARS = 13`, `COMING_UNITS.B2`, เวอร์ชัน 3.0.0 (Phase 3a) · ตรวจแล้ว: syntax, ตัวตรวจข้อมูล (4 ตัวเลือกไม่ซ้ำ, เฉลยสองภาษา, ตัวอย่างประโยคมีคำศัพท์, จำนวนบรรทัดไทย/อังกฤษตรงกัน), เล่นบทอ่านครบ 100% บน iPhone/iPad
+**ยังไม่ได้ตรวจ/ค้าง:** บท Speaking และ Dictation (ต้องใช้ไมค์/เสียง — ผู้ใช้ทดสอบเอง), ตรวจข้อ 8.11 ครบหลังจบ 3a
+**ที่เหลือใน 3a:** (1) B1 Unit 9–12 (2) `LEVEL_DATA.B1.exam` ตามรูปแบบ `a2.js` (3) เหรียญ/มาสคอตขั้นใหม่ (เสนอภาพก่อน) (4) ตรวจข้อ 8.11 และอัปเดตสถานะ · **ขั้น 3b:** `levels/b2.js` Unit 1–12 + คลังข้อสอบ B2 + สติกเกอร์ `BOOK_B2` + เหรียญ B2 Champion + มาสคอตขั้นใหม่
+**ค้างอื่น (ไม่ได้สั่งให้ทำในเฟสนี้):** สถิติ Profile ตามข้อ 8.7 (ดาวรวม, คำที่เรียน/จำแม่น, คะแนนเฉลี่ย, กราฟ 7 วัน) — ผู้ใช้เลือกทำเป็นขั้นเล็กแยกหลัง B1 หรือ B2

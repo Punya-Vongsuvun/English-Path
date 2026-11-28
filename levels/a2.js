@@ -737,13 +737,13 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
           { w: 'spicy', th: 'เผ็ด', en: 'with a hot taste from chilli', e: '🌶️', ex: 'This curry is too spicy for me.', exTh: 'แกงนี้เผ็ดเกินไปสำหรับฉัน' },
           { w: 'fresh', th: 'สด ใหม่', en: 'new and not old; just made or picked', e: '🥬', ex: 'The fish is very fresh today.', exTh: 'วันนี้ปลาสดมาก' },
           { w: 'reservation', th: 'การจองโต๊ะ', en: 'an arrangement to keep a table for you', e: '📞', ex: 'I have a reservation for two at seven.', exTh: 'ฉันจองโต๊ะสำหรับสองคนไว้ตอนหนึ่งทุ่ม' },
-          { w: 'portion', th: 'ส่วน จาน (ปริมาณอาหาร)', en: 'the amount of food for one person', e: '🍛', ex: 'This portion is too big for me.', exTh: 'อาหารจานนี้ปริมาณมากเกินไปสำหรับฉัน' }
+          { w: 'plate', th: 'จาน', en: 'a flat dish that you put food on', e: '🍽️', ex: 'Please put the rice on my plate.', exTh: 'ช่วยตักข้าวใส่จานของฉันหน่อย' }
         ],
         listening: {
           title: 'A Table for Two',
           text: 'Waiter: Good evening. Do you have a reservation?\nMr Green: Yes, a table for two under Green.\nWaiter: This way, please. Here is the menu. Are you ready to order?\nMrs Green: Yes. I’d like the vegetable soup as a starter. I’m vegetarian.\nMr Green: And I’d like the chicken, please. Is it spicy?\nWaiter: Not very. It comes with rice. How much rice would you like?\nMr Green: Not much, thank you. And how many pieces of chicken are there?\nWaiter: There are four pieces.\nMr Green: That’s fine.',
           textTh: 'พนักงาน: สวัสดีตอนเย็นครับ จองไว้หรือเปล่าครับ\nคุณกรีน: จองครับ โต๊ะสำหรับสองที่ ใช้ชื่อกรีน\nพนักงาน: ทางนี้ครับ นี่คือเมนู พร้อมสั่งหรือยังครับ\nคุณนายกรีน: พร้อมค่ะ ฉันขอซุปผักเป็นอาหารเรียกน้ำย่อย ฉันกินมังสวิรัติค่ะ\nคุณกรีน: ส่วนผมขอไก่ครับ เผ็ดไหมครับ\nพนักงาน: ไม่ค่อยเผ็ดครับ เสิร์ฟพร้อมข้าว รับข้าวเท่าไหร่ครับ\nคุณกรีน: ไม่มากครับ ขอบคุณ แล้วไก่มีกี่ชิ้นครับ\nพนักงาน: มีสี่ชิ้นครับ\nคุณกรีน: ได้ครับ',
-          gist: 'Mr and Mrs Green order food. She is vegetarian and has soup; he orders chicken with a small portion of rice.',
+          gist: 'Mr and Mrs Green order food. She is vegetarian and has soup; he orders chicken with a small plate of rice.',
           questions: [
             { t: 'mc', q: 'How many people is the reservation for?', o: ['One', 'Two', 'Three', 'Four'], a: 1, why: W('“A table for two under Green.”', '“a table for two under Green” (โต๊ะสำหรับสองคน ชื่อกรีน)') },
             { t: 'mc', q: 'What name is the reservation under?', o: ['Brown', 'Green', 'White', 'Black'], a: 1, why: W('“…under Green.”', '“…under Green.” (ใช้ชื่อกรีน)') },
@@ -751,7 +751,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
             { t: 'mc', q: 'What does Mrs Green order as a starter?', o: ['Chicken', 'Vegetable soup', 'Fish', 'A salad'], a: 1, why: W('“I’d like the vegetable soup as a starter.”', '“I’d like the vegetable soup as a starter.” (ขอซุปผักเป็นอาหารเรียกน้ำย่อย)') },
             { t: 'mc', q: 'What does Mr Green order?', o: ['Fish', 'Chicken', 'Soup', 'Rice only'], a: 1, why: W('“I’d like the chicken, please.”', '“I’d like the chicken, please.” (ขอไก่)') },
             { t: 'mc', q: 'Is the chicken spicy?', o: ['Very spicy', 'Not very spicy', 'Not spicy at all', 'We do not know'], a: 1, why: W('The waiter says “Not very.”', 'พนักงานตอบว่า “Not very.” (ไม่ค่อยเผ็ด)') },
-            { t: 'mc', q: 'How much rice does Mr Green want?', o: ['A lot', 'Not much', 'Two portions', 'None'], a: 1, why: W('“Not much, thank you.”', '“Not much, thank you.” (ไม่มาก ขอบคุณ)') },
+            { t: 'mc', q: 'How much rice does Mr Green want?', o: ['A lot', 'Not much', 'Two plates', 'None'], a: 1, why: W('“Not much, thank you.”', '“Not much, thank you.” (ไม่มาก ขอบคุณ)') },
             { t: 'mc', q: 'How many pieces of chicken are there?', o: ['Two', 'Three', 'Four', 'Five'], a: 2, why: W('“There are four pieces.”', '“There are four pieces.” (มีสี่ชิ้น)') },
             { t: 'tf', q: 'Mr Green is vegetarian.', a: false, why: W('Mrs Green is vegetarian. Mr Green orders chicken.', 'คุณนายกรีนเป็นมังสวิรัติ ส่วนคุณกรีนสั่งไก่') },
             { t: 'tf', q: 'The waiter gives them the menu.', a: true, why: W('“Here is the menu.”', '“Here is the menu.” (นี่คือเมนู)') }
@@ -760,7 +760,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
         },
         reading: {
           title: 'Dinner at Luigi’s',
-          text: 'On Saturday evening Mia and her parents went to a new restaurant called Luigi’s. They did not have a reservation, but the waiter found a table by the window. The menu was long, and there were too many choices! Mia’s father ordered a pizza and asked for not much cheese. Her mother, who is vegetarian, had a big salad. Mia did not eat much, so she chose a small portion of pasta. The food was delicious, and the pasta sauce was a little spicy. For dessert they shared one chocolate cake because they already had too much food. When they asked for the bill, the waiter was very friendly. They left a small tip. Mia’s mother said, “We must come back soon.”',
+          text: 'On Saturday evening Mia and her parents went to a new restaurant called Luigi’s. They did not have a reservation, but the waiter found a table by the window. The menu was long, and there were too many choices! Mia’s father ordered a pizza and asked for not much cheese. Her mother, who is vegetarian, had a big salad. Mia did not eat much, so she chose a small plate of pasta. The food was delicious, and the pasta sauce was a little spicy. For dessert they shared one chocolate cake because they already had too much food. When they asked for the bill, the waiter was very friendly. They left a small tip. Mia’s mother said, “We must come back soon.”',
           textTh: 'เย็นวันเสาร์มีย์และพ่อแม่ไปร้านอาหารใหม่ชื่อลุยจี พวกเขาไม่ได้จองไว้ แต่พนักงานหาโต๊ะริมหน้าต่างให้ได้ เมนูยาวมาก และมีตัวเลือกมากเกินไป! พ่อของมีย์สั่งพิซซ่าและขอชีสไม่มาก แม่ซึ่งกินมังสวิรัติสั่งสลัดจานใหญ่ มีย์กินไม่มาก เธอจึงเลือกพาสต้าจานเล็ก อาหารอร่อยและซอสพาสต้าเผ็ดนิดหน่อย ของหวานพวกเขาแบ่งเค้กช็อกโกแลตกันหนึ่งชิ้นเพราะอาหารมากเกินไปแล้ว ตอนขอบิลพนักงานเป็นมิตรมาก พวกเขาทิ้งทิปเล็กน้อย แม่ของมีย์พูดว่า “เราต้องกลับมาอีกเร็วๆ นะ”',
           gist: 'Mia and her parents have dinner at a new restaurant. Everyone orders something different and they share a cake.',
           tip: W('many + countable nouns: too many choices, not many people. much + uncountable nouns: not much cheese, too much food. In questions: How many eggs? How much milk?', 'many + คำนามนับได้: too many choices (ตัวเลือกมากเกินไป), not many people (คนไม่มาก) much + คำนามนับไม่ได้: not much cheese (ชีสไม่มาก), too much food (อาหารมากเกินไป) ในคำถาม: How many eggs? (ไข่กี่ฟอง) How much milk? (นมเท่าไหร่)'),
@@ -771,7 +771,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
             { t: 'mc', q: 'What was the problem with the menu?', o: ['It was too long with too many choices.', 'It was very expensive.', 'It was in another language.', 'It was too short.'], a: 0, why: W('“The menu was long, and there were too many choices!”', '“The menu was long, and there were too many choices!” (เมนูยาว มีตัวเลือกมากเกินไป)') },
             { t: 'mc', q: 'What did Mia’s father order?', o: ['A pizza', 'A salad', 'Pasta', 'Soup'], a: 0, why: W('“Mia’s father ordered a pizza.”', '“Mia’s father ordered a pizza.” (พ่อของมีย์สั่งพิซซ่า)') },
             { t: 'mc', q: 'What did Mia’s mother have?', o: ['A big salad', 'A pizza', 'Chicken', 'Fish'], a: 0, why: W('She is vegetarian and had “a big salad”.', 'แม่กินมังสวิรัติและสั่ง “a big salad” (สลัดจานใหญ่)') },
-            { t: 'mc', q: 'Why did Mia choose a small portion of pasta?', o: ['She did not eat much.', 'She did not like pasta.', 'It was cheap.', 'The waiter said so.'], a: 0, why: W('“Mia did not eat much, so she chose a small portion of pasta.”', '“Mia did not eat much, so she chose a small portion of pasta.” (มีย์กินไม่มาก จึงเลือกจานเล็ก)') },
+            { t: 'mc', q: 'Why did Mia choose a small plate of pasta?', o: ['She did not eat much.', 'She did not like pasta.', 'It was cheap.', 'The waiter said so.'], a: 0, why: W('“Mia did not eat much, so she chose a small plate of pasta.”', '“Mia did not eat much, so she chose a small plate of pasta.” (มีย์กินไม่มาก จึงเลือกจานเล็ก)') },
             { t: 'tf', q: 'The pasta sauce was a little spicy.', a: true, why: W('“…the pasta sauce was a little spicy.”', '“…the pasta sauce was a little spicy.” (ซอสเผ็ดนิดหน่อย)') },
             { t: 'mc', q: 'Why did they share one cake?', o: ['They already had too much food.', 'The cake was cheap.', 'The cake was small.', 'They did not like cake.'], a: 0, why: W('“…because they already had too much food.”', '“…because they already had too much food.” (เพราะมีอาหารมากเกินไปแล้ว)') },
             { t: 'mc', q: 'Which sentence is correct?', o: ['There was too much food.', 'There was too many food.', 'There were too much food.', 'There was too many foods.'], a: 0, why: W('“Food” is uncountable, so we use “much”.', '“food” นับไม่ได้ จึงใช้ “much”') }
@@ -871,7 +871,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
           { w: 'part-time', th: 'พาร์ทไทม์ (ไม่เต็มเวลา)', en: 'for only a part of the working day or week', e: '🕐', ex: 'He has a part-time job at a café.', exTh: 'เขาทำงานพาร์ทไทม์ที่ร้านกาแฟ' },
           { w: 'training', th: 'การฝึกอบรม', en: 'learning how to do a job', e: '🎓', ex: 'The new workers had a week of training.', exTh: 'พนักงานใหม่ได้รับการฝึกอบรมหนึ่งสัปดาห์' },
           { w: 'abroad', th: 'ต่างประเทศ', en: 'in or to another country', e: '🌍', ex: 'She has worked abroad for two years.', exTh: 'เธอทำงานต่างประเทศมาสองปีแล้ว' },
-          { w: 'volunteer', th: 'อาสาสมัคร ทำงานอาสา', en: 'to work without pay to help others', e: '🙋', ex: 'I volunteer at the animal shelter on Sundays.', exTh: 'ฉันเป็นอาสาสมัครที่ศูนย์พักสัตว์ทุกวันอาทิตย์' }
+          { w: 'team', th: 'ทีม กลุ่ม', en: 'a group of people who work or play together', e: '👥', ex: 'Our team works well together.', exTh: 'ทีมของเราทำงานร่วมกันได้ดี' }
         ],
         listening: {
           title: 'A Job Interview',
@@ -958,7 +958,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
           vocab: {
             goal: W('Learn 12 words for shopping and services.', 'เรียนคำศัพท์ 12 คำเกี่ยวกับการซื้อของและบริการ'),
             points: [
-              W('Saving money: bargain, discount, refund.', 'การประหยัดเงิน: bargain (ของถูกคุ้ม), discount (ส่วนลด), refund (คืนเงิน)'),
+              W('Saving money: bargain, discount, change.', 'การประหยัดเงิน: bargain (ของถูกคุ้ม), discount (ส่วนลด), change (เงินทอน)'),
               W('Papers and places: receipt, queue, delivery, service.', 'ใบเสร็จและสถานที่: receipt (ใบเสร็จ), queue (แถว), delivery (การจัดส่ง), service (บริการ)')
             ]
           },
@@ -997,7 +997,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
           { w: 'bargain', th: 'ของถูกคุ้มค่า', en: 'something that costs less than usual', e: '🏷️', ex: 'This jacket was a bargain.', exTh: 'เสื้อแจ็คเก็ตตัวนี้ราคาถูกคุ้มมาก' },
           { w: 'discount', th: 'ส่วนลด', en: 'a lower price than usual', e: '💸', ex: 'There is a discount on all shoes today.', exTh: 'วันนี้รองเท้าทุกคู่ลดราคา' },
           { w: 'receipt', th: 'ใบเสร็จรับเงิน', en: 'a paper that shows you paid', e: '🧾', ex: 'Keep the receipt in case you need to return it.', exTh: 'เก็บใบเสร็จไว้เผื่อต้องคืนของ' },
-          { w: 'refund', th: 'การคืนเงิน', en: 'money that a shop gives back to you', e: '↩️', ex: 'The shop gave me a refund.', exTh: 'ร้านคืนเงินให้ฉัน' },
+          { w: 'change', th: 'เงินทอน', en: 'money that a shop gives back when you pay too much', e: '🪙', ex: 'The shop gave me my change.', exTh: 'ร้านทอนเงินให้ฉัน' },
           { w: 'customer', th: 'ลูกค้า', en: 'a person who buys things in a shop', e: '🛒', ex: 'The customer asked for a different size.', exTh: 'ลูกค้าขอไซส์อื่น' },
           { w: 'service', th: 'การบริการ', en: 'help that a business gives to people', e: '🛎️', ex: 'The service in this café is excellent.', exTh: 'การบริการในร้านกาแฟนี้ยอดเยี่ยม' },
           { w: 'queue', th: 'แถว คิว', en: 'a line of people who are waiting', e: '🚶', ex: 'There was a long queue at the bank.', exTh: 'มีแถวยาวที่ธนาคาร' },
@@ -1021,7 +1021,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
             { t: 'mc', q: 'How much is the most popular model?', o: ['150 dollars', '300 dollars', '600 dollars', '350 dollars'], a: 1, why: W('“…the most popular one is this model. It costs 300 dollars.”', '“…the most popular one is this model. It costs 300 dollars.” (รุ่นที่นิยมที่สุดราคา 300 ดอลลาร์)') },
             { t: 'mc', q: 'How big is the discount?', o: ['Five percent', 'Ten percent', 'Twenty percent', 'Fifty percent'], a: 1, why: W('“…a ten percent discount.”', '“…a ten percent discount.” (ส่วนลด 10 เปอร์เซ็นต์)') },
             { t: 'mc', q: 'Which phone does Tom take?', o: ['The cheapest one', 'The most expensive one', 'The most popular one', 'None'], a: 2, why: W('“I’ll take the most popular one.”', '“I’ll take the most popular one.” (ผมเอารุ่นที่นิยมที่สุด)') },
-            { t: 'mc', q: 'What does Tom ask for at the end?', o: ['A receipt', 'A bag', 'A refund', 'A delivery'], a: 0, why: W('“Can I have a receipt, please?”', '“Can I have a receipt, please?” (ขอใบเสร็จด้วย)') },
+            { t: 'mc', q: 'What does Tom ask for at the end?', o: ['A receipt', 'A bag', 'Some change', 'A delivery'], a: 0, why: W('“Can I have a receipt, please?”', '“Can I have a receipt, please?” (ขอใบเสร็จด้วย)') },
             { t: 'tf', q: 'Tom buys the cheapest phone.', a: false, why: W('He buys the most popular one, not the cheapest.', 'เขาซื้อรุ่นที่นิยมที่สุด ไม่ใช่รุ่นที่ถูกที่สุด') }
           ],
           dictation: ['This is the cheapest phone in the shop.', 'It is the most expensive one.', 'Can I have a receipt, please?', 'There is a discount today.']
@@ -1041,7 +1041,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
             { t: 'tf', q: 'The second jacket was too expensive.', a: true, why: W('“…the second one was too expensive.”', '“…the second one was too expensive.” (ตัวที่สองแพงเกินไป)') },
             { t: 'mc', q: 'Which jacket did Nina buy?', o: ['The first', 'The second', 'The third', 'None'], a: 2, why: W('The third was the nicest and the cheapest.', 'ตัวที่สามสวยที่สุดและถูกที่สุด') },
             { t: 'tf', q: 'The third jacket was the most expensive.', a: false, why: W('“…it was also the cheapest.”', '“…it was also the cheapest.” (มันถูกที่สุดด้วย)') },
-            { t: 'mc', q: 'What did the shop assistant give her?', o: ['A receipt', 'A refund', 'A discount card', 'A gift'], a: 0, why: W('“…gave her a receipt.”', '“…gave her a receipt.” (ให้ใบเสร็จ)') },
+            { t: 'mc', q: 'What did the shop assistant give her?', o: ['A receipt', 'Some change', 'A discount card', 'A gift'], a: 0, why: W('“…gave her a receipt.”', '“…gave her a receipt.” (ให้ใบเสร็จ)') },
             { t: 'mc', q: 'Which sentence is correct?', o: ['It was the cheapest jacket.', 'It was the most cheap jacket.', 'It was cheapest jacket.', 'It was the cheaper jacket.'], a: 0, why: W('Short adjective: the cheapest.', 'คำคุณศัพท์สั้น: the cheapest') }
           ]
         },
@@ -1226,7 +1226,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
           vocab: {
             goal: W('Learn 12 words for festivals and celebrations.', 'เรียนคำศัพท์ 12 คำเกี่ยวกับเทศกาลและการเฉลิมฉลอง'),
             points: [
-              W('Events: festival, parade, wedding, feast. Things: gift, costume, fireworks.', 'งาน: festival (เทศกาล), parade (ขบวนพาเหรด), wedding (งานแต่งงาน), feast (งานเลี้ยง) สิ่งของ: gift (ของขวัญ), costume (เครื่องแต่งกาย), fireworks (พลุ)'),
+              W('Events: festival, parade, wedding, party. Things: gift, costume, fireworks, cake.', 'งาน: festival (เทศกาล), parade (ขบวนพาเหรด), wedding (งานแต่งงาน), party (งานเลี้ยง) สิ่งของ: gift (ของขวัญ), costume (เครื่องแต่งกาย), fireworks (พลุ), cake (เค้ก)'),
               W('People and papers: guest, invitation. Actions: celebrate, decorate.', 'คนและกระดาษ: guest (แขก), invitation (บัตรเชิญ) การกระทำ: celebrate (ฉลอง), decorate (ตกแต่ง)')
             ]
           },
@@ -1271,41 +1271,41 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
           { w: 'parade', th: 'ขบวนพาเหรด', en: 'a line of people who walk through the streets', e: '🥁', ex: 'Children walk in the parade in colourful clothes.', exTh: 'เด็กๆ เดินในขบวนพาเหรดด้วยเสื้อผ้าสีสันสดใส' },
           { w: 'costume', th: 'เครื่องแต่งกาย ชุดแฟนซี', en: 'special clothes for a party or a play', e: '🎭', ex: 'He is wearing a funny costume.', exTh: 'เขากำลังใส่ชุดแฟนซีตลกๆ' },
           { w: 'guest', th: 'แขก ผู้ได้รับเชิญ', en: 'a person who is invited to your home or party', e: '🧑‍🤝‍🧑', ex: 'Every guest brought a small present.', exTh: 'แขกทุกคนนำของขวัญเล็กๆ มา' },
-          { w: 'feast', th: 'งานเลี้ยงใหญ่', en: 'a very big meal for many people', e: '🍗', ex: 'On the last night there is a big feast.', exTh: 'คืนสุดท้ายมีงานเลี้ยงใหญ่' },
+          { w: 'cake', th: 'เค้ก', en: 'a sweet food that you bake for a party', e: '🎂', ex: 'We eat a big cake at the festival.', exTh: 'เรากินเค้กก้อนใหญ่ในงานเทศกาล' },
           { w: 'wedding', th: 'งานแต่งงาน', en: 'a ceremony when two people get married', e: '💒', ex: 'My cousin’s wedding is in June.', exTh: 'งานแต่งงานของลูกพี่ลูกน้องฉันอยู่ในเดือนมิถุนายน' },
           { w: 'invitation', th: 'บัตรเชิญ คำเชิญ', en: 'a request to come to an event', e: '💌', ex: 'I got an invitation to her party.', exTh: 'ฉันได้รับคำเชิญไปงานปาร์ตี้ของเธอ' }
         ],
         listening: {
           title: 'Festival Plans',
-          text: 'Anna: Are you ready for the festival this weekend, Ben?\nBen: Almost. I might wear a costume, but I’m not sure yet.\nAnna: I’ll wear my red dress. Will you come to the parade?\nBen: Yes, I will. It will start at four o’clock. And there might be fireworks at night.\nAnna: The weather forecast says it might rain, so I’ll take an umbrella.\nBen: Good idea. My parents will come too. They will bring some food for a family feast.\nAnna: That will be lovely. I’m sure everybody will have a great time.',
-          textTh: 'แอนนา: เบน เธอพร้อมสำหรับเทศกาลสุดสัปดาห์นี้หรือยัง\nเบน: เกือบแล้ว ฉันอาจจะใส่ชุดแฟนซี แต่ยังไม่แน่ใจ\nแอนนา: ฉันจะใส่ชุดสีแดง เธอจะมาดูขบวนพาเหรดไหม\nเบน: มาสิ ขบวนจะเริ่มตอนสี่โมงเย็น และตอนกลางคืนอาจมีพลุด้วย\nแอนนา: พยากรณ์อากาศบอกว่าฝนอาจตก ฉันก็เลยจะพกร่ม\nเบน: ความคิดดี พ่อแม่ของฉันจะมาด้วย ท่านจะเอาอาหารมาสำหรับงานเลี้ยงของครอบครัว\nแอนนา: น่ารักจัง ฉันมั่นใจว่าทุกคนจะสนุกมาก',
-          gist: 'Anna and Ben talk about the festival this weekend: the parade, the weather, a costume and a family feast.',
+          text: 'Anna: Are you ready for the festival this weekend, Ben?\nBen: Almost. I might wear a costume, but I’m not sure yet.\nAnna: I’ll wear my red dress. Will you come to the parade?\nBen: Yes, I will. It will start at four o’clock. And there might be fireworks at night.\nAnna: The weather forecast says it might rain, so I’ll take an umbrella.\nBen: Good idea. My parents will come too. They will bring some food for a family dinner.\nAnna: That will be lovely. I’m sure everybody will have a great time.',
+          textTh: 'แอนนา: เบน เธอพร้อมสำหรับเทศกาลสุดสัปดาห์นี้หรือยัง\nเบน: เกือบแล้ว ฉันอาจจะใส่ชุดแฟนซี แต่ยังไม่แน่ใจ\nแอนนา: ฉันจะใส่ชุดสีแดง เธอจะมาดูขบวนพาเหรดไหม\nเบน: มาสิ ขบวนจะเริ่มตอนสี่โมงเย็น และตอนกลางคืนอาจมีพลุด้วย\nแอนนา: พยากรณ์อากาศบอกว่าฝนอาจตก ฉันก็เลยจะพกร่ม\nเบน: ความคิดดี พ่อแม่ของฉันจะมาด้วย ท่านจะเอาอาหารมาสำหรับมื้อเย็นของครอบครัว\nแอนนา: น่ารักจัง ฉันมั่นใจว่าทุกคนจะสนุกมาก',
+          gist: 'Anna and Ben talk about the festival this weekend: the parade, the weather, a costume and a family dinner.',
           questions: [
             { t: 'mc', q: 'When is the festival?', o: ['This weekend', 'Next month', 'Tomorrow night', 'Next year'], a: 0, why: W('“…the festival this weekend.”', '“…the festival this weekend.” (เทศกาลสุดสัปดาห์นี้)') },
             { t: 'tf', q: 'Ben is sure he will wear a costume.', a: false, why: W('Ben says “I might wear a costume, but I’m not sure yet.”', 'เบนพูดว่า “I might wear a costume, but I’m not sure yet.” (อาจจะใส่ แต่ยังไม่แน่ใจ)') },
             { t: 'mc', q: 'What will Anna wear?', o: ['A costume', 'Her red dress', 'A hat', 'A coat'], a: 1, why: W('“I’ll wear my red dress.”', '“I’ll wear my red dress.” (ฉันจะใส่ชุดสีแดง)') },
             { t: 'mc', q: 'What time will the parade start?', o: ['At two', 'At three', 'At four', 'At five'], a: 2, why: W('“It will start at four o’clock.”', '“It will start at four o’clock.” (จะเริ่มตอนสี่โมงเย็น)') },
-            { t: 'mc', q: 'What might happen at night?', o: ['There might be fireworks.', 'There might be a storm.', 'There might be a concert.', 'There might be a feast.'], a: 0, why: W('“…there might be fireworks at night.”', '“…there might be fireworks at night.” (ตอนกลางคืนอาจมีพลุ)') },
+            { t: 'mc', q: 'What might happen at night?', o: ['There might be fireworks.', 'There might be a storm.', 'There might be a concert.', 'There might be a football match.'], a: 0, why: W('“…there might be fireworks at night.”', '“…there might be fireworks at night.” (ตอนกลางคืนอาจมีพลุ)') },
             { t: 'mc', q: 'What does the weather forecast say?', o: ['It might rain.', 'It will be sunny.', 'It will snow.', 'It will be windy.'], a: 0, why: W('“…it might rain.”', '“…it might rain.” (ฝนอาจตก)') },
             { t: 'mc', q: 'What will Anna take?', o: ['An umbrella', 'A hat', 'A camera', 'A coat'], a: 0, why: W('“…so I’ll take an umbrella.”', '“…so I’ll take an umbrella.” (ฉันจะพกร่ม)') },
             { t: 'tf', q: 'Ben’s parents will come to the festival.', a: true, why: W('“My parents will come too.”', '“My parents will come too.” (พ่อแม่ของฉันจะมาด้วย)') },
-            { t: 'mc', q: 'What will Ben’s parents bring?', o: ['Some food', 'Some gifts', 'Some costumes', 'Some umbrellas'], a: 0, why: W('“They will bring some food for a family feast.”', '“They will bring some food for a family feast.” (จะเอาอาหารมาสำหรับงานเลี้ยงของครอบครัว)') },
+            { t: 'mc', q: 'What will Ben’s parents bring?', o: ['Some food', 'Some gifts', 'Some costumes', 'Some umbrellas'], a: 0, why: W('“They will bring some food for a family dinner.”', '“They will bring some food for a family dinner.” (จะเอาอาหารมาสำหรับมื้อเย็นของครอบครัว)') },
             { t: 'tf', q: 'Anna thinks everybody will have a great time.', a: true, why: W('“I’m sure everybody will have a great time.”', '“I’m sure everybody will have a great time.” (มั่นใจว่าทุกคนจะสนุก)') }
           ],
-          dictation: ['It might rain tomorrow.', 'I will wear a red dress.', 'There might be fireworks tonight.', 'We will celebrate with a big feast.']
+          dictation: ['It might rain tomorrow.', 'I will wear a red dress.', 'There might be fireworks tonight.', 'We will celebrate with a big dinner.']
         },
         reading: {
           title: 'New Year Traditions',
-          text: 'In many countries people celebrate the New Year with special traditions. In my family, we decorate the house with flowers and lights a week before the festival. On the last night of the year, we have a big feast. All our relatives will come, and my grandmother will cook her famous soup. After dinner, we will watch the fireworks in the city centre. There might be a lot of people, so we will leave early. At midnight, we will wish each other good luck. Last year my little cousin fell asleep before the fireworks, so this year we think he might stay awake. It might rain, so we will take our umbrellas. I hope the weather will be good. Whatever happens, I know we will have a wonderful time together.',
-          textTh: 'ในหลายประเทศผู้คนฉลองปีใหม่ด้วยประเพณีพิเศษ ในครอบครัวของฉัน เราตกแต่งบ้านด้วยดอกไม้และไฟประดับหนึ่งสัปดาห์ก่อนเทศกาล คืนสุดท้ายของปี เรามีงานเลี้ยงใหญ่ ญาติทุกคนจะมา และคุณยายจะทำซุปที่มีชื่อเสียงของท่าน หลังมื้อเย็น เราจะไปดูพลุที่ใจกลางเมือง อาจมีคนมากมาย เราจึงจะออกเดินทางแต่เนิ่นๆ ตอนเที่ยงคืน เราจะอวยพรให้โชคดีแก่กันและกัน ปีที่แล้วลูกพี่ลูกน้องตัวเล็กของฉันหลับก่อนดูพลุ ปีนี้เราจึงคิดว่าเขาอาจจะตื่นอยู่ได้ ฝนอาจตก เราจึงจะพกร่ม ฉันหวังว่าอากาศจะดี ไม่ว่าจะเกิดอะไรขึ้น ฉันรู้ว่าเราจะมีช่วงเวลาที่ยอดเยี่ยมด้วยกัน',
-          gist: 'The writer’s family decorates the house, has a big feast, and watches the New Year fireworks together.',
+          text: 'In many countries people celebrate the New Year with special traditions. In my family, we decorate the house with flowers and lights a week before the festival. On the last night of the year, we have a big family dinner. All our relatives will come, and my grandmother will cook her famous soup. After dinner, we will watch the fireworks in the city centre. There might be a lot of people, so we will leave early. At midnight, we will wish each other good luck. Last year my little cousin fell asleep before the fireworks, so this year we think he might stay awake. It might rain, so we will take our umbrellas. I hope the weather will be good. Whatever happens, I know we will have a wonderful time together.',
+          textTh: 'ในหลายประเทศผู้คนฉลองปีใหม่ด้วยประเพณีพิเศษ ในครอบครัวของฉัน เราตกแต่งบ้านด้วยดอกไม้และไฟประดับหนึ่งสัปดาห์ก่อนเทศกาล คืนสุดท้ายของปี เรามีมื้อเย็นใหญ่ของครอบครัว ญาติทุกคนจะมา และคุณยายจะทำซุปที่มีชื่อเสียงของท่าน หลังมื้อเย็น เราจะไปดูพลุที่ใจกลางเมือง อาจมีคนมากมาย เราจึงจะออกเดินทางแต่เนิ่นๆ ตอนเที่ยงคืน เราจะอวยพรให้โชคดีแก่กันและกัน ปีที่แล้วลูกพี่ลูกน้องตัวเล็กของฉันหลับก่อนดูพลุ ปีนี้เราจึงคิดว่าเขาอาจจะตื่นอยู่ได้ ฝนอาจตก เราจึงจะพกร่ม ฉันหวังว่าอากาศจะดี ไม่ว่าจะเกิดอะไรขึ้น ฉันรู้ว่าเราจะมีช่วงเวลาที่ยอดเยี่ยมด้วยกัน',
+          gist: 'The writer’s family decorates the house, has a big family dinner, and watches the New Year fireworks together.',
           tip: W('will + base verb = sure or planned: My grandmother will cook soup. might + base verb = possible but not sure: It might rain. Compare: It will rain (sure) / It might rain (maybe).', 'will + กริยาช่องเดิม = แน่ใจหรือวางแผนไว้: My grandmother will cook soup. (คุณยายจะทำซุป) might + กริยาช่องเดิม = เป็นไปได้แต่ไม่แน่ใจ: It might rain. (ฝนอาจตก) เทียบ: It will rain (แน่ใจ) / It might rain (บางที)'),
           questions: [
             { t: 'mc', q: 'When does the family decorate the house?', o: ['A week before the festival', 'On the last night', 'The day after', 'A month before'], a: 0, why: W('“…a week before the festival.”', '“…a week before the festival.” (หนึ่งสัปดาห์ก่อนเทศกาล)') },
             { t: 'mc', q: 'What do they decorate the house with?', o: ['Flowers and lights', 'Paper and balloons', 'Pictures', 'Gifts'], a: 0, why: W('“…with flowers and lights.”', '“…with flowers and lights.” (ด้วยดอกไม้และไฟประดับ)') },
             { t: 'mc', q: 'What will the grandmother cook?', o: ['Her famous soup', 'A big cake', 'Rice and fish', 'A salad'], a: 0, why: W('“…my grandmother will cook her famous soup.”', '“…my grandmother will cook her famous soup.” (คุณยายจะทำซุปที่มีชื่อเสียง)') },
             { t: 'mc', q: 'What will they do after dinner?', o: ['Watch the fireworks', 'Go to bed', 'Play games', 'Visit friends'], a: 0, why: W('“After dinner, we will watch the fireworks.”', '“After dinner, we will watch the fireworks.” (หลังมื้อเย็นจะไปดูพลุ)') },
-            { t: 'mc', q: 'Why will they leave early?', o: ['There might be a lot of people.', 'It will rain.', 'They are tired.', 'The feast is late.'], a: 0, why: W('“There might be a lot of people, so we will leave early.”', '“There might be a lot of people, so we will leave early.” (อาจมีคนมาก จึงจะออกแต่เช้า)') },
+            { t: 'mc', q: 'Why will they leave early?', o: ['There might be a lot of people.', 'It will rain.', 'They are tired.', 'The dinner is late.'], a: 0, why: W('“There might be a lot of people, so we will leave early.”', '“There might be a lot of people, so we will leave early.” (อาจมีคนมาก จึงจะออกแต่เช้า)') },
             { t: 'tf', q: 'At midnight they will wish each other good luck.', a: true, why: W('“At midnight, we will wish each other good luck.”', '“At midnight, we will wish each other good luck.” (ตอนเที่ยงคืนจะอวยพรให้โชคดี)') },
             { t: 'mc', q: 'What happened to the little cousin last year?', o: ['He fell asleep before the fireworks.', 'He got lost.', 'He was ill.', 'He did not come.'], a: 0, why: W('“…fell asleep before the fireworks.”', '“…fell asleep before the fireworks.” (หลับก่อนดูพลุ)') },
             { t: 'tf', q: 'The writer is sure that it will rain.', a: false, why: W('“It might rain” means maybe.', '“It might rain” แปลว่า บางที ไม่ได้แน่ใจ') },
@@ -1348,7 +1348,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
           }
         },
         speaking: {
-          sentences: ['It might rain tomorrow.', 'I will wear a red dress.', 'Will you come to the festival?', 'There might be fireworks tonight.', 'We will celebrate with a big feast.'],
+          sentences: ['It might rain tomorrow.', 'I will wear a red dress.', 'Will you come to the festival?', 'There might be fireworks tonight.', 'We will celebrate with a big dinner.'],
           question: { q: 'How do you celebrate your birthday?', sample: 'I have dinner with my family and we eat a cake.' }
         }
       },
@@ -1403,7 +1403,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
           { w: 'plastic', th: 'พลาสติก', en: 'a light material used for bags and bottles', e: '🛍️', ex: 'Please do not use plastic bags.', exTh: 'กรุณาอย่าใช้ถุงพลาสติก' },
           { w: 'energy', th: 'พลังงาน', en: 'power for light, heat and machines', e: '⚡', ex: 'Solar panels give us clean energy.', exTh: 'แผงโซลาร์ให้พลังงานสะอาดแก่เรา' },
           { w: 'forest', th: 'ป่า', en: 'a large area with many trees', e: '🌲', ex: 'We walked through the forest for two hours.', exTh: 'เราเดินผ่านป่าเป็นเวลาสองชั่วโมง' },
-          { w: 'climate', th: 'ภูมิอากาศ', en: 'the usual weather of a place', e: '🌡️', ex: 'The climate is hot and wet here.', exTh: 'ภูมิอากาศที่นี่ร้อนและชื้น' },
+          { w: 'tree', th: 'ต้นไม้', en: 'a tall plant with a thick stem and leaves', e: '🌳', ex: 'There is a big tree in the park.', exTh: 'มีต้นไม้ใหญ่ในสวนสาธารณะ' },
           { w: 'protect', th: 'ปกป้อง คุ้มครอง', en: 'to keep something safe', e: '🛡️', ex: 'We must protect nature for our children.', exTh: 'เราต้องปกป้องธรรมชาติเพื่อลูกหลาน' },
           { w: 'planet', th: 'ดาวเคราะห์ โลก', en: 'a large round object in space, like Earth', e: '🪐', ex: 'Earth is our home planet.', exTh: 'โลกคือดาวเคราะห์บ้านของเรา' },
           { w: 'rubbish', th: 'ขยะ เศษขยะ', en: 'things you throw in the bin', e: '🚮', ex: 'Please put your rubbish in the bin.', exTh: 'กรุณาทิ้งขยะลงถัง' },
@@ -1430,8 +1430,8 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
         },
         reading: {
           title: 'A Greener Town',
-          text: 'Last year the town of Green Valley had a big problem with rubbish and pollution. The mayor said, “If we do nothing, the river will become dirty and the forest will get smaller.” So the people made a plan. If you walk or ride a bike to work, you get a small prize. If a family recycles for a month, the town gives them free plants for the garden. The shops stopped giving plastic bags, so customers bring their own bags now. Every Saturday, volunteers clean the forest. If more people join them, the work will finish earlier, and they can have a picnic together. After one year, the air is cleaner and the river is clearer. “If we continue like this,” says the mayor, “our town will be an example for the whole country.”',
-          textTh: 'ปีที่แล้วเมืองกรีนวัลเลย์มีปัญหาใหญ่เรื่องขยะและมลพิษ นายกเทศมนตรีกล่าวว่า “ถ้าเราไม่ทำอะไรเลย แม่น้ำจะสกปรกและป่าจะเล็กลง” ผู้คนจึงทำแผนขึ้นมา ถ้าคุณเดินหรือปั่นจักรยานไปทำงาน คุณจะได้รางวัลเล็กๆ ถ้าครอบครัวรีไซเคิลครบหนึ่งเดือน เมืองจะให้ต้นไม้ฟรีสำหรับสวน ร้านค้าเลิกแจกถุงพลาสติก ลูกค้าจึงนำถุงมาเอง ทุกวันเสาร์อาสาสมัครไปทำความสะอาดป่า ถ้ามีคนมาร่วมมากขึ้น งานจะเสร็จเร็วขึ้น และพวกเขาจะได้ปิกนิกด้วยกัน หลังจากหนึ่งปี อากาศสะอาดขึ้นและแม่น้ำใสขึ้น นายกเทศมนตรีกล่าวว่า “ถ้าเรายังทำต่อไปแบบนี้ เมืองของเราจะเป็นตัวอย่างให้ทั้งประเทศ”',
+          text: 'Last year the town of Green Valley had a big problem with rubbish and pollution. The mayor said, “If we do nothing, the river will become dirty and the forest will get smaller.” So the people made a plan. If you walk or ride a bike to work, you get a small prize. If a family recycles for a month, the town gives them free plants for the garden. The shops stopped giving plastic bags, so customers bring their own bags now. Every Saturday, helpers clean the forest. If more people join them, the work will finish earlier, and they can have a picnic together. After one year, the air is cleaner and the river is clearer. “If we continue like this,” says the mayor, “our town will be an example for the whole country.”',
+          textTh: 'ปีที่แล้วเมืองกรีนวัลเลย์มีปัญหาใหญ่เรื่องขยะและมลพิษ นายกเทศมนตรีกล่าวว่า “ถ้าเราไม่ทำอะไรเลย แม่น้ำจะสกปรกและป่าจะเล็กลง” ผู้คนจึงทำแผนขึ้นมา ถ้าคุณเดินหรือปั่นจักรยานไปทำงาน คุณจะได้รางวัลเล็กๆ ถ้าครอบครัวรีไซเคิลครบหนึ่งเดือน เมืองจะให้ต้นไม้ฟรีสำหรับสวน ร้านค้าเลิกแจกถุงพลาสติก ลูกค้าจึงนำถุงมาเอง ทุกวันเสาร์ผู้ช่วยไปทำความสะอาดป่า ถ้ามีคนมาร่วมมากขึ้น งานจะเสร็จเร็วขึ้น และพวกเขาจะได้ปิกนิกด้วยกัน หลังจากหนึ่งปี อากาศสะอาดขึ้นและแม่น้ำใสขึ้น นายกเทศมนตรีกล่าวว่า “ถ้าเรายังทำต่อไปแบบนี้ เมืองของเราจะเป็นตัวอย่างให้ทั้งประเทศ”',
           gist: 'Green Valley had rubbish and pollution problems. The people made a plan, and after a year the air and the river are cleaner.',
           tip: W('First conditional: If + present simple, … will + base verb. If you walk to work, you get a prize. If more people join, the work will finish earlier. Never use will after if.', 'first conditional: If + present simple, … will + กริยาช่องเดิม If you walk to work, you get a prize. (ถ้าเดินไปทำงานจะได้รางวัล) If more people join, the work will finish earlier. (ถ้ามีคนมาร่วมมากขึ้นงานจะเสร็จเร็วขึ้น) ห้ามใช้ will หลัง if'),
           questions: [
@@ -1440,8 +1440,8 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
             { t: 'mc', q: 'What do you get if you walk or ride a bike to work?', o: ['A small prize', 'Free plants', 'Free tickets', 'Money'], a: 0, why: W('“…you get a small prize.”', '“…you get a small prize.” (ได้รางวัลเล็กๆ)') },
             { t: 'mc', q: 'What does a family get if it recycles for a month?', o: ['Free plants for the garden', 'A small prize', 'A new bike', 'A cloth bag'], a: 0, why: W('“…the town gives them free plants for the garden.”', '“…the town gives them free plants for the garden.” (เมืองให้ต้นไม้ฟรีสำหรับสวน)') },
             { t: 'tf', q: 'The shops still give plastic bags.', a: false, why: W('“The shops stopped giving plastic bags.”', '“The shops stopped giving plastic bags.” (ร้านค้าเลิกแจกถุงพลาสติก)') },
-            { t: 'mc', q: 'What do volunteers do every Saturday?', o: ['Clean the forest', 'Clean the river only', 'Plant trees', 'Build houses'], a: 0, why: W('“Every Saturday, volunteers clean the forest.”', '“Every Saturday, volunteers clean the forest.” (ทุกวันเสาร์อาสาสมัครทำความสะอาดป่า)') },
-            { t: 'mc', q: 'What will happen if more people join the volunteers?', o: ['The work will finish earlier.', 'The forest will be closed.', 'The prize will be bigger.', 'It will take longer.'], a: 0, why: W('“If more people join them, the work will finish earlier.”', '“If more people join them, the work will finish earlier.” (ถ้ามีคนมาร่วมมากขึ้นงานจะเสร็จเร็วขึ้น)') },
+            { t: 'mc', q: 'What do the helpers do every Saturday?', o: ['Clean the forest', 'Clean the river only', 'Plant trees', 'Build houses'], a: 0, why: W('“Every Saturday, helpers clean the forest.”', '“Every Saturday, helpers clean the forest.” (ทุกวันเสาร์ผู้ช่วยทำความสะอาดป่า)') },
+            { t: 'mc', q: 'What will happen if more people join the helpers?', o: ['The work will finish earlier.', 'The forest will be closed.', 'The prize will be bigger.', 'It will take longer.'], a: 0, why: W('“If more people join them, the work will finish earlier.”', '“If more people join them, the work will finish earlier.” (ถ้ามีคนมาร่วมมากขึ้นงานจะเสร็จเร็วขึ้น)') },
             { t: 'tf', q: 'After one year the air is cleaner.', a: true, why: W('“After one year, the air is cleaner…”', '“After one year, the air is cleaner…” (หลังหนึ่งปีอากาศสะอาดขึ้น)') },
             { t: 'mc', q: 'What does the mayor hope the town will be?', o: ['An example for the whole country', 'The biggest town', 'A famous city', 'A tourist place'], a: 0, why: W('“…our town will be an example for the whole country.”', '“…our town will be an example for the whole country.” (เมืองจะเป็นตัวอย่างให้ทั้งประเทศ)') },
             { t: 'mc', q: 'Which sentence is correct?', o: ['If it rains, I will stay home.', 'If it will rain, I will stay home.', 'If it rains, I stay will home.', 'If rains, I will stay home.'], a: 0, why: W('After “if” we use the present simple, not “will”.', 'หลัง “if” ใช้ present simple ไม่ใช้ “will”') }
@@ -1632,9 +1632,9 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
       { t: 'mc', q: 'A secret word that opens your phone or account is a ___.', o: ['ticket', 'password', 'message', 'receipt'], a: 1, why: W('A password is a secret word you use to open something.', 'password คือคำลับที่ใช้เปิดสิ่งหนึ่งสิ่งใด') },
       { t: 'mc', q: 'A time you arrange to see a doctor is an ___.', o: ['appointment', 'interview', 'invitation', 'experience'], a: 0, why: W('An appointment is a time you arrange to see someone.', 'appointment คือเวลาที่นัดไว้เพื่อพบใครสักคน') },
       { t: 'mc', q: 'Which word means “making you feel excited”?', o: ['exciting', 'excited', 'bored', 'boring'], a: 0, why: W('-ing describes the thing: an exciting film.', '-ing ใช้บรรยายสิ่งของ: an exciting film') },
-      { t: 'mc', q: 'Something that costs less than usual is a ___.', o: ['bargain', 'refund', 'queue', 'delivery'], a: 0, why: W('A bargain costs less than usual.', 'bargain คือของที่ราคาถูกกว่าปกติ') },
+      { t: 'mc', q: 'Something that costs less than usual is a ___.', o: ['bargain', 'change', 'queue', 'delivery'], a: 0, why: W('A bargain costs less than usual.', 'bargain คือของที่ราคาถูกกว่าปกติ') },
       { t: 'mc', q: 'We put old paper and glass in a box so we can ___ it.', o: ['recycle', 'repair', 'decorate', 'celebrate'], a: 0, why: W('To recycle = to use old things again.', 'recycle = นำของเก่ากลับมาใช้ใหม่') },
-      { t: 'mc', q: 'A very big meal for many people at a celebration is a ___.', o: ['starter', 'feast', 'portion', 'tip'], a: 1, why: W('A feast is a very big meal.', 'feast คืองานเลี้ยงมื้อใหญ่') },
+      { t: 'mc', q: 'A sweet food that we bake for a birthday party is a ___.', o: ['starter', 'cake', 'plate', 'tip'], a: 1, why: W('A cake is a sweet food that we bake for a party.', 'cake คืออาหารหวานที่อบสำหรับงานเลี้ยง') },
       { t: 'mc', q: 'You feel ___ when something happens that you did not expect.', o: ['surprised', 'lazy', 'polite', 'healthy'], a: 0, why: W('Surprised = feeling something unexpected.', 'surprised = รู้สึกกับสิ่งที่ไม่คาดคิด') },
       { t: 'mc', q: 'Money you get every month for your work is a ___.', o: ['tip', 'salary', 'bill', 'discount'], a: 1, why: W('A salary is money paid for work every month.', 'salary คือเงินที่ได้รับทุกเดือนสำหรับการทำงาน') },
       { t: 'mc', q: 'A line of people who are waiting is a ___.', o: ['platform', 'queue', 'journey', 'flight'], a: 1, why: W('A queue is a line of people waiting.', 'queue คือแถวของคนที่กำลังรอ') },
@@ -1646,7 +1646,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
       { t: 'mc', q: 'A paper that shows you paid is a ___.', o: ['receipt', 'ticket', 'invitation', 'menu'], a: 0, why: W('A receipt shows you paid.', 'receipt แสดงว่าเราจ่ายเงินแล้ว') },
       { t: 'mc', q: 'If your phone battery is empty, you need to ___ it.', o: ['charge', 'miss', 'apply', 'order'], a: 0, why: W('To charge = to put power into a battery.', 'charge = เติมไฟให้แบตเตอรี่') },
       { t: 'mc', q: 'A person who does not eat meat is ___.', o: ['vegetarian', 'healthy', 'hard-working', 'polite'], a: 0, why: W('A vegetarian does not eat meat.', 'vegetarian คือคนที่ไม่กินเนื้อสัตว์') },
-      { t: 'mc', q: 'The air, water and land around us is the ___.', o: ['climate', 'environment', 'planet', 'forest'], a: 1, why: W('The environment = the air, water and land around us.', 'environment = อากาศ น้ำ และแผ่นดินรอบตัวเรา') },
+      { t: 'mc', q: 'The air, water and land around us is the ___.', o: ['weather', 'environment', 'planet', 'forest'], a: 1, why: W('The environment = the air, water and land around us.', 'environment = อากาศ น้ำ และแผ่นดินรอบตัวเรา') },
       { t: 'mc', q: 'Another word for “very good to eat” is ___.', o: ['spicy', 'fresh', 'delicious', 'sore'], a: 2, why: W('Delicious = tasting very good.', 'delicious = มีรสชาติดีมาก') }
     ],
     grammar: [
@@ -1731,7 +1731,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
           { t: 'mc', q: 'Who is the gift for?', o: ['Her mother', 'Her sister', 'Her friend', 'Her teacher'], a: 1, why: W('“…a gift for my sister.”', '“…a gift for my sister.” (ของขวัญให้พี่/น้องสาว)') },
           { t: 'mc', q: 'Why is Anna not sure at first?', o: ['It is too expensive.', 'It is too big.', 'It is old.', 'It is boring.'], a: 0, why: W('“It’s beautiful, but it’s too expensive.”', '“It’s beautiful, but it’s too expensive.” (สวยแต่แพงเกินไป)') },
           { t: 'mc', q: 'How much is the scarf with the discount?', o: ['Eighty dollars', 'Sixty-four dollars', 'Sixty dollars', 'Forty dollars'], a: 1, why: W('“…it will be sixty-four dollars.”', '“…it will be sixty-four dollars.” (จะเป็นหกสิบสี่ดอลลาร์)') },
-          { t: 'mc', q: 'What does Anna ask for at the end?', o: ['A receipt', 'A bag', 'A refund', 'A discount card'], a: 0, why: W('“Can I have a receipt, please?”', '“Can I have a receipt, please?” (ขอใบเสร็จด้วย)') }
+          { t: 'mc', q: 'What does Anna ask for at the end?', o: ['A receipt', 'A bag', 'Some change', 'A discount card'], a: 0, why: W('“Can I have a receipt, please?”', '“Can I have a receipt, please?” (ขอใบเสร็จด้วย)') }
         ]
       },
       {

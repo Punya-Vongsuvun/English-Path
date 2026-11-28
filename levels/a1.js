@@ -201,7 +201,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
           { w: 'ten', th: 'สิบ', en: 'the number 10', e: '🔟', ex: 'She is ten years old.', exTh: 'เธออายุสิบปี' },
           { w: 'twenty', th: 'ยี่สิบ', en: 'the number 20', e: '20', ex: 'I am twenty years old.', exTh: 'ฉันอายุยี่สิบปี' },
           { w: 'thirty', th: 'สามสิบ', en: 'the number 30', e: '30', ex: 'He is thirty years old.', exTh: 'เขาอายุสามสิบปี' },
-          { w: 'fifty', th: 'ห้าสิบ', en: 'the number 50', e: '50', ex: 'This book is fifty baht.', exTh: 'หนังสือเล่มนี้ห้าสิบบาท' },
+          { w: 'fifty', th: 'ห้าสิบ', en: 'the number 50', e: '50', ex: 'This book is fifty dollars.', exTh: 'หนังสือเล่มนี้ห้าสิบดอลลาร์' },
           { w: 'hundred', th: 'ร้อย', en: 'the number 100', e: '100', ex: 'One hundred people are here.', exTh: 'มีคนหนึ่งร้อยคนอยู่ที่นี่' },
           { w: 'number', th: 'ตัวเลข หมายเลข', en: 'a sign like 1, 2 or 3', e: '🔢', ex: 'Seven is my lucky number.', exTh: 'เจ็ดคือเลขนำโชคของฉัน' },
           { w: 'phone', th: 'โทรศัพท์', en: 'a device you use to call people', e: '📱', ex: 'My phone is new.', exTh: 'โทรศัพท์ของฉันใหม่' },
@@ -965,7 +965,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
           vocab: {
             goal: W('Learn 12 words for shopping and money.', 'เรียนคำศัพท์ 12 คำเกี่ยวกับการซื้อของและเงิน'),
             points: [
-              W('Money words: money, price, pay, baht.', 'คำเกี่ยวกับเงิน: money (เงิน), price (ราคา), pay (จ่าย), baht (บาท)'),
+              W('Money words: money, price, pay, dollar.', 'คำเกี่ยวกับเงิน: money (เงิน), price (ราคา), pay (จ่าย), dollar (ดอลลาร์)'),
               W('cheap = low price · expensive = high price.', 'cheap = ราคาถูก · expensive = ราคาแพง')
             ]
           },
@@ -988,7 +988,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
             points: [
               W('this = near me: This shirt is cheap.', 'this = สิ่งที่อยู่ใกล้ฉัน: This shirt is cheap. (เสื้อตัวนี้ราคาถูก)'),
               W('that = far from me: That bag is expensive.', 'that = สิ่งที่อยู่ไกลฉัน: That bag is expensive. (กระเป๋าใบนั้นแพง)'),
-              W('Ask the price: How much is this shirt? Answer: It is fifty baht.', 'ถามราคา: How much is this shirt? ตอบ: It is fifty baht. (ห้าสิบบาท)'),
+              W('Ask the price: How much is this shirt? Answer: It is fifty dollars.', 'ถามราคา: How much is this shirt? ตอบ: It is fifty dollars. (ห้าสิบดอลลาร์)'),
               ...WRITE_STD
             ]
           },
@@ -1010,18 +1010,18 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
           { w: 'bag', th: 'กระเป๋า ถุง', en: 'you carry things in it', e: '👜', ex: 'This bag is nice.', exTh: 'กระเป๋าใบนี้สวย' },
           { w: 'shirt', th: 'เสื้อเชิ้ต เสื้อ', en: 'clothes for the top of your body', e: '👕', ex: 'I want a new shirt.', exTh: 'ฉันอยากได้เสื้อตัวใหม่' },
           { w: 'shoes', th: 'รองเท้า', en: 'you wear them on your feet', e: '👟', ex: 'My shoes are old.', exTh: 'รองเท้าของฉันเก่าแล้ว' },
-          { w: 'baht', th: 'บาท', en: 'the money of Thailand', e: '🪙', ex: 'It is fifty baht.', exTh: 'มันราคาห้าสิบบาท' },
-          { w: 'pay', th: 'จ่าย จ่ายเงิน', en: 'to give money for something', e: '💳', ex: 'I pay fifty baht.', exTh: 'ฉันจ่ายห้าสิบบาท' },
+          { w: 'dollar', th: 'ดอลลาร์', en: 'money used in the USA and many countries', e: '💵', ex: 'This apple is one dollar.', exTh: 'แอปเปิลลูกนี้ราคาหนึ่งดอลลาร์' },
+          { w: 'pay', th: 'จ่าย จ่ายเงิน', en: 'to give money for something', e: '💳', ex: 'I pay fifty dollars.', exTh: 'ฉันจ่ายห้าสิบดอลลาร์' },
           { w: 'want', th: 'ต้องการ อยากได้', en: 'to wish to have something', e: '🙋', ex: 'I want a new bag.', exTh: 'ฉันอยากได้กระเป๋าใบใหม่' }
         ],
         listening: {
           title: 'At the Shop',
-          text: 'Mrs. Lee: Hello. Can I help you?\nTom: Yes, please. How much is this shirt?\nMrs. Lee: It is thirty baht.\nTom: That is cheap! And how much are those shoes?\nMrs. Lee: They are ninety baht.\nTom: Hmm, that is expensive. I want the shirt, please.\nMrs. Lee: OK. Thirty baht.\nTom: Here you are. Thank you.',
-          textTh: 'คุณลี: สวัสดีค่ะ ให้ช่วยอะไรไหมคะ\nทอม: ครับ เสื้อตัวนี้ราคาเท่าไหร่\nคุณลี: สามสิบบาทค่ะ\nทอม: ถูกจัง แล้วรองเท้าคู่นั้นราคาเท่าไหร่\nคุณลี: เก้าสิบบาทค่ะ\nทอม: อืม แพงนะ ผมเอาเสื้อครับ\nคุณลี: ได้ค่ะ สามสิบบาท\nทอม: นี่ครับ ขอบคุณ',
+          text: 'Mrs. Lee: Hello. Can I help you?\nTom: Yes, please. How much is this shirt?\nMrs. Lee: It is thirty dollars.\nTom: That is cheap! And how much are those shoes?\nMrs. Lee: They are ninety dollars.\nTom: Hmm, that is expensive. I want the shirt, please.\nMrs. Lee: OK. Thirty dollars.\nTom: Here you are. Thank you.',
+          textTh: 'คุณลี: สวัสดีค่ะ ให้ช่วยอะไรไหมคะ\nทอม: ครับ เสื้อตัวนี้ราคาเท่าไหร่\nคุณลี: สามสิบดอลลาร์ค่ะ\nทอม: ถูกจัง แล้วรองเท้าคู่นั้นราคาเท่าไหร่\nคุณลี: เก้าสิบดอลลาร์ค่ะ\nทอม: อืม แพงนะ ผมเอาเสื้อครับ\nคุณลี: ได้ค่ะ สามสิบดอลลาร์\nทอม: นี่ครับ ขอบคุณ',
           gist: 'Tom asks about a shirt and some shoes at a shop. The shirt is cheap, so he buys the shirt.',
           questions: [
-            { t: 'mc', q: 'How much is the shirt?', o: ['Thirteen baht', 'Thirty baht', 'Fifty baht', 'Ninety baht'], a: 1, why: W('“It is thirty baht.”', '“It is thirty baht.” (สามสิบบาท)') },
-            { t: 'mc', q: 'How much are the shoes?', o: ['Nineteen baht', 'Thirty baht', 'Ninety baht', 'Fifty baht'], a: 2, why: W('“They are ninety baht.”', '“They are ninety baht.” (เก้าสิบบาท)') },
+            { t: 'mc', q: 'How much is the shirt?', o: ['Thirteen dollars', 'Thirty dollars', 'Fifty dollars', 'Ninety dollars'], a: 1, why: W('“It is thirty dollars.”', '“It is thirty dollars.” (สามสิบดอลลาร์)') },
+            { t: 'mc', q: 'How much are the shoes?', o: ['Nineteen dollars', 'Thirty dollars', 'Ninety dollars', 'Fifty dollars'], a: 2, why: W('“They are ninety dollars.”', '“They are ninety dollars.” (เก้าสิบดอลลาร์)') },
             { t: 'mc', q: 'What does Tom buy?', o: ['The shoes', 'The shirt', 'A bag', 'Nothing'], a: 1, why: W('Tom says “I want the shirt, please.”', 'ทอมพูดว่า “I want the shirt, please.” (ผมเอาเสื้อ)') },
             { t: 'tf', q: 'The shoes are cheap.', a: false, why: W('Tom says the shoes are expensive.', 'ทอมบอกว่ารองเท้าราคาแพง (expensive)') },
             { t: 'tf', q: 'Tom says the shirt is cheap.', a: true, why: W('“That is cheap!” about the shirt.', 'ทอมพูดว่า “That is cheap!” เกี่ยวกับเสื้อ') },
@@ -1029,24 +1029,24 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
             { t: 'tf', q: 'Tom buys the shoes.', a: false, why: W('Tom buys the shirt, not the shoes.', 'ทอมซื้อเสื้อ ไม่ใช่รองเท้า') },
             { t: 'mc', q: 'What does Tom say at the end?', o: ['Thank you.', 'Sorry.', 'Goodbye.', 'No, thanks.'], a: 0, why: W('“Here you are. Thank you.”', '“Here you are. Thank you.” (นี่ครับ ขอบคุณ)') },
             { t: 'mc', q: 'Where are they?', o: ['At a shop', 'At a hospital', 'At a farm', 'At home'], a: 0, why: W('Tom asks for prices and buys a shirt. This happens in a shop.', 'ทอมถามราคาและซื้อเสื้อ เหตุการณ์นี้เกิดที่ร้านค้า') },
-            { t: 'tf', q: 'Tom pays thirty baht.', a: true, why: W('Mrs. Lee says “Thirty baht.” and Tom pays.', 'คุณลีบอกว่า “Thirty baht.” แล้วทอมจ่ายเงิน') }
+            { t: 'tf', q: 'Tom pays thirty dollars.', a: true, why: W('Mrs. Lee says “Thirty dollars.” and Tom pays.', 'คุณลีบอกว่า “Thirty dollars.” แล้วทอมจ่ายเงิน') }
           ],
-          dictation: ['How much is this shirt?', 'That bag is expensive.', 'It is fifty baht.', 'I want to buy shoes.']
+          dictation: ['How much is this shirt?', 'That bag is expensive.', 'It is fifty dollars.', 'I want to buy shoes.']
         },
         reading: {
           title: 'A New Bag',
-          text: 'Mia is at the shop. She wants a bag. She asks, “How much is this bag?” The price is eighty baht. That is expensive. She looks at that bag. It is fifty baht. It is cheap, and it is nice. Mia pays fifty baht. She has some money for a shirt, too. She buys a shirt for twenty baht. Mia is happy.',
-          textTh: 'มีย์อยู่ที่ร้านค้า เธออยากได้กระเป๋า เธอถามว่า “กระเป๋าใบนี้ราคาเท่าไหร่” ราคาแปดสิบบาท แพงจัง เธอมองกระเป๋าใบนั้น ราคาห้าสิบบาท ถูก และสวยด้วย มีย์จ่ายห้าสิบบาท เธอมีเงินเหลือซื้อเสื้อด้วย เธอซื้อเสื้อราคายี่สิบบาท มีย์มีความสุข',
+          text: 'Mia is at the shop. She wants a bag. She asks, “How much is this bag?” The price is eighty dollars. That is expensive. She looks at that bag. It is fifty dollars. It is cheap, and it is nice. Mia pays fifty dollars. She has some money for a shirt, too. She buys a shirt for twenty dollars. Mia is happy.',
+          textTh: 'มีย์อยู่ที่ร้านค้า เธออยากได้กระเป๋า เธอถามว่า “กระเป๋าใบนี้ราคาเท่าไหร่” ราคาแปดสิบดอลลาร์ แพงจัง เธอมองกระเป๋าใบนั้น ราคาห้าสิบดอลลาร์ ถูก และสวยด้วย มีย์จ่ายห้าสิบดอลลาร์ เธอมีเงินเหลือซื้อเสื้อด้วย เธอซื้อเสื้อราคายี่สิบดอลลาร์ มีย์มีความสุข',
           gist: 'Mia wants a bag. The first bag is expensive, so she buys a cheaper bag and a shirt.',
-          tip: W('this = near me, that = far from me. Ask the price with “How much”: How much is this bag? It is fifty baht.', 'this = ใกล้ฉัน, that = ไกลฉัน ถามราคาด้วย “How much”: How much is this bag? (กระเป๋าใบนี้เท่าไหร่) It is fifty baht. (ห้าสิบบาท)'),
+          tip: W('this = near me, that = far from me. Ask the price with “How much”: How much is this bag? It is fifty dollars.', 'this = ใกล้ฉัน, that = ไกลฉัน ถามราคาด้วย “How much”: How much is this bag? (กระเป๋าใบนี้เท่าไหร่) It is fifty dollars. (ห้าสิบดอลลาร์)'),
           questions: [
             { t: 'mc', q: 'Where is Mia?', o: ['At a shop', 'At school', 'At home', 'At a farm'], a: 0, why: W('“Mia is at the shop.”', '“Mia is at the shop.” (มีย์อยู่ที่ร้านค้า)') },
             { t: 'mc', q: 'What does Mia want?', o: ['A shirt', 'Shoes', 'A bag', 'A hat'], a: 2, why: W('“She wants a bag.”', '“She wants a bag.” (เธออยากได้กระเป๋า)') },
-            { t: 'mc', q: 'How much is the first bag?', o: ['Fifty baht', 'Eighty baht', 'Twenty baht', 'Ninety baht'], a: 1, why: W('“The price is eighty baht.”', '“The price is eighty baht.” (ราคาแปดสิบบาท)') },
+            { t: 'mc', q: 'How much is the first bag?', o: ['Fifty dollars', 'Eighty dollars', 'Twenty dollars', 'Ninety dollars'], a: 1, why: W('“The price is eighty dollars.”', '“The price is eighty dollars.” (ราคาแปดสิบดอลลาร์)') },
             { t: 'tf', q: 'The first bag is cheap.', a: false, why: W('Mia says “That is expensive.”', 'มีย์พูดว่า “That is expensive.” (แพงจัง)') },
-            { t: 'mc', q: 'How much is the second bag?', o: ['Fifty baht', 'Eighty baht', 'Twenty baht', 'Thirty baht'], a: 0, why: W('“It is fifty baht.”', '“It is fifty baht.” (ห้าสิบบาท)') },
-            { t: 'tf', q: 'Mia buys the second bag.', a: true, why: W('“Mia pays fifty baht.” That is the price of the second bag.', '“Mia pays fifty baht.” ซึ่งเป็นราคาของกระเป๋าใบที่สอง') },
-            { t: 'mc', q: 'How much is the shirt?', o: ['Fifty baht', 'Thirty baht', 'Twenty baht', 'Eighty baht'], a: 2, why: W('“She buys a shirt for twenty baht.”', '“She buys a shirt for twenty baht.” (เธอซื้อเสื้อราคายี่สิบบาท)') },
+            { t: 'mc', q: 'How much is the second bag?', o: ['Fifty dollars', 'Eighty dollars', 'Twenty dollars', 'Thirty dollars'], a: 0, why: W('“It is fifty dollars.”', '“It is fifty dollars.” (ห้าสิบดอลลาร์)') },
+            { t: 'tf', q: 'Mia buys the second bag.', a: true, why: W('“Mia pays fifty dollars.” That is the price of the second bag.', '“Mia pays fifty dollars.” ซึ่งเป็นราคาของกระเป๋าใบที่สอง') },
+            { t: 'mc', q: 'How much is the shirt?', o: ['Fifty dollars', 'Thirty dollars', 'Twenty dollars', 'Eighty dollars'], a: 2, why: W('“She buys a shirt for twenty dollars.”', '“She buys a shirt for twenty dollars.” (เธอซื้อเสื้อราคายี่สิบดอลลาร์)') },
             { t: 'tf', q: 'Mia has no money for a shirt.', a: false, why: W('“She has some money for a shirt, too.”', '“She has some money for a shirt, too.” (เธอมีเงินพอซื้อเสื้อด้วย)') },
             { t: 'mc', q: 'How is Mia at the end?', o: ['Sad', 'Happy', 'Hungry', 'Tired'], a: 1, why: W('The last sentence: “Mia is happy.”', 'ประโยคสุดท้าย: “Mia is happy.” (มีย์มีความสุข)') },
             { t: 'mc', q: 'Which sentence is correct?', o: ['This bag is expensive.', 'This bag are expensive.', 'This bags is expensive.', 'This bag expensive.'], a: 0, why: W('One bag → “this bag is”. We need “is”.', 'กระเป๋าใบเดียว → “this bag is” ต้องมี “is”') }
@@ -1058,36 +1058,36 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
             { q: 'How ___ is that bag?', a: ['much'], why: W('“How much” asks the price.', '“How much” ใช้ถามราคา') },
             { q: '___ is my bag. (near me)', a: ['this'], why: W('“This” is for things near me.', '“this” ใช้กับสิ่งที่อยู่ใกล้ฉัน') },
             { q: '___ is your bag. (far from me)', a: ['that'], why: W('“That” is for things far from me.', '“that” ใช้กับสิ่งที่อยู่ไกลฉัน') },
-            { q: 'It is fifty ___.', a: ['baht'], why: W('Thai money is baht.', 'เงินไทยคือ baht') },
+            { q: 'It is fifty ___.', a: ['dollars'], why: W('After a number we say “dollars”.', 'หลังตัวเลข เราใช้ “dollars” (ดอลลาร์)') },
             { q: 'I ___ a new bag. (I would like)', a: ['want'], why: W('“I want …” says what you would like to have.', '“I want …” ใช้บอกสิ่งที่อยากได้') },
             { q: 'This shirt is not expensive. It is ___.', a: ['cheap'], why: W('Not expensive = cheap.', 'ไม่แพง = ถูก (cheap)') },
-            { q: 'I ___ fifty baht for the shirt.', a: ['pay'], why: W('You pay money for something.', 'เรา pay (จ่าย) เงินเพื่อซื้อของ') }
+            { q: 'I ___ fifty dollars for the shirt.', a: ['pay'], why: W('You pay money for something.', 'เรา pay (จ่าย) เงินเพื่อซื้อของ') }
           ],
           orders: [
             { s: 'How much is this shirt?', th: 'เสื้อตัวนี้ราคาเท่าไหร่', why: W('How + much + is + this + thing?', 'How + much + is + this + ของ?') },
             { s: 'That bag is expensive.', th: 'กระเป๋าใบนั้นแพง', why: W('That + thing + is + adjective.', 'That + ของ + is + คำคุณศัพท์') },
             { s: 'I want to buy a shirt.', th: 'ฉันอยากซื้อเสื้อ', why: W('I + want + to + buy + thing.', 'I + want + to + buy + ของ') },
-            { s: 'It is fifty baht.', th: 'มันราคาห้าสิบบาท', why: W('It + is + number + baht.', 'It + is + ตัวเลข + baht') }
+            { s: 'It is fifty dollars.', th: 'มันราคาห้าสิบดอลลาร์', why: W('It + is + number + dollars.', 'It + is + ตัวเลข + dollars') }
           ],
           translate: [
             { th: 'เสื้อตัวนี้ราคาเท่าไหร่', a: ['How much is this shirt'], why: W('ราคาเท่าไหร่ = How much; ตัวนี้ = this.', 'ราคาเท่าไหร่ = How much; ตัวนี้ = this') },
             { th: 'กระเป๋าใบนั้นแพง', a: ['That bag is expensive'], why: W('ใบนั้น = that, แพง = expensive.', 'ใบนั้น = that, แพง = expensive') },
             { th: 'ฉันอยากซื้อรองเท้า', a: ['I want to buy shoes', 'I want to buy some shoes'], why: W('อยาก = want, ซื้อ = to buy, รองเท้า = shoes.', 'อยาก = want, ซื้อ = to buy, รองเท้า = shoes') },
-            { th: 'มันราคาห้าสิบบาท', a: ['It is fifty baht', "It's fifty baht"], why: W('มัน = it, ห้าสิบ = fifty.', 'มัน = it, ห้าสิบ = fifty') }
+            { th: 'มันราคาห้าสิบดอลลาร์', a: ['It is fifty dollars', "It's fifty dollars"], why: W('มัน = it, ห้าสิบ = fifty.', 'มัน = it, ห้าสิบ = fifty') }
           ],
           free: {
             prompt: W('Write 3 sentences about shopping. Use this or that, and a price.', 'เขียน 3 ประโยคเกี่ยวกับการซื้อของ โดยใช้ this หรือ that และบอกราคา'),
-            sample: 'This shirt is cheap. That bag is expensive. It is fifty baht.',
+            sample: 'This shirt is cheap. That bag is expensive. It is fifty dollars.',
             checklist: [
               W('I used this or that.', 'ฉันใช้ this หรือ that'),
-              W('I wrote a price with baht.', 'ฉันเขียนราคาพร้อมคำว่า baht'),
+              W('I wrote a price with dollars.', 'ฉันเขียนราคาพร้อมคำว่า dollars'),
               W('Every sentence starts with a capital letter.', 'ทุกประโยคขึ้นต้นด้วยตัวพิมพ์ใหญ่'),
               W('Every sentence ends with a full stop or a question mark.', 'ทุกประโยคจบด้วยจุดหรือเครื่องหมายคำถาม')
             ]
           }
         },
         speaking: {
-          sentences: ['How much is this shirt?', 'That bag is expensive.', 'This is cheap.', 'I want to buy shoes.', 'It is fifty baht.'],
+          sentences: ['How much is this shirt?', 'That bag is expensive.', 'This is cheap.', 'I want to buy shoes.', 'It is fifty dollars.'],
           question: { q: 'What do you want to buy?', sample: 'I want to buy a bag.' }
         }
       },
@@ -1650,7 +1650,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
       { t: 'mc', q: 'A person who flies a plane is a ___.', o: ['driver', 'cook', 'pilot', 'doctor'], a: 2, why: W('A pilot flies a plane.', 'pilot คือผู้ขับเครื่องบิน') },
       { t: 'mc', q: 'We drink ___ in the morning. It is hot and brown.', o: ['milk', 'water', 'coffee', 'juice'], a: 2, why: W('Coffee is a hot brown drink.', 'coffee คือเครื่องดื่มร้อนสีน้ำตาล') },
       { t: 'mc', q: 'It is sunny and ___ today. I want cold water.', o: ['hot', 'cheap', 'left', 'early'], a: 0, why: W('Sunny days are often hot. Then we want cold water.', 'วันที่แดดจัดมักจะร้อน (hot) เลยอยากดื่มน้ำเย็น') },
-      { t: 'mc', q: 'In Thailand we pay with ___.', o: ['baht', 'bread', 'bags', 'beds'], a: 0, why: W('Baht is the money of Thailand.', 'baht คือเงินของประเทศไทย') },
+      { t: 'mc', q: 'The shirt is twenty ___.', o: ['dollars', 'bread', 'bags', 'beds'], a: 0, why: W('Dollars are money. We use a money word after a price.', 'dollars คือเงิน เราใช้คำเรียกเงินหลังราคา') },
       { t: 'mc', q: 'You wear ___ on your feet.', o: ['shirts', 'hats', 'shoes', 'coats'], a: 2, why: W('Shoes go on your feet.', 'shoes (รองเท้า) ใส่ที่เท้า') },
       { t: 'mc', q: 'Saturday and Sunday are the ___.', o: ['morning', 'weekend', 'night', 'time'], a: 1, why: W('Saturday and Sunday = the weekend.', 'วันเสาร์และอาทิตย์ = weekend') }
     ],
@@ -1667,7 +1667,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
       { t: 'mc', q: 'Do you have ___ milk?', o: ['some', 'any', 'a', 'an'], a: 1, why: W('In a question we use “any”.', 'ในประโยคคำถามใช้ “any”') },
       { t: 'mc', q: 'There ___ three chairs in the room.', o: ['is', 'am', 'are', 'be'], a: 2, why: W('Three chairs = more than one, so “There are”.', 'เก้าอี้สามตัว มากกว่าหนึ่ง จึงใช้ “There are”') },
       { t: 'mc', q: 'The book is ___ the sofa.', o: ['on', 'in', 'at', 'to'], a: 0, why: W('Something on top of the sofa is “on the sofa”.', 'ของที่อยู่ข้างบนโซฟาใช้ “on the sofa”') },
-      { t: 'mc', q: '___ is this bag? It is fifty baht.', o: ['How', 'How much', 'How many', 'What'], a: 1, why: W('To ask the price we say “How much”.', 'ถามราคาใช้ “How much”') },
+      { t: 'mc', q: '___ is this bag? It is fifty dollars.', o: ['How', 'How much', 'How many', 'What'], a: 1, why: W('To ask the price we say “How much”.', 'ถามราคาใช้ “How much”') },
       { t: 'mc', q: 'Look at ___ bag over there. (far from me)', o: ['this', 'that', 'these', 'a'], a: 1, why: W('Things far from you use “that”.', 'ของที่อยู่ไกลตัวใช้ “that”') },
       { t: 'mc', q: 'I like ___ football.', o: ['play', 'plays', 'playing', 'to playing'], a: 2, why: W('After “like” we use verb + -ing.', 'หลัง “like” ใช้กริยา + -ing') },
       { t: 'mc', q: 'He ___ eats fish. He does not like it.', o: ['always', 'sometimes', 'never', 'every'], a: 2, why: W('He does not like fish, so he never eats it.', 'เขาไม่ชอบปลา จึง never (ไม่เคย) กินปลา') },
@@ -1691,13 +1691,13 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
       },
       {
         title: 'At the Market',
-        text: 'On Saturday Lin goes to the market with her mother. They buy some fish, some rice and an apple. Lin wants a new hat, but the first hat is expensive. It is eighty baht. They find another hat for thirty baht. It is cheap and nice. Lin is happy. They go home by bus. Lin likes shopping with her mother. It is a nice Saturday.',
-        textTh: 'วันเสาร์ลินไปตลาดกับแม่ พวกเขาซื้อปลา ข้าว และแอปเปิลหนึ่งผล ลินอยากได้หมวกใบใหม่ แต่หมวกใบแรกแพง ราคาแปดสิบบาท พวกเขาเจอหมวกอีกใบราคาสามสิบบาท ราคาถูกและสวย ลินมีความสุข พวกเขากลับบ้านด้วยรถบัส ลินชอบไปซื้อของกับแม่ เป็นวันเสาร์ที่ดี',
+        text: 'On Saturday Lin goes to the market with her mother. They buy some fish, some rice and an apple. Lin wants a new hat, but the first hat is expensive. It is eighty dollars. They find another hat for thirty dollars. It is cheap and nice. Lin is happy. They go home by bus. Lin likes shopping with her mother. It is a nice Saturday.',
+        textTh: 'วันเสาร์ลินไปตลาดกับแม่ พวกเขาซื้อปลา ข้าว และแอปเปิลหนึ่งผล ลินอยากได้หมวกใบใหม่ แต่หมวกใบแรกแพง ราคาแปดสิบดอลลาร์ พวกเขาเจอหมวกอีกใบราคาสามสิบดอลลาร์ ราคาถูกและสวย ลินมีความสุข พวกเขากลับบ้านด้วยรถบัส ลินชอบไปซื้อของกับแม่ เป็นวันเสาร์ที่ดี',
         gist: 'Lin and her mother buy food and a cheap hat at the market, then go home by bus.',
         questions: [
           { t: 'mc', q: 'Who does Lin go to the market with?', o: ['Her father', 'Her mother', 'Her friend', 'Her sister'], a: 1, why: W('“Lin goes to the market with her mother.”', '“Lin goes to the market with her mother.” (ลินไปตลาดกับแม่)') },
-          { t: 'tf', q: 'The first hat is cheap.', a: false, why: W('“The first hat is expensive. It is eighty baht.”', '“The first hat is expensive. It is eighty baht.” (หมวกใบแรกแพง ราคาแปดสิบบาท)') },
-          { t: 'mc', q: 'How much is the other hat?', o: ['Twenty baht', 'Thirty baht', 'Eighty baht', 'Fifty baht'], a: 1, why: W('“They find another hat for thirty baht.”', '“They find another hat for thirty baht.” (หมวกอีกใบราคาสามสิบบาท)') },
+          { t: 'tf', q: 'The first hat is cheap.', a: false, why: W('“The first hat is expensive. It is eighty dollars.”', '“The first hat is expensive. It is eighty dollars.” (หมวกใบแรกแพง ราคาแปดสิบดอลลาร์)') },
+          { t: 'mc', q: 'How much is the other hat?', o: ['Twenty dollars', 'Thirty dollars', 'Eighty dollars', 'Fifty dollars'], a: 1, why: W('“They find another hat for thirty dollars.”', '“They find another hat for thirty dollars.” (หมวกอีกใบราคาสามสิบดอลลาร์)') },
           { t: 'mc', q: 'How do they go home?', o: ['By bus', 'By car', 'On foot', 'By train'], a: 0, why: W('“They go home by bus.”', '“They go home by bus.” (พวกเขากลับบ้านด้วยรถบัส)') }
         ]
       },

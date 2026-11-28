@@ -3,7 +3,7 @@
    Data is stored on this iPhone only (localStorage). Everything stays inside the app. */
 'use strict';
 
-const APP_VERSION = '2.2.0 (Phase 2c)';
+const APP_VERSION = '3.0.0 (Phase 3a)';
 const STORE_KEY = 'englishPath.v1';
 
 const LEVELS = [
@@ -800,12 +800,13 @@ const SKILLS = [
   { id: 'speaking', name: 'Speaking', icon: '🎤', desc: 'Say it out loud (not scored)' }
 ];
 const UNIT_SKILLS = SKILLS.map(s => s.id);
+const UNIT_MAX_STARS = 13;   // 4 lessons x 3 stars + Speaking (completed = 1 star)
 const COMING_UNITS = {
-  A2: [
-    ['People & Personality', 'comparatives'], ['Past Stories', 'past simple (irregular)'], ['Travel & Transport', 'past continuous'],
-    ['Health & Body', 'should, have to'], ['Plans & Future', 'going to / will'], ['At a Restaurant', 'much / many, ordering'],
-    ['Work & Experience', 'present perfect (ever / never)'], ['Shopping & Services', 'superlatives'], ['Technology', 'just / already / yet'],
-    ['Holidays & Celebrations', 'will / might'], ['Nature & Environment', 'first conditional'], ['Feelings & Opinions', '-ed / -ing, because / so']
+  B2: [
+    ['Life Changes', 'narrative tenses'], ['Communication', 'reported speech, reporting verbs'], ['Work & Leadership', 'future continuous / future perfect'],
+    ['Society & Change', 'passive (advanced)'], ['Regrets & Choices', 'third conditional'], ['Wishes & Hopes', 'wish / if only, mixed conditionals'],
+    ['Guesses & Deductions', 'modals of deduction (past)'], ['Media & News', 'non-defining relative clauses'], ['Environment & Global Issues', 'contrast: although, despite, whereas'],
+    ['Opinions & Debate', 'emphasis: cleft sentences'], ['Health & Wellbeing', 'causative: have / get something done'], ['Culture & Identity', 'gerund / infinitive (advanced), linking words']
   ].map(([title, grammar]) => ({ title, grammar }))
 };
 
@@ -978,7 +979,7 @@ function levelProgress(code) {
   const total = us.length * UNIT_SKILLS.length;
   const done = us.reduce((n, u) => n + (u.soon ? 0 : unitDone(u)), 0);
   const stars = us.reduce((n, u) => n + (u.soon ? 0 : unitStars(u)), 0);
-  return { done, total, stars, maxStars: total * 3 };
+  return { done, total, stars, maxStars: total / UNIT_SKILLS.length * UNIT_MAX_STARS };
 }
 const starsText = (n, of = 3) => '★'.repeat(n) + '☆'.repeat(of - n);
 const speakText = t => String(t).replace(/^\s*[A-Za-z]+:\s*/gm, '').replace(/\n+/g, ' ');
@@ -1239,7 +1240,7 @@ ROUTES.level = (view, [code]) => {
     const d = unitDone(u);
     return `<button class="list-item" data-unit="${u.id}">${num}<div class="grow"><b>${esc(u.title)}</b><div class="small muted">${esc(u.grammar)}</div>
       <div class="bar" style="margin-top:8px"><i style="width:${d / UNIT_SKILLS.length * 100}%"></i></div>
-      <div class="small muted" style="margin-top:4px">${d} of ${UNIT_SKILLS.length} lessons · <span class="gold">${starsText(Math.min(3, Math.round(unitStars(u) / 5)))}</span> ${unitStars(u)}/15</div></div></button>`;
+      <div class="small muted" style="margin-top:4px">${d} of ${UNIT_SKILLS.length} lessons · <span class="gold">${starsText(Math.min(3, Math.round(unitStars(u) / UNIT_MAX_STARS * 3)))}</span> ${unitStars(u)}/${UNIT_MAX_STARS}</div></div></button>`;
   }).join('');
   view.innerHTML = `
     <button class="btn ghost small" id="back" style="width:auto;padding-left:0">‹ Learn</button>
@@ -1271,7 +1272,7 @@ ROUTES.unit = (view, [uid]) => {
     <button class="btn ghost small" id="back" style="width:auto;padding-left:0">‹ ${f.code}</button>
     <span class="chip" style="display:flex;width:fit-content">Unit ${f.idx + 1} · ${esc(u.grammar)}</span>
     <h1>${esc(u.title)}</h1>
-    <p class="small muted" style="margin:0 0 8px">${unitDone(u)} of ${UNIT_SKILLS.length} lessons passed · ★ ${unitStars(u)} of 15. Do the lessons in any order.</p>
+    <p class="small muted" style="margin:0 0 8px">${unitDone(u)} of ${UNIT_SKILLS.length} lessons passed · ★ ${unitStars(u)} of ${UNIT_MAX_STARS}. Do the lessons in any order.</p>
     ${rows}`;
   $('#back').onclick = () => go('level/' + f.code);
   $$('[data-skill]', view).forEach(b => b.onclick = () => openLesson(uid, b.dataset.skill));
@@ -1795,7 +1796,9 @@ const BOOK_A1 = [['👋', 'Hello'], ['🔢', 'Numbers'], ['👪', 'Family'], ['�
   ['🏠', 'Home'], ['🛍️', 'Shopping'], ['⚽', 'Free time'], ['☔', 'Weather'], ['🗺️', 'Town'], ['🎉', 'Weekend']];
 const BOOK_A2 = [['🙂', 'People'], ['📜', 'Past'], ['✈️', 'Travel'], ['🩺', 'Health'], ['🔮', 'Plans'], ['🍽️', 'Restaurant'],
   ['💼', 'Work'], ['🏪', 'Services'], ['💻', 'Tech'], ['🎊', 'Holidays'], ['🌿', 'Nature'], ['💬', 'Feelings']];
-const BOOK = { A1: BOOK_A1, A2: BOOK_A2 };
+const BOOK_B1 = [['🧳', 'Experience'], ['🔁', 'Habits'], ['🧭', 'Stories'], ['🏃', 'Lifestyle'], ['🧑‍💼', 'Careers'], ['🎓', 'Learning'],
+  ['📰', 'Media'], ['💰', 'Money'], ['🤝', 'Community'], ['🍜', 'Culture'], ['📣', 'News'], ['🌠', 'Dreams']];
+const BOOK = { A1: BOOK_A1, A2: BOOK_A2, B1: BOOK_B1 };
 const GIFT_STICKERS = ['🦄', '🐼', '🦊', '🐬', '🚀', '🌈', '🍦', '🎈', '🐢', '🦋', '🍉', '🎸', '🏝️', '🧸', '🪁', '🐙', '🦁', '🍩', '⛵', '🌻'];
 const MASCOT = [
   { at: 0, name: 'Egg' }, { at: 8, name: 'Cracking egg' }, { at: 25, name: 'Hatchling' },
@@ -1834,7 +1837,8 @@ const BADGES = [
   { id: 'w50', e: '🧠', n: 'Word Wizard', d: 'Review 50 words', t: () => state.rewards.counters.reviewed >= 50 },
   { id: 'gift', e: '🎁', n: 'Gift Opener', d: 'Open your first gift box', t: () => state.rewards.gifts.opened >= 1 },
   { id: 'exam', e: '🏆', n: 'A1 Champion', d: 'Pass the A1 level exam', t: () => !!state.rewards.trophies.A1 },
-  { id: 'exam2', e: '🥇', n: 'A2 Champion', d: 'Pass the A2 level exam', t: () => !!state.rewards.trophies.A2 }
+  { id: 'exam2', e: '🥇', n: 'A2 Champion', d: 'Pass the A2 level exam', t: () => !!state.rewards.trophies.A2 },
+  { id: 'exam3', e: '🎖️', n: 'B1 Champion', d: 'Pass the B1 level exam', t: () => !!state.rewards.trophies.B1 }
 ];
 
 /* ---------- Daily missions (3) and weekly challenge (1) ---------- */
@@ -1999,7 +2003,7 @@ function missionsHtml(showGift = true) {
 function stickerBookHtml(preview) {
   const G = state.rewards.gifts, list = [];
   let earned = 0, golds = 0;
-  ['A1', 'A2'].forEach(code => levelUnits(code).forEach((u, i) => {
+  Object.keys(BOOK).filter(code => LEVEL_DATA[code]).forEach(code => levelUnits(code).forEach((u, i) => {
     const b = BOOK[code][i], on = unitComplete(u), gold = on && unitGold(u);
     if (on) earned++; if (gold) golds++;
     list.push({ on, html: `<div class="sticker ${on ? 'on' : ''} ${gold ? 'gold' : ''}" title="${esc(u.title)}"><span class="se">${on ? b[0] : '?'}</span><span class="sn">${b[1]}</span>${gold ? '<i class="gm">★</i>' : ''}</div>` });
@@ -2007,11 +2011,11 @@ function stickerBookHtml(preview) {
   const cells = list.map(x => x.html);
   if (preview) {
     const shown = list.filter(x => x.on).map(x => x.html).slice(-8).join('');
-    return `<div class="card"><div class="row between"><h2 style="margin:0">Sticker book</h2><span class="small muted">${earned} of 24 · ${golds} gold</span></div>
+    return `<div class="card"><div class="row between"><h2 style="margin:0">Sticker book</h2><span class="small muted">${earned} of ${list.length} · ${golds} gold</span></div>
       ${shown ? `<div class="sticker-grid" style="margin-top:12px">${shown}</div>` : '<p class="muted small">Finish all 5 lessons of a unit to get your first sticker.</p>'}
       <button class="btn secondary" id="rw-all" style="margin-top:12px">Open sticker book &amp; rewards</button></div>`;
   }
-  return `<div class="card"><div class="row between"><h2 style="margin:0">Sticker book</h2><span class="small muted">${earned} of 24 · ${golds} gold</span></div>
+  return `<div class="card"><div class="row between"><h2 style="margin:0">Sticker book</h2><span class="small muted">${earned} of ${list.length} · ${golds} gold</span></div>
     <p class="small muted" style="margin:6px 0 10px">Finish all 5 lessons of a unit to earn its sticker. Get 3 stars in every lesson (and finish Speaking) to make it gold ★.</p>
     <div class="sticker-grid">${cells.join('')}</div>
     <h3 style="margin-top:16px">Gift stickers <span class="small muted">${G.stickers.length} of ${GIFT_STICKERS.length}</span></h3>
