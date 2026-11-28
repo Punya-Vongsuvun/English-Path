@@ -1201,7 +1201,7 @@ ROUTES.learn = view => {
   const items = LEVELS.map((L, i) => {
     const n = i + 1;
     const status = n < cur ? 'passed' : n === cur ? 'current' : 'locked';
-    const label = status === 'passed' ? (state.rewards.trophies[L.code] ? 'Level passed 🏆' : 'Placed above this level') : status === 'current' ? 'Your current level' : 'Locked — pass the level exam';
+    const label = status === 'passed' ? (state.rewards.trophies[L.code] ? 'Level passed 🏆' : 'Placed above this level') : status === 'current' ? (L.code === 'C2' && state.rewards.trophies.C2 ? 'Course complete 🎓' : 'Your current level') : 'Locked — pass the level exam';
     let prog = '';
     if (status !== 'locked') {
       const p = levelProgress(L.code);
@@ -1800,12 +1800,16 @@ const BOOK_B1 = [['🧳', 'Experience'], ['🔁', 'Habits'], ['🧭', 'Stories']
   ['📰', 'Media'], ['💰', 'Money'], ['🤝', 'Community'], ['🍜', 'Culture'], ['📣', 'News'], ['🌠', 'Dreams']];
 const BOOK_B2 = [['🔄', 'Changes'], ['💬', 'Talk'], ['🧑‍🤝‍🧑', 'Leadership'], ['🏘️', 'Society'], ['🔀', 'Choices'], ['🌈', 'Hopes'],
   ['🔍', 'Clues'], ['🗞️', 'News'], ['🌍', 'Environment'], ['🗣️', 'Debate'], ['💚', 'Wellbeing'], ['🧵', 'Identity']];
-const BOOK = { A1: BOOK_A1, A2: BOOK_A2, B1: BOOK_B1, B2: BOOK_B2 };
+const BOOK_C1 = [['🔭', 'Viewpoints'], ['🤫', 'Tact'], ['🤝', 'Deal'], ['🗞️', 'Sources'], ['⚖️', 'Options'], ['🧵', 'Synthesis'],
+  ['🎩', 'Register'], ['🎭', 'Impact'], ['🕵️', 'Implied'], ['📣', 'Persuade'], ['🛠️', 'Process'], ['🏁', 'Conclude']];
+const BOOK_C2 = [['🎨', 'Shades'], ['😏', 'Irony'], ['🪞', 'Reframe'], ['🧩', 'Audience'], ['🌠', 'Imagery'], ['✂️', 'Concise'],
+  ['🎚️', 'Strength'], ['🌏', 'Cultures'], ['🎼', 'Rhythm'], ['📊', 'Numbers'], ['🗣️', 'Fluency'], ['🎓', 'Finale']];
+const BOOK = { A1: BOOK_A1, A2: BOOK_A2, B1: BOOK_B1, B2: BOOK_B2, C1: BOOK_C1, C2: BOOK_C2 };
 const GIFT_STICKERS = ['🦄', '🐼', '🦊', '🐬', '🚀', '🌈', '🍦', '🎈', '🐢', '🦋', '🍉', '🎸', '🏝️', '🧸', '🪁', '🐙', '🦁', '🍩', '⛵', '🌻'];
 const MASCOT = [
   { at: 0, name: 'Egg' }, { at: 8, name: 'Cracking egg' }, { at: 25, name: 'Hatchling' },
   { at: 55, name: 'Chick' }, { at: 100, name: 'Young bird' }, { at: 150, name: 'Star bird' }, { at: 250, name: 'Super star bird' },
-  { at: 400, name: 'Star explorer' }, { at: 600, name: 'Sky captain' }
+  { at: 400, name: 'Star explorer' }, { at: 600, name: 'Sky captain' }, { at: 900, name: 'Galaxy graduate' }
 ];
 const mascotStage = n => MASCOT.reduce((s, m, i) => n >= m.at ? i : s, 0);
 
@@ -1842,7 +1846,9 @@ const BADGES = [
   { id: 'exam', e: '🏆', n: 'A1 Champion', d: 'Pass the A1 level exam', t: () => !!state.rewards.trophies.A1 },
   { id: 'exam2', e: '🥇', n: 'A2 Champion', d: 'Pass the A2 level exam', t: () => !!state.rewards.trophies.A2 },
   { id: 'exam3', e: '🎖️', n: 'B1 Champion', d: 'Pass the B1 level exam', t: () => !!state.rewards.trophies.B1 },
-  { id: 'exam4', e: '🏅', n: 'B2 Champion', d: 'Pass the B2 level exam', t: () => !!state.rewards.trophies.B2 }
+  { id: 'exam4', e: '🏅', n: 'B2 Champion', d: 'Pass the B2 level exam', t: () => !!state.rewards.trophies.B2 },
+  { id: 'exam5', e: '🥈', n: 'C1 Champion', d: 'Pass the C1 level exam', t: () => !!state.rewards.trophies.C1 },
+  { id: 'exam6', e: '🎓', n: 'C2 Champion', d: 'Pass the C2 level exam and finish the course', t: () => !!state.rewards.trophies.C2 }
 ];
 
 /* ---------- Daily missions (3) and weekly challenge (1) ---------- */
@@ -1970,6 +1976,29 @@ function mascotSvg(stage) {
     + `<ellipse cx="60" cy="66" rx="34" ry="38" fill="${body}"/><ellipse cx="60" cy="80" rx="22" ry="20" fill="${belly}"/>`
     + `<path d="M50 32 C44 22 50 16 53 13 C56 22 55 28 50 32Z M60 30 C55 18 61 11 64 8 C67 18 66 25 60 30Z M70 32 C69 24 74 18 78 16 C80 24 76 29 70 32Z" fill="${dark}"/>`
     + eyes(56, 5, 12) + beak(65) + cheeks(70) + feet;
+  else if (stage === 9) s = `
+    <circle cx="60" cy="60" r="55" fill="#1e1b4b"/>
+    <circle cx="60" cy="60" r="55" fill="none" stroke="#818cf8" stroke-width="1.5" opacity=".6"/>
+    <path d="M14 30l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6zM104 20l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6zM108 70l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4zM12 82l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill="#fde68a"/>
+    <ellipse cx="60" cy="111" rx="28" ry="4" fill="#000" opacity=".25"/>
+    <path d="M83 78l22 16-22 5z" fill="#4338ca"/>
+    <path d="M33 63Q19 61 12 48Q10 69 32 82ZM87 63q14-2 21-15 2 21-20 34Z" fill="#6366f1"/>
+    <ellipse cx="60" cy="66" rx="35" ry="39" fill="#8b7cf8"/>
+    <ellipse cx="60" cy="80" rx="23" ry="21" fill="#ece9ff"/>
+    <path d="M28 33L60 19l32 14-32 14z" fill="#1f2040"/>
+    <path d="M42 41v10q18 9 36 0V41L60 47z" fill="#312e81"/>
+    <path d="M92 33v22" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="92" cy="58" r="3.4" fill="#fbbf24"/>
+    <circle cx="48" cy="58" r="5" fill="#fff"/>
+    <circle cx="72" cy="58" r="5" fill="#fff"/>
+    <circle cx="48" cy="58" r="3.8" fill="#1f2040"/>
+    <circle cx="72" cy="58" r="3.8" fill="#1f2040"/>
+    <circle cx="49.2" cy="56.8" r="1.4" fill="#fff"/>
+    <circle cx="73.2" cy="56.8" r="1.4" fill="#fff"/>
+    <circle cx="40" cy="70" r="5" fill="#fb7185" opacity=".45"/>
+    <circle cx="80" cy="70" r="5" fill="#fb7185" opacity=".45"/>
+    <path d="M53 65h14l-7 9zM46 103l-6 7h12zM74 103l-6 7h12z" fill="#f59e0b"/>
+    <path d="M60 84l2.4 4.8 5.2.8-3.8 3.6.9 5.2-4.7-2.5-4.7 2.5.9-5.2-3.8-3.6 5.2-.8z" fill="#fbbf24" stroke="#b45309" stroke-width=".8"/>`;
   else if (stage === 8) s = `
     <circle cx="60" cy="61" r="54" fill="#dbeafe"/>
     <path d="M7 73h18m-11 6h11m68-32h17m-11 6h11" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round"/>
@@ -2263,14 +2292,17 @@ ROUTES.examresult = (view, [code]) => {
   const kid = state.settings.mode === 'kid';
   const weak = EXAM_PARTS.filter(p => R.skills[p.sk] && !R.skills[p.sk].ok);
   const nextL = levelByIndex(levelIndex(code) + 1);
+  const lastLevel = levelIndex(code) >= LEVELS.length;   // C2: there is no level after it
   const mins = R.secs >= 60 ? `${Math.floor(R.secs / 60)} min` : `${R.secs} s`;
   view.innerHTML = `
     <div class="center" style="padding-top:14px">
       <span class="chip">${code} Level exam</span>
       <div style="font-size:72px;line-height:1.1;margin-top:8px">${R.passed ? '🏆' : '💪'}</div>
       <h1 style="margin-top:4px">${R.passed ? 'You passed!' : kid ? 'Almost there!' : 'Not passed yet'}</h1>
-      <p class="muted" style="margin-top:0">${R.passed ? (R.firstPass ? `${code} cup earned. ${nextL.code} is unlocked.` : 'Well done. You passed again.') : 'Read the answers below, practise, and try again with new questions.'}</p>
+      <p class="muted" style="margin-top:0">${R.passed ? (R.firstPass ? (lastLevel ? `${code} cup earned.` : `${code} cup earned. ${nextL.code} is unlocked.`) : 'Well done. You passed again.') : 'Read the answers below, practise, and try again with new questions.'}</p>
     </div>
+    ${R.passed && lastLevel ? `<div class="card" style="text-align:center"><div style="font-size:44px">🎓</div><h2 style="margin:4px 0">Course complete</h2>
+      <p class="muted" style="margin:0">You have finished every level of English Path, from A1 to C2. Your lessons and review words stay here, so you can keep practising any time.</p></div>` : ''}
     <div class="grid2">
       <div class="stat"><b>${R.pct}%</b><span>Total score (need ${EXAM_TOTAL_PASS}%)</span></div>
       <div class="stat"><b>${R.c} / ${R.t}</b><span>Correct · ${mins}</span></div>
