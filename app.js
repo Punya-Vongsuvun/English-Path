@@ -1747,7 +1747,8 @@ ROUTES.profile = view => {
   view.innerHTML = `
     <h1>Profile</h1>
     <div class="card hero"><div class="row"><div class="level-badge">${L.code}</div>
-      <div><b style="font-size:20px">${esc(nickName())}</b><div class="muted small">${esc(state.profile.name)}</div><div class="muted small">${L.name} · ${P.done ? `Placement test: ${fmtDate(P.date)}` : 'Placement test not taken yet'}</div></div></div></div>
+      <div style="min-width:0;overflow-wrap:anywhere"><b style="font-size:20px">${esc(nickName())}</b><div class="muted small">${esc(state.profile.name)}</div><div class="muted small">${L.name} · ${P.done ? `Placement test: ${fmtDate(P.date)}` : 'Placement test not taken yet'}</div></div></div>
+      <button class="btn small white" id="edit-name" style="margin-top:12px">Edit name</button></div>
     <div class="grid2">
       <div class="stat"><b>${currentStreak()}</b><span>Day streak</span></div>
       <div class="stat"><b>${state.stats.bestStreak}</b><span>Best streak</span></div>
@@ -1815,6 +1816,20 @@ ROUTES.profile = view => {
     openModal(`<div class="row between"><h2 style="margin:0">Microphone test</h2><button class="icon-btn" data-x>${I.close}</button></div>${speakingBlock(s)}`, m => {
       bindSpeaking(m, s);
       $('[data-x]', m).onclick = () => { ASR.stop(); Recorder.stop(); closeModal(); render(); };
+    });
+  };
+  $('#edit-name').onclick = () => {
+    openModal(`<h2>Edit name</h2>
+      <div class="field"><label for="en-name">Your name</label><input type="text" id="en-name" maxlength="40" autocomplete="off" value="${esc(state.profile.name)}"></div>
+      <div class="field"><label for="en-nick">Name we call you</label><input type="text" id="en-nick" maxlength="20" autocomplete="off" value="${esc(state.profile.nick)}"></div>
+      <p class="small muted" id="en-err" style="color:var(--bad);min-height:1.2em;margin:0"></p>
+      <div class="stack"><button class="btn" id="en-save">Save</button><button class="btn secondary" id="en-cancel">Cancel</button></div>`, m => {
+      $('#en-cancel', m).onclick = closeModal;
+      $('#en-save', m).onclick = () => {
+        const name = $('#en-name', m).value.trim().replace(/\s+/g, ' '), nick = $('#en-nick', m).value.trim().replace(/\s+/g, ' ');
+        if (!name || !nick) { $('#en-err', m).textContent = 'Please fill in both names.'; return; }
+        state.profile.name = name; state.profile.nick = nick; save(); closeModal(); render(); toast('Name saved');
+      };
     });
   };
   $('#backup').onclick = backupData;
