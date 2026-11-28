@@ -460,3 +460,9 @@ html.kid .wk-read { font-size: 32px; }
 .conf.mid { background: rgba(245,158,11,.18); color: #b45309; }
 .conf.low { background: rgba(225,29,72,.13); color: var(--bad); }
 html.kid .words button.miss { font-size: 20px; padding: 4px 10px; }
+
+/* ---------- Free writing: quick check ---------- */
+.wc-box { margin-top: 12px; }
+.wc { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; }
+.wc.tip { color: #b45309; }
+.wc.ok { color: var(--ok); }
