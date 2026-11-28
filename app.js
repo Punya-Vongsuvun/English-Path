@@ -3,7 +3,7 @@
    Data is stored on this iPhone only (localStorage). Everything stays inside the app. */
 'use strict';
 
-const APP_VERSION = '2.1.0 (Phase 2b)';
+const APP_VERSION = '2.2.0 (Phase 2c)';
 const STORE_KEY = 'englishPath.v1';
 
 const LEVELS = [
@@ -1793,10 +1793,13 @@ async function applyBackup(text) {
 /* ================= Phase 2b: collectibles (stickers, medals, cups, missions, gift boxes, mascot) ================= */
 const BOOK_A1 = [['👋', 'Hello'], ['🔢', 'Numbers'], ['👪', 'Family'], ['💼', 'Jobs'], ['⏰', 'Routine'], ['🍎', 'Food'],
   ['🏠', 'Home'], ['🛍️', 'Shopping'], ['⚽', 'Free time'], ['☔', 'Weather'], ['🗺️', 'Town'], ['🎉', 'Weekend']];
+const BOOK_A2 = [['🙂', 'People'], ['📜', 'Past'], ['✈️', 'Travel'], ['🩺', 'Health'], ['🔮', 'Plans'], ['🍽️', 'Restaurant'],
+  ['💼', 'Work'], ['🏪', 'Services'], ['💻', 'Tech'], ['🎊', 'Holidays'], ['🌿', 'Nature'], ['💬', 'Feelings']];
+const BOOK = { A1: BOOK_A1, A2: BOOK_A2 };
 const GIFT_STICKERS = ['🦄', '🐼', '🦊', '🐬', '🚀', '🌈', '🍦', '🎈', '🐢', '🦋', '🍉', '🎸', '🏝️', '🧸', '🪁', '🐙', '🦁', '🍩', '⛵', '🌻'];
 const MASCOT = [
   { at: 0, name: 'Egg' }, { at: 8, name: 'Cracking egg' }, { at: 25, name: 'Hatchling' },
-  { at: 55, name: 'Chick' }, { at: 100, name: 'Young bird' }, { at: 150, name: 'Star bird' }
+  { at: 55, name: 'Chick' }, { at: 100, name: 'Young bird' }, { at: 150, name: 'Star bird' }, { at: 250, name: 'Super star bird' }
 ];
 const mascotStage = n => MASCOT.reduce((s, m, i) => n >= m.at ? i : s, 0);
 
@@ -1806,8 +1809,8 @@ const unitGold = u => unitComplete(u) && UNIT_SKILLS.every(sk => sk === 'speakin
 const totalStars = () => Object.values(state.lessons).reduce((n, r) => n + (r.stars || 0), 0);
 const totalPassed = () => Object.values(state.lessons).filter(r => r.stars >= 1).length;
 function stickerOf(uid) {
-  const i = levelUnits('A1').findIndex(u => u.id === uid);
-  const b = BOOK_A1[i] || ['⭐', 'Unit'];
+  const f = findUnit(uid);
+  const b = (f && BOOK[f.code] && BOOK[f.code][f.idx]) || ['⭐', 'Unit'];
   return { e: b[0], n: b[1] };
 }
 function rewardSnapshot() {
@@ -1830,7 +1833,8 @@ const BADGES = [
   { id: 'st30', e: '🌋', n: '30-Day Streak', d: 'Study 30 days in a row', t: () => state.stats.bestStreak >= 30 },
   { id: 'w50', e: '🧠', n: 'Word Wizard', d: 'Review 50 words', t: () => state.rewards.counters.reviewed >= 50 },
   { id: 'gift', e: '🎁', n: 'Gift Opener', d: 'Open your first gift box', t: () => state.rewards.gifts.opened >= 1 },
-  { id: 'exam', e: '🏆', n: 'A1 Champion', d: 'Pass the A1 level exam', t: () => !!state.rewards.trophies.A1 }
+  { id: 'exam', e: '🏆', n: 'A1 Champion', d: 'Pass the A1 level exam', t: () => !!state.rewards.trophies.A1 },
+  { id: 'exam2', e: '🥇', n: 'A2 Champion', d: 'Pass the A2 level exam', t: () => !!state.rewards.trophies.A2 }
 ];
 
 /* ---------- Daily missions (3) and weekly challenge (1) ---------- */
@@ -1964,6 +1968,8 @@ function mascotSvg(stage) {
     + '<path d="M60 4 L64 14 L75 15 L67 22 L69 33 L60 27 L51 33 L53 22 L45 15 L56 14Z" fill="#fbbf24" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round"/>'
     + eyes(58, 5, 12) + beak(67) + cheeks(72) + feet
     + '<path d="M10 30 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z M108 24 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#fbbf24"/>';
+  if (stage === 6) s = '<circle cx="60" cy="64" r="56" fill="#fbbf24" opacity=".22"/><circle cx="60" cy="64" r="46" fill="#fbbf24" opacity=".18"/>'
+    + s.replace(/#3b82f6/g, '#f59e0b') + '<path d="M16 62 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z M104 58 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z M96 104 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" fill="#fbbf24"/>';
   return `<svg viewBox="0 0 120 120" role="img" aria-label="Pip, your mascot: ${MASCOT[stage].name}">${s}</svg>`;
 }
 
@@ -1991,23 +1997,23 @@ function missionsHtml(showGift = true) {
   </div>`;
 }
 function stickerBookHtml(preview) {
-  const us = levelUnits('A1'), G = state.rewards.gifts;
+  const G = state.rewards.gifts, list = [];
   let earned = 0, golds = 0;
-  const cells = us.map((u, i) => {
-    const on = unitComplete(u), gold = on && unitGold(u);
+  ['A1', 'A2'].forEach(code => levelUnits(code).forEach((u, i) => {
+    const b = BOOK[code][i], on = unitComplete(u), gold = on && unitGold(u);
     if (on) earned++; if (gold) golds++;
-    return `<div class="sticker ${on ? 'on' : ''} ${gold ? 'gold' : ''}" title="${esc(u.title)}"><span class="se">${on ? BOOK_A1[i][0] : '?'}</span><span class="sn">${BOOK_A1[i][1]}</span>${gold ? '<i class="gm">★</i>' : ''}</div>`;
-  });
+    list.push({ on, html: `<div class="sticker ${on ? 'on' : ''} ${gold ? 'gold' : ''}" title="${esc(u.title)}"><span class="se">${on ? b[0] : '?'}</span><span class="sn">${b[1]}</span>${gold ? '<i class="gm">★</i>' : ''}</div>` });
+  }));
+  const cells = list.map(x => x.html);
   if (preview) {
-    const shown = cells.filter((c, i) => unitComplete(us[i])).slice(-8).join('');
+    const shown = list.filter(x => x.on).map(x => x.html).slice(-8).join('');
     return `<div class="card"><div class="row between"><h2 style="margin:0">Sticker book</h2><span class="small muted">${earned} of 24 · ${golds} gold</span></div>
       ${shown ? `<div class="sticker-grid" style="margin-top:12px">${shown}</div>` : '<p class="muted small">Finish all 5 lessons of a unit to get your first sticker.</p>'}
       <button class="btn secondary" id="rw-all" style="margin-top:12px">Open sticker book &amp; rewards</button></div>`;
   }
-  const locked = Array.from({ length: 12 }, (_, i) => `<div class="sticker"><span class="se">🔒</span><span class="sn">A2 · ${i + 1}</span></div>`).join('');
   return `<div class="card"><div class="row between"><h2 style="margin:0">Sticker book</h2><span class="small muted">${earned} of 24 · ${golds} gold</span></div>
     <p class="small muted" style="margin:6px 0 10px">Finish all 5 lessons of a unit to earn its sticker. Get 3 stars in every lesson (and finish Speaking) to make it gold ★.</p>
-    <div class="sticker-grid">${cells.join('')}${locked}</div>
+    <div class="sticker-grid">${cells.join('')}</div>
     <h3 style="margin-top:16px">Gift stickers <span class="small muted">${G.stickers.length} of ${GIFT_STICKERS.length}</span></h3>
     <div class="gift-grid">${GIFT_STICKERS.map((e, i) => `<span class="${G.stickers.includes(i) ? 'on' : ''}">${G.stickers.includes(i) ? e : '·'}</span>`).join('')}</div></div>`;
 }
@@ -2118,7 +2124,7 @@ ROUTES.exam = (view, [code]) => {
     view.innerHTML = `
       <button class="btn ghost small" id="back" style="width:auto;padding-left:0">‹ ${code}</button>
       <div class="center" style="padding-top:6px"><div style="font-size:60px">📝</div><h1>${code} Level exam</h1>
-        <p class="muted" style="margin-top:0">Show what you learned in A1.</p></div>
+        <p class="muted" style="margin-top:0">Show what you learned in ${code}.</p></div>
       <div class="card"><h2>The exam</h2>
         ${EXAM_PARTS.map(p => `<div class="row between small" style="padding:4px 0"><span>${p.name}${p.sk === 'speaking' ? ' <span class="muted">(not scored)</span>' : ''}</span><b>${p.n} questions</b></div>`).join('')}
         <div class="row between" style="padding:8px 0 0;border-top:1px solid var(--line);margin-top:6px"><b>Scored questions</b><b>40</b></div></div>
@@ -2150,7 +2156,7 @@ ROUTES.exam = (view, [code]) => {
     <span class="chip">Part ${partNo} of ${EXAM_PARTS.length} · ${part.name}${st.group ? ' · ' + st.group : ''}</span>
     <div id="ex" style="margin-top:6px"></div>`;
   $('#quit').onclick = async () => {
-    const ok = await confirmModal({ title: 'Stop the exam?', text: 'Your answers are saved. You can continue later from the A1 page.', okText: 'Stop for now' });
+    const ok = await confirmModal({ title: 'Stop the exam?', text: `Your answers are saved. You can continue later from the ${code} page.`, okText: 'Stop for now' });
     if (ok) { TTS.stop(); ASR.stop(); Recorder.stop(); go('level/' + code); }
   };
   const box = $('#ex', view);
