@@ -1181,7 +1181,7 @@ function buildSteps(unit, skill, rec) {
       .forEach(i => test.push({ k: 'order', score: 1, instr: 'order', words: shuffle(w.orders[i].s.split(' ')), answer: w.orders[i].s, th: w.orders[i].th, why: w.orders[i].why }));
     pickFresh(w.translate.map((_, i) => 't' + i), 2, rec, 'wt').map(numOf).sort((x, y) => x - y)
       .forEach(i => test.push({ k: 'type', score: 1, instr: 'translate', stim: w.translate[i].th, answers: w.translate[i].a, why: w.translate[i].why }));
-    extra.push({ k: 'free', prompt: w.free.prompt, sample: w.free.sample, checklist: w.free.checklist });
+    extra.push({ k: 'free', uid: unit.id, prompt: w.free.prompt, sample: w.free.sample, checklist: w.free.checklist });
   } else if (skill === 'speaking') {
     unit.speaking.sentences.forEach((s, i) => test.push({ k: 'speak', sentence: s, n: i + 1, of: unit.speaking.sentences.length }));
     test.push({ k: 'speakq', q: unit.speaking.question.q, sample: unit.speaking.question.sample });
@@ -1483,10 +1483,27 @@ function lessonView(view, A, unit) {
       <p class="q-text" ${lang === 'th' ? 'lang="th"' : ''}>${esc(tr(st.prompt, lang))}</p>
       <p class="small muted">${esc(TXT.freeWrite[lang])} Free writing is not scored.</p>
       <textarea class="free" placeholder="Write here…"></textarea>
+      <button class="btn secondary" id="wcheck" style="margin-top:12px;display:none">Check my writing</button>
+      <div id="wres"></div>
       <button class="btn secondary" id="sample" style="margin-top:12px">Show example answer</button>
       <div id="sampleBox" style="display:none"><div class="passage"><b>Example</b><br>${esc(st.sample)}</div>
         <div class="card"><h3>${esc(TXT.checklist[lang])}</h3>${st.checklist.map((c, k) => `<label class="check"><input type="checkbox" data-c="${k}"> <span ${lang === 'th' ? 'lang="th"' : ''}>${esc(tr(c, lang))}</span></label>`).join('')}</div></div>`, 'Finish', true);
     $('#sample', box).onclick = () => { $('#sampleBox', box).style.display = 'block'; $('#sample', box).style.display = 'none'; btn.disabled = false; };
+    /* Free, on-device check by rules (writingcheck.js). Hints only: no score, no stars. */
+    const ta = $('textarea.free', box), wb = $('#wcheck', box), wr = $('#wres', box), th = lang === 'th';
+    ta.addEventListener('input', () => { wb.style.display = ta.value.trim().length >= 10 ? '' : 'none'; });
+    wb.textContent = th ? 'ตรวจงานเขียนของฉัน' : 'Check my writing';
+    wb.onclick = () => {
+      const list = window.WritingCheck ? WritingCheck.check(ta.value, st.uid, tr(st.prompt, 'en')) : [];
+      const tips = list.filter(r => !r.ok).length, kid = state.settings.mode === 'kid';
+      const head = !tips
+        ? (kid ? G('Well done! Everything I can check looks good 🌟', 'เก่งมาก! เท่าที่ฉันตรวจได้ ดูดีทุกข้อ 🌟') : G('I found nothing to fix.', 'ฉันไม่พบอะไรที่ต้องแก้'))
+        : (kid ? G('Nice try! Here are some friendly tips 💛', 'พยายามได้ดี! มีคำแนะนำเล็กน้อย 💛') : G('A few things to look at:', 'มีบางอย่างให้ลองตรวจดู:'));
+      wr.innerHTML = `<div class="card wc-box"><h3>${esc(tr(G('Quick check (not scored)', 'ตรวจเบื้องต้น (ไม่นับคะแนน)'), lang))}</h3>
+        <p ${th ? 'lang="th"' : ''} style="margin-top:0"><b>${esc(tr(head, lang))}</b></p>
+        ${list.map(r => `<div class="wc ${r.ok ? 'ok' : 'tip'}"><span aria-hidden="true">${r.ok ? '✅' : '💡'}</span><span ${th ? 'lang="th"' : ''}>${esc(th ? r.th : r.en)}</span></div>`).join('')}
+        <p class="small muted" ${th ? 'lang="th"' : ''} style="margin-bottom:0">${esc(tr(G('This is only a quick check by rules. It cannot understand meaning, so also check your own writing with the list below.', 'นี่เป็นเพียงการตรวจเบื้องต้นด้วยกฎ ไม่เข้าใจความหมายของประโยค จึงควรตรวจงานเขียนเองด้วยรายการด้านล่างอีกครั้ง'), lang))}</p></div>`;
+    };
     btn.onclick = next;
   } else if (st.k === 'speak') {
     const btn = simple(`<span class="chip">Speaking · ${st.n} of ${st.of}</span><p class="small muted" style="margin:8px 0 0">Practice only — not scored.</p>${speakingBlock(st.sentence)}`, 'Next');
