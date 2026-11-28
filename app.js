@@ -192,9 +192,9 @@ const ASR = {
     if (!R) { onerror && onerror('not-supported'); return; }
     TTS.stop();
     const r = new R();
-    r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1; r.continuous = false;
+    r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 3; r.continuous = false;
     let got = false;
-    r.onresult = e => { got = true; onresult && onresult(e.results[0][0].transcript); };
+    r.onresult = e => { got = true; const a = e.results[0][0]; onresult && onresult(a.transcript, a.confidence); };
     r.onerror = e => { onerror && onerror(e.error || 'error'); };
     r.onend = () => { this.active = null; onend && onend(got); };
     try { r.start(); this.active = r; } catch (e) { onerror && onerror('start-failed'); }
@@ -266,6 +266,46 @@ function wordsHtml(res) {
   return `<div class="words">${res.tokens.map((w, k) => `<span class="${res.hit[k] ? 'hit' : 'miss'}">${esc(w)}</span>`).join(' ')}</div>`;
 }
 
+/* Speaking feedback: confidence label, tap a missed word to practise it */
+const confLabel = c => !(c > 0) ? null : c >= 0.85 ? ['Clear', 'ok'] : c >= 0.6 ? ['Mostly clear', 'mid'] : ['Hard to hear', 'low'];
+function speakWordsHtml(res) {
+  return `<div class="words">${res.tokens.map((w, k) => !normWord(w) ? `<span>${esc(w)}</span>`
+    : res.hit[k] ? `<span class="hit">${esc(w)}</span>`
+    : `<button type="button" class="miss" data-w="${esc(w)}" aria-label="Practise the word ${esc(w)}">${esc(w)}</button>`).join(' ')}</div>`;
+}
+const reviewKeysFor = word => { const idx = wordIndex(); return Object.keys(state.vocab).filter(k => idx[k] && idx[k].w.w.toLowerCase() === word); };
+function bindWordPractice(res) {
+  const panel = $('[data-sp="wpanel"]', res);
+  $$('.words button.miss', res).forEach(b => b.onclick = () => {
+    const word = normWord(b.dataset.w), keys = reviewKeysFor(word);
+    panel.innerHTML = `<div class="wpanel"><b style="font-size:20px">${esc(word)}</b>
+      <div class="row" style="flex-wrap:wrap;margin-top:8px">
+        <button class="btn small secondary" data-wp="say">${I.volume} Normal</button>
+        <button class="btn small secondary" data-wp="slow">${I.volume} Slow</button>
+        <button class="btn small" data-wp="try">${I.mic} Say this word</button>
+        ${keys.length ? '<button class="btn small secondary" data-wp="rev">Add to Review</button>' : ''}
+      </div><p class="small" data-wp="out" style="margin:8px 0 0"></p></div>`;
+    const out = $('[data-wp="out"]', panel), tryBtn = $('[data-wp="try"]', panel);
+    $('[data-wp="say"]', panel).onclick = () => TTS.speak(word);
+    $('[data-wp="slow"]', panel).onclick = () => TTS.speak(word, { rate: 0.6 });
+    tryBtn.onclick = () => {
+      if (!ASR.supported) { out.textContent = asrErrorText('not-supported'); return; }
+      tryBtn.disabled = true; out.innerHTML = '<span class="rec-dot"></span> Listening…';
+      ASR.listen({
+        onresult: text => { out.innerHTML = compareWords(word, text).score === 100 ? '✅ Got it!' : `Heard “${esc(text)}”. Listen again and try once more.`; },
+        onerror: code => { out.textContent = asrErrorText(code); },
+        onend: () => { tryBtn.disabled = false; }
+      });
+    };
+    const rev = $('[data-wp="rev"]', panel);
+    if (rev) rev.onclick = () => {
+      const t = todayKey();
+      keys.forEach(k => { const v = state.vocab[k]; if (v) { v.box = 1; v.due = addDays(t, 1); v.last = t; } });
+      save(); rev.disabled = true; rev.textContent = 'Added to Review ✓'; toast('Added to Review for tomorrow');
+    };
+  });
+}
+
 /* Reusable speaking block: Listen / Speak (check) / Record & Play */
 function speakingBlock(sentence) {
   return `
@@ -304,10 +344,13 @@ function bindSpeaking(root, sentence, onScore) {
     speakBtn.disabled = true;
     res.innerHTML = `<p class="small"><span class="rec-dot"></span> Listening… speak now</p>`;
     ASR.listen({
-      onresult: text => {
-        const r = compareWords(sentence, text);
-        res.innerHTML = `${wordsHtml(r)}<p class="small" style="margin:8px 0 0"><b>${r.score}%</b> of words recognised · heard: “${esc(text)}”</p>
-          <p class="small muted" style="margin:4px 0 0">This is an estimate — iPhone sometimes auto-corrects words.</p>`;
+      onresult: (text, conf) => {
+        const r = compareWords(sentence, text), cl = confLabel(conf);
+        res.innerHTML = `${speakWordsHtml(r)}<p class="small" style="margin:8px 0 0"><b>${r.score}%</b> of words recognised${cl ? ` · <span class="conf ${cl[1]}">${cl[0]}</span>` : ''} · heard: “${esc(text)}”</p>
+          ${r.hit.some((h, k) => !h && normWord(r.tokens[k])) ? '<p class="small muted" style="margin:4px 0 0">Tap a red word to practise it.</p>' : ''}
+          <p class="small muted" style="margin:4px 0 0">This is an estimate — iPhone sometimes auto-corrects words.</p>
+          <div data-sp="wpanel"></div>`;
+        bindWordPractice(res);
         state.speechCheck.recognition = 'yes'; save();
         onScore && onScore(r.score);
       },

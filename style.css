@@ -451,3 +451,12 @@ html.kid .wk-read { font-size: 32px; }
 .wk-col b { font-size: 13px; }
 .wk-col span { font-size: 12px; color: var(--muted); }
 .wk-col.today span { color: var(--p1); font-weight: 700; }
+
+/* ---------- Speaking feedback: tap a missed word ---------- */
+.words button.miss { font: inherit; font-weight: 600; display: inline-block; padding: 2px 8px; margin: 2px; border: 0; border-radius: 8px; background: rgba(225,29,72,.13); color: var(--bad); text-decoration: underline dotted; cursor: pointer; }
+.wpanel { background: var(--card-2); border-radius: 14px; padding: 12px; margin-top: 10px; }
+.conf { font-weight: 700; padding: 1px 8px; border-radius: 99px; }
+.conf.ok { background: rgba(22,163,74,.15); color: var(--ok); }
+.conf.mid { background: rgba(245,158,11,.18); color: #b45309; }
+.conf.low { background: rgba(225,29,72,.13); color: var(--bad); }
+html.kid .words button.miss { font-size: 20px; padding: 4px 10px; }
