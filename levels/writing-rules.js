@@ -5,7 +5,7 @@
    need  = the learner should use it  -> "ok" line when found, a hint when not found
    avoid = a common slip              -> a hint only when found
    noCount = do not check sentence / word counts for this unit (the task has several parts)
-   Phase 5 (free): A1 and A2 written first. B1 is next; B2–C2 stay on the universal checks. */
+   Phase 5 (free): A1, A2 and B1 have unit rules; B2–C2 stay on the universal checks. */
 window.WRITING_RULES = window.WRITING_RULES || {};
 (function () {
   const W = (en, th) => ({ en, th });
@@ -153,5 +153,112 @@ window.WRITING_RULES = window.WRITING_RULES || {};
     { test: /\b(excited|bored|tired|interested|surprised|worried|confused|pleased|relaxed|annoyed|frightened|amazed|disappointed|embarrassed|scared|shocked|satisfied|delighted|exhausted|fascinated|thrilled|terrified|puzzled|upset|depressed|stressed|inspired|moved|touched)\b/i, ok: W('You used an -ed adjective (how you felt).', 'คุณใช้คำคุณศัพท์ -ed (ความรู้สึกของคุณ) แล้ว'), hint: W('I could not find an -ed adjective such as tired, excited or bored. If you used another one, that is fine.', 'ไม่พบคำคุณศัพท์ -ed เช่น tired, excited หรือ bored ถ้าคุณใช้คำอื่นก็ไม่เป็นไร') },
     { test: /\b(exciting|boring|tiring|interesting|surprising|worrying|confusing|pleasing|relaxing|annoying|frightening|amazing|disappointing|embarrassing|shocking|satisfying|exhausting|fascinating|thrilling|terrifying|puzzling|depressing|inspiring|moving|touching)\b/i, ok: W('You used an -ing adjective (the thing).', 'คุณใช้คำคุณศัพท์ -ing (สิ่งที่ทำให้รู้สึก) แล้ว'), hint: W('I could not find an -ing adjective such as exciting, boring or amazing. If you used another one, that is fine.', 'ไม่พบคำคุณศัพท์ -ing เช่น exciting, boring หรือ amazing ถ้าคุณใช้คำอื่นก็ไม่เป็นไร') },
     { test: /\b(because|so)\b/i, ok: W('You used because or so.', 'คุณใช้ because หรือ so แล้ว'), hint: W('I could not find because or so.', 'ไม่พบ because หรือ so') }
+  ] };
+
+  /* ---------------- B1 ---------------- */
+  /* past participles (irregular ones listed; regular ones end in -ed) */
+  const PP = '(?:\\w{3,}ed|been|done|seen|gone|eaten|written|taken|had|made|met|read|lost|won|flown|driven|spoken|given|known|bought|brought|found|heard|kept|left|paid|sold|sent|told|thought|felt|got|begun|drunk|swum|sung|run|come|become|chosen|broken|forgotten|worn|slept|stood|taught|understood|built|caught|drawn|fallen|hidden|ridden|shown|stolen|thrown|grown|spread|set|put|cut|hurt|held|meant|lent|led|shut|hit|fed|sat)';
+  const BE = '(?:am|is|are|was|were|be|been|being|[\'’]m|[\'’]s|[\'’]re)';
+  /* how many times a pattern is found in the text */
+  const count = (re, t) => (t.match(new RegExp(re.source, 'gi')) || []).length;
+  const TIME_PAST = /\b(yesterday|last\s+(?:week|month|year|night|summer|winter|spring|autumn|weekend|time|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\w+\s+ago|in\s+(?:19|20)\d\d)\b/i;
+  const WRONG_PP = '(?:went|saw|ate|did|took|came|wrote|bought|got|gave|left|forgot|lost|met|drank|swam|began|spoke|drove)';
+
+  R.b1u1 = { need: [
+    { test: t => count(PERFECT, t) >= 2, ok: W('You used the present perfect at least twice.', 'คุณใช้ present perfect อย่างน้อย 2 ประโยคแล้ว'), hint: W('I could not find two sentences with have / has + past participle. Try “I have visited…”, “I have never tried…”.', 'ไม่พบประโยค have / has + past participle ครบ 2 ประโยค ลองเขียน “I have visited…”, “I have never tried…”') },
+    { test: TIME_PAST, ok: W('You used the past simple with a finished time.', 'คุณใช้ past simple กับเวลาที่จบแล้ว'), hint: W('I could not find a finished time (last year, two years ago, in 2020). Use it with the past simple.', 'ไม่พบเวลาที่จบแล้ว (last year, two years ago, in 2020) ใช้คู่กับ past simple') }
+  ], avoid: [
+    { test: (t, s) => s.some(x => PERFECT.test(x) && !/\bsince\b/i.test(x) && TIME_PAST.test(x)), hint: W('Do not use the present perfect with a finished time (last year, ago). Use the past simple: “I went there last year.”', 'ไม่ใช้ present perfect กับเวลาที่จบแล้ว (last year, ago) ให้ใช้ past simple: “I went there last year.”') },
+    { test: new RegExp('\\b(have|has|[\'’]ve)\\s+' + WRONG_PP + '\\b', 'i'), hint: W('After have / has use the past participle: have gone, have seen, have eaten.', 'หลัง have / has ใช้ past participle: have gone, have seen, have eaten') }
+  ] };
+  /* "used to" meaning a past habit (not "am used to") */
+  const BE_USED = /\b(am|is|are|was|were|get|gets|getting|got|become|becoming|became|[\'’]m|[\'’]s|[\'’]re)\s+(?:not\s+|still\s+|slowly\s+|already\s+|now\s+|finally\s+|really\s+)?used\s+to\b/gi;
+  R.b1u2 = { need: [
+    { test: t => count(/\bused?\s+to\s+(?!(?:the|a|an|my|your|his|her|our|their)\b)[a-z]+/, t.replace(BE_USED, ' ')) >= 2, ok: W('You used “used to” + a base verb at least twice.', 'คุณใช้ “used to” + กริยาช่องเดียวอย่างน้อย 2 ครั้งแล้ว'), hint: W('I could not find “used to” + a base verb twice. Try “I used to live…”.', 'ไม่พบ “used to” + กริยาช่องเดียวครบ 2 ครั้ง ลองเขียน “I used to live…”') },
+    { test: /\b(now|these days|nowadays|at the moment|today)\b/i, ok: W('You wrote about the present.', 'คุณเขียนเกี่ยวกับปัจจุบันแล้ว'), hint: W('I could not find “now” or “these days” for the present.', 'ไม่พบ “now” หรือ “these days” สำหรับปัจจุบัน') },
+    { test: t => new RegExp('\\b(?:am|is|are|was|were|get|gets|getting|got|become|becoming|became|[\'’]m|[\'’]s|[\'’]re)\\s+(?:not\\s+|still\\s+|slowly\\s+|already\\s+|now\\s+|finally\\s+|really\\s+)?used\\s+to\\b', 'i').test(t), ok: W('You used “be / get used to”.', 'คุณใช้ “be / get used to” แล้ว'), hint: W('I could not find “be / get used to”. Try “I am getting used to the traffic.”', 'ไม่พบ “be / get used to” ลองเขียน “I am getting used to the traffic.”') }
+  ], avoid: [
+    { test: new RegExp('\\bdidn[\'’]t\\s+used\\s+to\\b|\\bI\\s+use\\s+to\\b|\\bwe\\s+use\\s+to\\b|\\bdid\\s+(?:\\w+\\s+)?used\\s+to\\b', 'i'), hint: W('Write “used to” (with -d) for the past. After did / didn’t use “use to”: I didn’t use to like it.', 'ในอดีตเขียน “used to” (มี -d) แต่หลัง did / didn’t ใช้ “use to”: I didn’t use to like it') },
+    { test: t => new RegExp('\\bused\\s+to\\s+' + ING + '\\b', 'i').test(t.replace(BE_USED, ' ')), hint: W('For a past habit use “used to” + base verb: I used to walk (not “used to walking”). For “be used to” use -ing.', 'นิสัยในอดีตใช้ “used to” + กริยาช่องเดียว: I used to walk (ไม่ใช่ “used to walking”) ส่วน “be used to” ตามด้วย -ing') }
+  ] };
+  R.b1u3 = { need: [
+    { test: t => count(new RegExp('\\b(?:had|[\'’]d)\\s+(?:(?:already|never|not|just|ever|only|n[\'’]t)\\s+)*' + PP + '\\b'), t) >= 2, ok: W('You used the past perfect at least twice.', 'คุณใช้ past perfect อย่างน้อย 2 ครั้งแล้ว'), hint: W('I could not find had + past participle twice. Try “The train had already left.”', 'ไม่พบ had + past participle ครบ 2 ครั้ง ลองเขียน “The train had already left.”') },
+    { test: /\b(already|before|after|by the time|until|as soon as|when|just)\b/i, ok: W('You used a time word.', 'คุณใช้คำบอกเวลาแล้ว'), hint: W('I could not find a time word (already, before, after, by the time).', 'ไม่พบคำบอกเวลา (already, before, after, by the time)') }
+  ], avoid: [
+    { test: new RegExp('\\bhad\\s+' + WRONG_PP + '\\b', 'i'), hint: W('After “had” use the past participle: had gone, had seen, had forgotten.', 'หลัง “had” ใช้ past participle: had gone, had seen, had forgotten') }
+  ] };
+  R.b1u4 = { need: [
+    { test: t => count(new RegExp('\\b(?:have|has|[\'’]ve)\\s+(?:(?:not|never|just|n[\'’]t|really|also)\\s+)*been\\s+' + ING + '\\b'), t) >= 3, ok: W('You used “have / has been” + verb-ing at least three times.', 'คุณใช้ “have / has been” + verb-ing อย่างน้อย 3 ครั้งแล้ว'), hint: W('I could not find “have been” + verb-ing three times. Try “I have been walking every day.”', 'ไม่พบ “have been” + verb-ing ครบ 3 ครั้ง ลองเขียน “I have been walking every day.”') },
+    { test: /\b(for|since)\b/i, ok: W('You used for or since.', 'คุณใช้ for หรือ since แล้ว'), hint: W('I could not find “for” or “since”. Try “for two months”, “since June”.', 'ไม่พบ “for” หรือ “since” ลองเขียน “for two months”, “since June”') }
+  ], avoid: [
+    { test: new RegExp('\\b(have|has)\\s+been\\s+(?!' + ING + '\\b)(go|eat|walk|do|play|run|swim|drink|sleep|study|work|try|exercise|cook|read|learn|make|take)\\b', 'i'), hint: W('After “have been” add -ing: I have been walking (not “have been walk”).', 'หลัง “have been” เติม -ing: I have been walking (ไม่ใช่ “have been walk”)') },
+    { test: /\bsince\s+(?:\d+|a|an|one|two|three|four|five|six|seven|several|many|few)\s+(?:days?|weeks?|months?|years?|hours?|minutes?)\b|\bfor\s+(?:last\s+\w+|yesterday|(?:19|20)\d\d|(?:january|february|march|april|may|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b)/i, hint: W('Use “for” with a length of time (for two months) and “since” with a starting point (since June).', 'ใช้ “for” กับช่วงเวลา (for two months) และ “since” กับจุดเริ่มต้น (since June)') }
+  ] };
+  R.b1u5 = { need: [
+    { test: /\b(must|have\s+to|has\s+to|had\s+to|need\s+to|needs\s+to)\b/i, ok: W('You used must or have to.', 'คุณใช้ must หรือ have to แล้ว'), hint: W('I could not find must or have to for a rule.', 'ไม่พบ must หรือ have to สำหรับกฎ') },
+    { test: /\b(mustn['’]t|must\s+not|not\s+allowed\s+to|isn['’]t\s+allowed\s+to|aren['’]t\s+allowed\s+to|can['’]t|cannot|can\s+not|not\s+permitted)\b/i, ok: W('You wrote something that is not allowed.', 'คุณเขียนสิ่งที่ห้ามทำแล้ว'), hint: W('I could not find something forbidden. Try “You mustn’t…” or “not allowed to”.', 'ไม่พบสิ่งที่ห้ามทำ ลองเขียน “You mustn’t…” หรือ “not allowed to”') },
+    { test: /\b(don['’]t|doesn['’]t|do\s+not|does\s+not|needn['’]t)\s+(have\s+to|need\s+to)\b|\bneedn['’]t\b/i, ok: W('You wrote something that is not necessary.', 'คุณเขียนสิ่งที่ไม่จำเป็นแล้ว'), hint: W('I could not find “don’t have to” for something not necessary.', 'ไม่พบ “don’t have to” สำหรับสิ่งที่ไม่จำเป็น') }
+  ], avoid: [
+    { test: new RegExp('\\bmust(?:n[\'’]t|\\s+not)?\\s+(to|' + ING + ')\\b|\\b(?:don[\'’]t|doesn[\'’]t|didn[\'’]t)\\s+must\\b|\\bmusts\\b', 'i'), hint: W('After must / mustn’t use the base verb: You must wear a hat (not “must to wear”).', 'หลัง must / mustn’t ใช้กริยาช่องเดียว: You must wear a hat (ไม่ใช่ “must to wear”)') },
+    { test: /\b(he|she|it)\s+have\s+to\b|\b(I|you|we|they)\s+has\s+to\b/i, hint: W('Check have to / has to: she has to, they have to.', 'ตรวจ have to / has to: she has to, they have to') }
+  ] };
+  const GER = 'enjoy|enjoys|enjoyed|finish|finishes|finished|avoid|avoids|avoided|mind|minds|practi[sc]e|practi[sc]es|practi[sc]ed|keep|keeps|kept|suggest|suggests|suggested|imagine|imagines|imagined|consider|considers|considered|miss|misses|missed|give\\s+up|gave\\s+up';
+  R.b1u6 = { need: [
+    { test: new RegExp('\\b(?:' + GER + ')\\s+(?:not\\s+|never\\s+)?' + ING + '\\b', 'i'), ok: W('You used a verb + -ing.', 'คุณใช้กริยา + -ing แล้ว'), hint: W('I could not find a verb + -ing. Try “I enjoy learning…”.', 'ไม่พบกริยา + -ing ลองเขียน “I enjoy learning…”') },
+    { test: /\b(?:hop|plann?|want|decid|need|expect|manag|promis|agre|offer|refus|afford|choos|wish|learn)\w*\s+(?:not\s+)?to\s+[a-z]+|\b(?:would\s+like|[\'’]d\s+like)\s+to\s+[a-z]+/i, ok: W('You used a verb + to + verb.', 'คุณใช้กริยา + to + กริยา แล้ว'), hint: W('I could not find a verb + to. Try “I hope to travel.”, “I plan to take…”.', 'ไม่พบกริยา + to ลองเขียน “I hope to travel.”, “I plan to take…”') },
+    { test: new RegExp('\\b(?:about|of|in|at|for|by|without|before|after|on|from|forward\\s+to)\\s+' + ING + '\\b', 'i'), ok: W('You used -ing after a preposition.', 'คุณใช้ -ing หลัง preposition แล้ว'), hint: W('I could not find -ing after a preposition. Try “interested in learning”, “by practising”.', 'ไม่พบ -ing หลัง preposition ลองเขียน “interested in learning”, “by practising”') }
+  ], avoid: [
+    { test: new RegExp('\\b(?:' + GER + ')\\s+to\\s+[a-z]', 'i'), hint: W('After enjoy, finish, avoid, mind use -ing: I enjoy learning (not “enjoy to learn”).', 'หลัง enjoy, finish, avoid, mind ใช้ -ing: I enjoy learning (ไม่ใช่ “enjoy to learn”)') },
+    { test: new RegExp('\\b(?:hope|hopes|hoped|plan|plans|planned|want|wants|wanted|decide|decides|decided|expect|expects|expected|promise|promised|agree|agreed)\\s+' + ING + '\\b', 'i'), hint: W('After hope, plan, want, decide use to + verb: I hope to travel (not “hope travelling”).', 'หลัง hope, plan, want, decide ใช้ to + กริยา: I hope to travel (ไม่ใช่ “hope travelling”)') }
+  ] };
+  R.b1u7 = { need: [
+    { test: t => count(new RegExp('\\b' + BE + '\\s+(?:(?:not|also|usually|often|always|never|still|already|just|widely|then|first|n[\'’]t)\\s+)*' + PP + '\\b'), t) >= 3, ok: W('You used the passive at least three times.', 'คุณใช้ passive อย่างน้อย 3 ครั้งแล้ว'), hint: W('I could not find three passive verbs (be + past participle). Try “Rice is grown…”, “Photos are shared…”.', 'ไม่พบ passive ครบ 3 ครั้ง (be + past participle) ลองเขียน “Rice is grown…”, “Photos are shared…”') },
+    { test: /\bby\s+[a-z]+/i, ok: W('You used “by” + a person or group.', 'คุณใช้ “by” + คนหรือกลุ่มคนแล้ว'), hint: W('I could not find “by” + a person. Try “read by millions of people”.', 'ไม่พบ “by” + คน ลองเขียน “read by millions of people”') }
+  ], avoid: [
+    { test: /\b(is|are|was|were)\s+(make|write|build|use|give|send|show|take|grow|sell|print|publish|share|create|post|watch|see|produce|find|buy|sing|play|teach|speak)\b/i, hint: W('After is / are / was / were use the past participle: is made, was written, are shared.', 'หลัง is / are / was / were ใช้ past participle: is made, was written, are shared') },
+    { test: /\b(is|are|was|were)\s+(happened|occurred|appeared|arrived|died|existed|became|came|went)\b/i, hint: W('Verbs like happen, arrive and die have no passive form. Say “It happened.”, not “It was happened.”', 'กริยาอย่าง happen, arrive, die ใช้ passive ไม่ได้ ให้พูดว่า “It happened.” ไม่ใช่ “It was happened.”') }
+  ] };
+  /* the "if" part of each sentence, up to the comma */
+  const ifParts = s => s.map(x => (x.match(/\bif\b[^,.!?]*/gi) || [])).flat();
+  R.b1u8 = { need: [
+    { test: t => ifParts([t]).filter(x => PAST.test(x)).length >= 2, ok: W('You used “if” + past simple at least twice.', 'คุณใช้ “if” + past simple อย่างน้อย 2 ครั้งแล้ว'), hint: W('I could not find “if” + past simple twice. Try “If I had a lot of money, …”.', 'ไม่พบ “if” + past simple ครบ 2 ครั้ง ลองเขียน “If I had a lot of money, …”') },
+    { test: /\b(would|wouldn['’]t)\s+(?:(?:not|also|definitely|probably|never|just|really|still)\s+)*(?!have\b)[a-z]+|[\'’]d\s+(?!have\b)[a-z]+/i, ok: W('You used would + a base verb.', 'คุณใช้ would + กริยาช่องเดียวแล้ว'), hint: W('I could not find would + a base verb. Try “…, I would buy a house.”', 'ไม่พบ would + กริยาช่องเดียว ลองเขียน “…, I would buy a house.”') },
+    { test: /\bif\s+(?:\w+\s+)?were\b/i, ok: W('You used “were” after “if”.', 'คุณใช้ “were” หลัง “if” แล้ว'), hint: W('I could not find “if … were”. For an imaginary situation, “were” is the standard form: “If I were rich, …”, “If I were you, …”.', 'ไม่พบ “if … were” สำหรับสถานการณ์สมมติ รูปมาตรฐานคือ “were”: “If I were rich, …”, “If I were you, …”') }
+  ], avoid: [
+    { test: t => ifParts([t]).some(x => /\b(would|wouldn['’]t|will|won['’]t)\b|['’]ll\b/i.test(x)), hint: W('Do not use would or will in the “if” part. Use the past simple: “If I had money, I would…”.', 'ในส่วน “if” ไม่ใช้ would หรือ will ให้ใช้ past simple: “If I had money, I would…”') },
+    { test: new RegExp('\\bwould\\s+(?:not\\s+)?(?:went|bought|ate|saw|had|did|made|took|came|got|gave|wrote|to|' + ING + ')\\b', 'i'), hint: W('After would use the base verb: I would buy (not “would bought” or “would to buy”).', 'หลัง would ใช้กริยาช่องเดียว: I would buy (ไม่ใช่ “would bought” หรือ “would to buy”)') }
+  ] };
+  R.b1u9 = { need: [
+    { test: /\bwho\s+[a-z]+/i, ok: W('You used “who” for a person.', 'คุณใช้ “who” กับคนแล้ว'), hint: W('I could not find a relative clause with “who” for a person. Try “a volunteer who helps…”.', 'ไม่พบประโยคย่อยด้วย “who” สำหรับคน ลองเขียน “a volunteer who helps…”') },
+    { test: /\bwhich\s+[a-z]+|\bthat\s+(?:is|are|was|were|has|have|had|can|will|helps?|I|we|you|they|he|she|people|\w+s)\b/i, ok: W('You used “which” or “that” for a thing.', 'คุณใช้ “which” หรือ “that” กับสิ่งของแล้ว'), hint: W('I could not find “which” or “that” for a thing. Try “a map that helps…”.', 'ไม่พบ “which” หรือ “that” สำหรับสิ่งของ ลองเขียน “a map that helps…”') },
+    { test: /\bwhere\s+[a-z]+/i, ok: W('You used “where” for a place.', 'คุณใช้ “where” กับสถานที่แล้ว'), hint: W('I could not find “where” for a place. Try “a place where people can study”.', 'ไม่พบ “where” สำหรับสถานที่ ลองเขียน “a place where people can study”') }
+  ], avoid: [
+    { test: /\b(book|map|place|thing|car|house|city|library|shop|market|park|restaurant|school|club|centre|center|garden|building|street)\s+who\b/i, hint: W('Use “which” or “that” for things and places, “who” for people.', 'ใช้ “which” หรือ “that” กับสิ่งของและสถานที่ ใช้ “who” กับคน') },
+    { test: /\b(man|woman|person|people|friend|teacher|neighbour|neighbor|volunteer|doctor|student|boy|girl|child|children|manager|member|members)\s+which\b/i, hint: W('Use “who” (or “that”) for people, not “which”.', 'ใช้ “who” (หรือ “that”) กับคน ไม่ใช่ “which”') }
+  ] };
+  R.b1u10 = { need: [
+    { test: /\benough\b/i, ok: W('You used enough.', 'คุณใช้ enough แล้ว'), hint: W('I could not find “enough”. Try “enough soup for six people”.', 'ไม่พบ “enough” ลองเขียน “enough soup for six people”') },
+    { test: /\btoo\b/i, ok: W('You used too.', 'คุณใช้ too แล้ว'), hint: W('I could not find “too”. Try “too much salt”, “too spicy”.', 'ไม่พบ “too” ลองเขียน “too much salt”, “too spicy”') }
+  ], avoid: [
+    { test: /\benough\s+(?:big|hot|spicy|large|small|sweet|salty|cold|warm|old|good|fresh|sour|ripe|cheap|tasty|strong|long|tall|fast|late|early|soft|hard)\b/i, hint: W('After an adjective put “enough” after it: hot enough (not “enough hot”). Before a noun it comes first: enough soup.', 'กับคำคุณศัพท์ ให้ “enough” อยู่หลังคำนั้น: hot enough (ไม่ใช่ “enough hot”) แต่ก่อนคำนามมาก่อน: enough soup') },
+    { test: /\b(?:too|so)\s+much\s+(?:people|eggs|vegetables|cookies|friends|dishes|spices|onions|potatoes|apples|noodles|tomatoes|peppers|plates|things|bananas|carrots|beans)\b|\b(?:too|so)\s+many\s+(?:salt|sugar|water|rice|food|soup|oil|pepper|spice|meat|bread|milk|cheese|sauce|money|time|chilli|chili)\b/i, hint: W('Use “many” with countable nouns (many eggs) and “much” with uncountable nouns (much salt).', 'ใช้ “many” กับนามนับได้ (many eggs) และ “much” กับนามนับไม่ได้ (much salt)') },
+    { test: /\ba\s+few\s+(?:salt|sugar|water|rice|soup|oil|food|bread|cheese|sauce|meat|pepper|milk)\b/i, hint: W('Use “a little” with uncountable nouns (a little water) and “a few” with countable nouns (a few eggs).', 'ใช้ “a little” กับนามนับไม่ได้ (a little water) และ “a few” กับนามนับได้ (a few eggs)') },
+    { test: /\bsuch\s+(?:good|big|great|delicious|spicy|hot|nice|tasty|bad)\s*[.,!?]|\bso\s+(?:good|great|delicious|nice|tasty)\s+(?:a\s+)?(?:meal|dish|soup|food|day|evening|time|dinner|lunch|party)\b/i, hint: W('Use “such” before a noun (such a good meal) and “so” before an adjective alone (so good).', 'ใช้ “such” หน้าคำนาม (such a good meal) และ “so” หน้าคำคุณศัพท์เดี่ยว ๆ (so good)') }
+  ] };
+  R.b1u11 = { need: [
+    { test: /\b(said|says|told|explained|announced|added|mentioned|reported|claimed|promised|confirmed|decided)\b/i, ok: W('You wrote a reported statement.', 'คุณเขียนคำพูดที่เล่าต่อแล้ว'), hint: W('I could not find a reported statement. Try “The organiser said the park was wet.”', 'ไม่พบคำพูดที่เล่าต่อ ลองเขียน “The organiser said the park was wet.”') },
+    { test: /\b(asked|wanted\s+to\s+know|wondered|told\s+\w+\s+to|invited\s+\w+\s+to|reminded\s+\w+\s+to|warned\s+\w+\s+(?:not\s+)?to|begged|requested)\b/i, ok: W('You wrote a reported question or request.', 'คุณเขียนคำถามหรือคำขอที่เล่าต่อแล้ว'), hint: W('I could not find a reported question or request. Try “She asked runners to arrive by nine.”', 'ไม่พบคำถามหรือคำขอที่เล่าต่อ ลองเขียน “She asked runners to arrive by nine.”') }
+  ], avoid: [
+    { test: /\bsaid\s+(?:me|him|her|us|them|you)\b/i, hint: W('Use “told” with a person (told me) and “said” without one (said that…).', 'ใช้ “told” กับคน (told me) และ “said” โดยไม่มีคน (said that…)') },
+    { test: /\btold\s+that\b/i, hint: W('After “told” add a person: She told me that… (or use “said that”).', 'หลัง “told” ต้องมีคน: She told me that… (หรือใช้ “said that”)') },
+    { test: /\basked\s+(?:\w+\s+)?(?:what|where|when|why|how|who|which)\s+(?:do|does|did)\b/i, hint: W('In a reported question use statement word order: She asked where the shop was (not “where did the shop be”).', 'คำถามที่เล่าต่อใช้ลำดับคำแบบประโยคบอกเล่า: She asked where the shop was') }
+  ] };
+  R.b1u12 = { need: [
+    { test: /\b(am|is|are|['’]m|['’]s|['’]re)\s+(?:not\s+)?going\s+to\b|\b(?:intend|plan|hope|aim)\w*\s+to\b/i, ok: W('You wrote an intention.', 'คุณเขียนความตั้งใจแล้ว'), hint: W('I could not find an intention. Try “I am going to read a book.”', 'ไม่พบความตั้งใจ ลองเขียน “I am going to read a book.”') },
+    { test: new RegExp('\\b(?:am|is|are|[\'’]m|[\'’]s|[\'’]re)\\s+(?:not\\s+)?(?!going\\b)' + ING + '\\b', 'i'), ok: W('You wrote an arrangement (am / is / are + verb-ing).', 'คุณเขียนการนัดหมายแล้ว (am / is / are + verb-ing)'), hint: W('I could not find an arrangement. Try “I am meeting a friend on Tuesday.”', 'ไม่พบการนัดหมาย ลองเขียน “I am meeting a friend on Tuesday.”') },
+    { test: /\b(might|may|could|probably|perhaps|maybe|possibly)\b/i, ok: W('You wrote something that might change.', 'คุณเขียนสิ่งที่อาจเปลี่ยนแล้ว'), hint: W('I could not find something possible. Try “It might take longer.”', 'ไม่พบสิ่งที่เป็นไปได้ ลองเขียน “It might take longer.”') }
+  ], avoid: [
+    { test: new RegExp('\\b(?:might|may)\\s+(?:not\\s+)?(?:to|will|' + ING + ')\\b', 'i'), hint: W('After might / may use the base verb: it might rain (not “might to rain”).', 'หลัง might / may ใช้กริยาช่องเดียว: it might rain (ไม่ใช่ “might to rain”)') },
+    { test: new RegExp('\\bgoing\\s+to\\s+' + ING + '\\b|\\bwill\\s+going\\b', 'i'), hint: W('After “going to” use the base verb: I am going to read. Do not mix will and going to.', 'หลัง “going to” ใช้กริยาช่องเดียว: I am going to read และไม่ใช้ will ปนกับ going to') }
   ] };
 })();

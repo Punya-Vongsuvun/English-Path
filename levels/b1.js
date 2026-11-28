@@ -810,7 +810,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
           ],
           free: {
             prompt: W('Write 4 sentences about what you enjoy, hope, plan and want to learn. Use -ing and to + verb.', 'เขียน 4 ประโยคเกี่ยวกับสิ่งที่คุณชอบ หวัง วางแผน และอยากเรียนรู้ ใช้ -ing และ to + กริยา'),
-            sample: 'I enjoy learning new words. I hope to travel one day. I plan to take an English course. I want to improve my speaking.',
+            sample: 'I enjoy learning new words. I hope to travel one day. I plan to take an English course. I want to improve my speaking by practising every day.',
             checklist: [
               W('I used a verb + -ing (enjoy, finish, avoid…).', 'ฉันใช้กริยา + -ing (enjoy, finish, avoid…)'),
               W('I used a verb + to (hope, plan, want, decide…).', 'ฉันใช้กริยา + to (hope, plan, want, decide…)'),
@@ -1080,7 +1080,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
           ],
           free: {
             prompt: W('Write 4 sentences about what you would do if you had a lot of money or a lot of free time. Use “If + past simple, would + verb”.', 'เขียน 4 ประโยคเกี่ยวกับสิ่งที่คุณจะทำถ้ามีเงินมากหรือเวลาว่างมาก ใช้ “If + past simple, would + กริยา”'),
-            sample: 'If I had a lot of money, I would buy a small house. If I had more free time, I would learn to play the guitar. I would travel to many countries. I would also help my family.',
+            sample: 'If I had a lot of money, I would buy a small house. If I were less busy, I would learn to play the guitar. I would travel to many countries. I would also help my family.',
             checklist: [
               W('I used “If + past simple” at least twice.', 'ฉันใช้ “If + past simple” อย่างน้อยสองครั้ง'),
               W('I used “would + base verb” in the result part.', 'ฉันใช้ “would + กริยาช่องเดิม” ในส่วนผลลัพธ์'),
