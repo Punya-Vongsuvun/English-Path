@@ -3,7 +3,7 @@
    Data is stored on this iPhone only (localStorage). Everything stays inside the app. */
 'use strict';
 
-const APP_VERSION = '1.0.0 (Phase 1)';
+const APP_VERSION = '2.0.0 (Phase 2a)';
 const STORE_KEY = 'englishPath.v1';
 
 const LEVELS = [
@@ -60,12 +60,17 @@ function defaultState() {
     version: 1,
     onboarded: false,
     createdAt: new Date().toISOString(),
-    settings: { voiceURI: '', rate: 0.9, theme: 'auto', dailyGoal: 15 },
+    settings: { voiceURI: '', rate: 0.9, theme: 'auto', dailyGoal: 15, helpLang: 'en', mode: 'adult', sfx: false },
     speechCheck: { recognition: 'unknown', recorder: 'unknown' },
     placement: { done: false, level: null, overall: null, date: null, sections: {}, history: [] },
     progress: { currentLevel: 'A1' },
     stats: { streak: 0, bestStreak: 0, lastActiveDate: null, secondsByDate: {}, totalSeconds: 0 },
-    testSession: null
+    testSession: null,
+    lessons: {},
+    vocab: {},
+    reviewLog: { date: '', count: 0 },
+    activeLesson: null,
+    lastResult: null
   };
 }
 function deepMerge(base, extra) {
@@ -359,19 +364,21 @@ const todaySeconds = () => state.stats.secondsByDate[todayKey()] || 0;
 /* ================= Router ================= */
 let currentRoute = '';
 const ROUTES = {};
-const NO_TAB_ROUTES = ['welcome', 'test', 'result'];
+const NO_TAB_ROUTES = ['welcome', 'test', 'result', 'lesson', 'done'];
+const TAB_OF = { level: 'learn', unit: 'learn' };
 function go(route) { if (location.hash === '#/' + route) render(); else location.hash = '#/' + route; }
 function render() {
   TTS.stop(); ASR.stop();
-  let r = (location.hash || '').replace(/^#\/?/, '') || 'home';
-  if (!ROUTES[r]) r = 'home';
-  if (!state.onboarded && !['welcome', 'test', 'result'].includes(r)) r = 'welcome';
+  const parts = ((location.hash || '').replace(/^#\/?/, '') || 'home').split('/');
+  let r = parts[0], args = parts.slice(1);
+  if (!ROUTES[r]) { r = 'home'; args = []; }
+  if (!state.onboarded && !['welcome', 'test', 'result'].includes(r)) { r = 'welcome'; args = []; }
   currentRoute = r;
   document.body.classList.toggle('no-tabs', NO_TAB_ROUTES.includes(r));
-  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.route === r));
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.route === (TAB_OF[r] || r)));
   const view = $('#view');
   view.innerHTML = '';
-  ROUTES[r](view);
+  ROUTES[r](view, args);
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', render);
@@ -387,7 +394,7 @@ document.addEventListener('click', e => {
 /* ================= Welcome (first-run setup) ================= */
 let welcomeStep = 0;
 ROUTES.welcome = view => {
-  const dots = `<div class="dots">${[0, 1, 2, 3].map(i => `<i class="${i === welcomeStep ? 'on' : ''}"></i>`).join('')}</div>`;
+  const dots = `<div class="dots">${[0, 1, 2, 3, 4].map(i => `<i class="${i === welcomeStep ? 'on' : ''}"></i>`).join('')}</div>`;
   if (welcomeStep === 0) {
     view.innerHTML = `
       <div class="welcome-hero">
@@ -404,6 +411,21 @@ ROUTES.welcome = view => {
       <button class="btn" id="next">Get Started</button>`;
     $('#next').onclick = () => { welcomeStep = 1; render(); };
   } else if (welcomeStep === 1) {
+    const m = state.settings.mode;
+    view.innerHTML = `
+      <h1>Who is learning?</h1>
+      <p class="muted">Lessons and exams are the same for both. You can change this later in Profile.</p>
+      <button class="list-item ${m === 'adult' ? 'current' : ''}" data-mode="adult"><div class="level-badge" style="font-size:30px">🙂</div>
+        <div class="grow"><b>Adult</b><div class="small muted">Clean look · English help · 15-minute daily goal</div></div></button>
+      <button class="list-item ${m === 'kid' ? 'current' : ''}" data-mode="kid"><div class="level-badge" style="font-size:30px">🧒</div>
+        <div class="grow"><b>Kid</b><div class="small muted">Bigger buttons · Thai help · fun sounds · 10-minute daily goal</div></div></button>
+      ${dots}
+      <div class="stack"><button class="btn" id="next">Continue</button>
+      <button class="btn ghost" id="back">Back</button></div>`;
+    $$('[data-mode]', view).forEach(b => b.onclick = () => { setMode(b.dataset.mode); render(); });
+    $('#next').onclick = () => { welcomeStep = 2; render(); };
+    $('#back').onclick = () => { welcomeStep = 0; render(); };
+  } else if (welcomeStep === 2) {
     view.innerHTML = `
       <h1>Choose a voice</h1>
       <p class="muted">This voice reads all listening exercises. Tap a voice to hear it.</p>
@@ -414,9 +436,9 @@ ROUTES.welcome = view => {
       <div class="stack"><button class="btn" id="next">Continue</button>
       <button class="btn ghost" id="back">Back</button></div>`;
     bindVoicePicker(view); bindRateField(view);
-    $('#next').onclick = () => { welcomeStep = 2; render(); };
-    $('#back').onclick = () => { welcomeStep = 0; render(); };
-  } else if (welcomeStep === 2) {
+    $('#next').onclick = () => { welcomeStep = 3; render(); };
+    $('#back').onclick = () => { welcomeStep = 1; render(); };
+  } else if (welcomeStep === 3) {
     const s = 'Hello, I am ready to learn English.';
     view.innerHTML = `
       <h1>Microphone check</h1>
@@ -426,8 +448,8 @@ ROUTES.welcome = view => {
       <div class="stack"><button class="btn" id="next">Continue</button>
       <button class="btn ghost" id="back">Back</button></div>`;
     bindSpeaking(view, s);
-    $('#next').onclick = () => { ASR.stop(); Recorder.stop(); welcomeStep = 3; render(); };
-    $('#back').onclick = () => { welcomeStep = 1; render(); };
+    $('#next').onclick = () => { ASR.stop(); Recorder.stop(); welcomeStep = 4; render(); };
+    $('#back').onclick = () => { welcomeStep = 2; render(); };
   } else {
     view.innerHTML = `
       <div class="welcome-hero" style="padding-top:20px">
@@ -449,7 +471,7 @@ ROUTES.welcome = view => {
       <button class="btn ghost" id="back">Back</button></div>`;
     $('#start').onclick = () => { state.onboarded = true; save(); startPlacement(); };
     $('#skip').onclick = () => { state.onboarded = true; state.progress.currentLevel = 'A1'; save(); welcomeStep = 0; go('home'); };
-    $('#back').onclick = () => { welcomeStep = 2; render(); };
+    $('#back').onclick = () => { welcomeStep = 3; render(); };
   }
 };
 
@@ -748,7 +770,7 @@ ROUTES.home = view => {
       <button class="list-item" style="margin:0;flex-direction:column;align-items:flex-start" id="q-learn">
         <span class="feature" style="margin:0"><span class="fi">${I.book}</span></span><b>Learn</b><span class="small muted">Levels A1–C2</span></button>
       <button class="list-item" style="margin:0;flex-direction:column;align-items:flex-start" id="q-review">
-        <span class="feature" style="margin:0"><span class="fi">${I.review}</span></span><b>Review</b><span class="small muted">Vocabulary</span></button>
+        <span class="feature" style="margin:0"><span class="fi">${I.review}</span></span><b>Review</b><span class="small muted">${dueCount()} word${dueCount() === 1 ? '' : 's'} due today</span></button>
     </div>`;
   $('#cont') && ($('#cont').onclick = () => go('test'));
   $('#place') && ($('#place').onclick = () => startPlacement());
@@ -757,41 +779,653 @@ ROUTES.home = view => {
   $('#q-review').onclick = () => go('review');
 };
 
-/* ================= Learn ================= */
+/* ================= Phase 2a: lessons, stars, review, Adult/Kid mode ================= */
+const LEVEL_DATA = window.LEVEL_DATA || {};
+const SKILLS = [
+  { id: 'vocab', name: 'Vocabulary', icon: '📚', desc: 'Learn 12 new words' },
+  { id: 'listening', name: 'Listening', icon: '🎧', desc: 'Listen and answer questions' },
+  { id: 'reading', name: 'Reading', icon: '📖', desc: 'Read a short text and answer' },
+  { id: 'writing', name: 'Writing', icon: '✏️', desc: 'Fill in, put in order, translate' },
+  { id: 'speaking', name: 'Speaking', icon: '🎤', desc: 'Say it out loud (not scored)' }
+];
+const UNIT_SKILLS = SKILLS.map(s => s.id);
+const COMING_UNITS = {
+  A2: [
+    ['People & Personality', 'comparatives'], ['Past Stories', 'past simple (irregular)'], ['Travel & Transport', 'past continuous'],
+    ['Health & Body', 'should, have to'], ['Plans & Future', 'going to / will'], ['At a Restaurant', 'much / many, ordering'],
+    ['Work & Experience', 'present perfect (ever / never)'], ['Shopping & Services', 'superlatives'], ['Technology', 'just / already / yet'],
+    ['Holidays & Celebrations', 'will / might'], ['Nature & Environment', 'first conditional'], ['Feelings & Opinions', '-ed / -ing, because / so']
+  ].map(([title, grammar]) => ({ title, grammar }))
+};
+
+/* Help-language texts (instructions only — never the answers) */
+const INSTR = {
+  choose: { en: 'Choose the correct answer.', th: 'เลือกคำตอบที่ถูกต้อง' },
+  meaning: { en: 'Choose the meaning of this word.', th: 'เลือกความหมายของคำนี้' },
+  meaningListen: { en: 'Listen and choose the meaning.', th: 'ฟังแล้วเลือกความหมายของคำที่ได้ยิน' },
+  fill: { en: 'Choose the word that fits the blank.', th: 'เลือกคำที่เติมในช่องว่างได้ถูกต้อง' },
+  typeFill: { en: 'Type the missing word.', th: 'พิมพ์คำที่หายไป' },
+  dictWord: { en: 'Listen and type the word.', th: 'ฟังแล้วพิมพ์คำที่ได้ยิน' },
+  dictSent: { en: 'Listen and type the sentence.', th: 'ฟังแล้วพิมพ์ประโยคที่ได้ยิน' },
+  meaningType: { en: 'Type the English word for this meaning.', th: 'พิมพ์คำภาษาอังกฤษที่มีความหมายนี้' },
+  order: { en: 'Tap the words in the correct order.', th: 'แตะคำเพื่อเรียงเป็นประโยคที่ถูกต้อง' },
+  translate: { en: 'Translate into English.', th: 'แปลประโยคนี้เป็นภาษาอังกฤษ' },
+  tf: { en: 'True or false?', th: 'จริงหรือเท็จ?' },
+  listenQ: { en: 'Listen, then answer.', th: 'ฟังแล้วตอบคำถาม' },
+  readQ: { en: 'Read the text, then answer.', th: 'อ่านบทความแล้วตอบคำถาม' }
+};
+const TXT = {
+  listenIntro: { en: 'Listen to the conversation as many times as you like. Then answer the questions.', th: 'ฟังบทสนทนากี่รอบก็ได้ แล้วตอบคำถาม' },
+  readIntro: { en: 'Read the text. Tap any word to hear it. Then answer the questions.', th: 'อ่านบทความ แตะคำไหนก็ได้เพื่อฟังเสียง แล้วตอบคำถาม' },
+  tip: { en: 'Grammar tip', th: 'เกร็ดไวยากรณ์' },
+  transLabel: { en: 'Short summary', th: 'คำแปลภาษาไทย' },
+  freeWrite: { en: 'Write your answer on paper or here. Then check the example.', th: 'เขียนคำตอบของคุณ (บนกระดาษหรือในช่องนี้) แล้วดูตัวอย่างคำตอบ' },
+  checklist: { en: 'Check your own writing:', th: 'ตรวจงานเขียนของคุณเอง:' }
+};
+const tr = (o, lang) => (o && typeof o === 'object' && !Array.isArray(o)) ? (o[lang] ?? o.en) : o;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const PRAISE = {
+  adult: { ok: ['Correct!', 'Right.', 'Good.', 'Well done.'], bad: 'Not quite.' },
+  kid: { ok: ['Great job! 🌟', 'Awesome! 🎉', 'You got it! 💪', 'Super! ⭐', 'Wow, perfect! 🥳'], bad: 'Almost! 💛 Remember this one:' }
+};
+
+/* ---------- Mode (Adult / Kid) ---------- */
+function applyMode() { document.documentElement.classList.toggle('kid', state.settings.mode === 'kid'); }
+function setMode(m) {
+  const kid = m === 'kid';
+  Object.assign(state.settings, { mode: m, helpLang: kid ? 'th' : 'en', dailyGoal: kid ? 10 : 15, sfx: kid });
+  applyMode(); save();
+}
+
+/* ---------- Sound effects (made in the app, no files) ---------- */
+const SFX = {
+  ctx: null,
+  play(kind) {
+    if (!state.settings.sfx) return;
+    try {
+      this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const c = this.ctx; if (c.state === 'suspended') c.resume();
+      const seq = { ok: [[660, .09], [880, .12]], bad: [[300, .14], [240, .16]], star: [[523, .1], [659, .1], [784, .16]], done: [[523, .1], [659, .1], [784, .1], [1047, .25]] }[kind] || [];
+      let t = c.currentTime;
+      seq.forEach(([f, d]) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.15, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + .02); t += d;
+      });
+    } catch { }
+  }
+};
+function confetti(n) {
+  const root = document.createElement('div'); root.className = 'confetti';
+  const bits = state.settings.mode === 'kid' ? ['⭐', '🎉', '✨', '🌟', '💜', '💙'] : ['✨', '⭐'];
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('span');
+    s.textContent = pick(bits);
+    s.style.left = Math.random() * 100 + '%';
+    s.style.animationDelay = Math.random() * 0.8 + 's';
+    s.style.fontSize = 14 + Math.random() * 18 + 'px';
+    root.appendChild(s);
+  }
+  document.body.appendChild(root);
+  setTimeout(() => root.remove(), 3500);
+}
+
+/* ---------- Data helpers ---------- */
+const lessonRec = (uid, sk) => state.lessons[uid + ':' + sk] || { stars: 0, best: 0, attempts: 0 };
+const unitDone = u => UNIT_SKILLS.filter(sk => lessonRec(u.id, sk).stars >= 1).length;
+const unitStars = u => UNIT_SKILLS.reduce((n, sk) => n + lessonRec(u.id, sk).stars, 0);
+function levelUnits(code) {
+  return (LEVEL_DATA[code] && LEVEL_DATA[code].units) || (COMING_UNITS[code] || []).map((u, i) => ({ ...u, id: code.toLowerCase() + 'u' + (i + 1), soon: true }));
+}
+function unitUnlocked(code, idx) {
+  const us = levelUnits(code), u = us[idx];
+  if (!u || u.soon) return false;
+  if (idx === 0) return true;
+  const p = us[idx - 1];
+  return !p.soon && unitDone(p) === UNIT_SKILLS.length;
+}
+function findUnit(uid) {
+  for (const code of Object.keys(LEVEL_DATA)) {
+    const us = LEVEL_DATA[code].units, i = us.findIndex(u => u.id === uid);
+    if (i >= 0) return { code, idx: i, unit: us[i] };
+  }
+  return null;
+}
+function levelProgress(code) {
+  const us = levelUnits(code);
+  const total = us.length * UNIT_SKILLS.length;
+  const done = us.reduce((n, u) => n + (u.soon ? 0 : unitDone(u)), 0);
+  const stars = us.reduce((n, u) => n + (u.soon ? 0 : unitStars(u)), 0);
+  return { done, total, stars, maxStars: total * 3 };
+}
+const starsText = (n, of = 3) => '★'.repeat(n) + '☆'.repeat(of - n);
+const speakText = t => String(t).replace(/^\s*[A-Za-z]+:\s*/gm, '').replace(/\n+/g, ' ');
+const normAns = s => String(s).toLowerCase().replace(/[’‘]/g, "'").replace(/[.,!?;:"]/g, '').replace(/\s+/g, ' ').trim();
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function blankSentence(ex, w) {
+  const re = new RegExp('\\b' + escRe(w) + '\\b', 'i');
+  return re.test(ex) ? ex.replace(re, '___') : null;
+}
+function multiline(s) { return esc(s).replace(/\n/g, '<br>'); }
+function tapWords(text) {
+  return String(text).split(/(\s+)/).map(p => {
+    if (/^\s*$/.test(p)) return esc(p);
+    const m = p.match(/^([^A-Za-z0-9']*)([A-Za-z0-9'’-]+)([\s\S]*)$/);
+    return m ? `${esc(m[1])}<span class="tw" data-w="${esc(m[2])}">${esc(m[2])}</span>${esc(m[3])}` : esc(p);
+  }).join('');
+}
+function bindTapWords(root) { $$('.tw', root).forEach(el => el.onclick = () => TTS.speak(el.dataset.w)); }
+function playerHtml() {
+  return `<div class="player"><button class="play-big sm" data-play aria-label="Play">${I.play}</button><button class="btn small secondary" data-slow>${I.volume} Slow</button></div>`;
+}
+function bindPlayer(root, text) {
+  const p = $('[data-play]', root), s = $('[data-slow]', root);
+  if (p) p.onclick = () => { p.classList.add('playing'); TTS.speak(text, { onend: () => p.classList.remove('playing') }); };
+  if (s) s.onclick = () => TTS.speak(text, { rate: 0.6 });
+}
+const bottomHtml = (label, disabled) => `<div class="sticky-bottom" data-bottom><button class="btn" data-next ${disabled ? 'disabled' : ''}>${label}</button></div>`;
+
+/* ---------- Build the steps of a lesson (stored so a resumed lesson is identical) ---------- */
+function mcFromData(q, ctx, instr) {
+  if (q.t === 'tf') return { k: 'mc', score: 1, ctx, instr: 'tf', q: q.q, options: [{ en: 'True', th: 'จริง' }, { en: 'False', th: 'เท็จ' }], a: q.a ? 0 : 1 };
+  const idx = shuffle(q.o.map((_, i) => i));
+  return { k: 'mc', score: 1, ctx, instr, q: q.q, options: idx.map(i => q.o[i]), a: idx.indexOf(q.a) };
+}
+function buildSteps(unit, skill) {
+  const S = [];
+  if (skill === 'vocab') {
+    const ids = unit.vocab.map((_, i) => i);
+    ids.forEach(wi => S.push({ k: 'card', wi }));
+    const pool = shuffle(ids);
+    pool.slice(0, 8).forEach(wi => {
+      const w = unit.vocab[wi];
+      const others = shuffle(ids.filter(i => i !== wi)).slice(0, 3);
+      const all = shuffle([wi, ...others]);
+      S.push({ k: 'mc', score: 1, instr: 'meaning', word: w.w, options: all.map(i => ({ en: unit.vocab[i].en, th: unit.vocab[i].th })), a: all.indexOf(wi) });
+    });
+    shuffle(ids).filter(wi => blankSentence(unit.vocab[wi].ex, unit.vocab[wi].w)).slice(0, 6).forEach(wi => {
+      const w = unit.vocab[wi];
+      const others = shuffle(ids.filter(i => i !== wi)).slice(0, 3);
+      const all = shuffle([wi, ...others]);
+      S.push({ k: 'mc', score: 1, instr: 'fill', blank: 1, q: blankSentence(w.ex, w.w), options: all.map(i => unit.vocab[i].w), a: all.indexOf(wi) });
+    });
+    shuffle(ids).slice(0, 6).forEach(wi => S.push({ k: 'type', score: 1, instr: 'dictWord', audioText: unit.vocab[wi].w, answers: [unit.vocab[wi].w] }));
+  } else if (skill === 'listening') {
+    const l = unit.listening;
+    S.push({ k: 'intro', ctx: 'listening' });
+    l.questions.forEach(q => S.push(mcFromData(q, 'listening', 'listenQ')));
+    l.dictation.forEach(s => S.push({ k: 'type', score: 1, instr: 'dictSent', audioText: s, answers: [s] }));
+    S.push({ k: 'wrap', ctx: 'listening' });
+  } else if (skill === 'reading') {
+    const r = unit.reading;
+    S.push({ k: 'intro', ctx: 'reading' });
+    r.questions.forEach(q => S.push(mcFromData(q, 'reading', 'readQ')));
+    S.push({ k: 'wrap', ctx: 'reading' });
+  } else if (skill === 'writing') {
+    const w = unit.writing;
+    w.fills.forEach(f => S.push({ k: 'type', score: 1, instr: 'typeFill', blank: 1, q: f.q, answers: f.a }));
+    w.orders.forEach(o => S.push({ k: 'order', score: 1, instr: 'order', words: shuffle(o.s.split(' ')), answer: o.s, th: o.th }));
+    w.translate.forEach(t => S.push({ k: 'type', score: 1, instr: 'translate', stim: t.th, answers: t.a }));
+    S.push({ k: 'free', prompt: w.free.prompt, sample: w.free.sample, checklist: w.free.checklist });
+  } else if (skill === 'speaking') {
+    unit.speaking.sentences.forEach((s, i) => S.push({ k: 'speak', sentence: s, n: i + 1, of: unit.speaking.sentences.length }));
+    S.push({ k: 'speakq', q: unit.speaking.question.q, sample: unit.speaking.question.sample });
+  }
+  return S;
+}
+function startLesson(uid, skill) {
+  const f = findUnit(uid);
+  state.activeLesson = { unitId: uid, skill, step: 0, results: {}, langs: {}, spent: 0, last: Date.now(), startedAt: new Date().toISOString(), steps: buildSteps(f.unit, skill) };
+  save();
+  return state.activeLesson;
+}
+async function openLesson(uid, sk) {
+  const A = state.activeLesson;
+  if (A && A.unitId === uid && A.skill === sk) { go(`lesson/${uid}/${sk}`); return; }
+  if (A && A.step > 0) {
+    const ok = await confirmModal({ title: 'Start a new lesson?', text: 'Your unfinished lesson will be discarded.', okText: 'Start new lesson' });
+    if (!ok) return;
+  }
+  startLesson(uid, sk);
+  go(`lesson/${uid}/${sk}`);
+}
+
+/* ---------- One exercise (used by lessons and by vocabulary review) ---------- */
+function exercise(box, st, lang, unit, onCheck, onNext, nextLabel) {
+  const kid = state.settings.mode === 'kid';
+  const spoken = st.audioText || (st.ctx === 'listening' && unit ? speakText(unit.listening.text) : null);
+  let h = st.instr ? `<span class="chip">${esc(INSTR[st.instr][lang])}</span>` : '';
+  if (st.ctx === 'reading' && unit) h += `<div class="passage" style="margin-top:12px">${tapWords(unit.reading.text)}</div>`;
+  if (spoken) h += playerHtml();
+  if (st.stim) h += `<div class="card stim" lang="th">${esc(st.stim)}</div>`;
+  if (st.word) h += `<div class="bigword">${esc(st.word)} <button class="icon-btn" data-say aria-label="Hear the word">${I.volume}</button></div>`;
+  if (st.q) h += `<p class="q-text">${typeof st.q === 'object' ? esc(tr(st.q, lang)) : (st.blank ? blankify(st.q) : esc(st.q))}</p>`;
+  if (st.k === 'mc') {
+    h += `<div data-opts>${st.options.map((o, k) => `<button class="option" data-k="${k}"><span class="key">${'ABCD'[k]}</span><span>${esc(tr(o, lang))}</span></button>`).join('')}</div>`;
+  } else if (st.k === 'type') {
+    if (st.hint) h += `<p class="small muted" style="margin-top:-6px">${esc(st.hint)}</p>`;
+    h += `<input type="text" class="ans" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type your answer">`;
+  } else if (st.k === 'order') {
+    if (lang === 'th' && st.th) h += `<p class="muted" lang="th">${esc(st.th)}</p>`;
+    h += `<div class="build" data-build></div><div class="bank" data-bank></div>`;
+  }
+  h += bottomHtml('Check', true);
+  box.innerHTML = h;
+  if (spoken) bindPlayer(box, spoken);
+  bindTapWords(box);
+  const sayBtn = $('[data-say]', box); if (sayBtn) sayBtn.onclick = () => TTS.speak(st.word);
+  const bottom = $('[data-bottom]', box), check = $('[data-next]', box);
+  let done = false;
+
+  function finish(ok, ansText) {
+    done = true;
+    SFX.play(ok ? 'ok' : 'bad');
+    onCheck && onCheck(ok);
+    const msg = ok ? pick(PRAISE[kid ? 'kid' : 'adult'].ok) : PRAISE[kid ? 'kid' : 'adult'].bad;
+    bottom.innerHTML = `<div class="fb ${ok ? 'ok' : kid ? 'soft' : 'bad'}"><b>${esc(msg)}</b>${ok ? '' : `<div>Answer: <b>${esc(ansText)}</b></div>`}</div>
+      <button class="btn" data-go>${nextLabel || 'Continue'}</button>`;
+    $('[data-go]', bottom).onclick = onNext;
+  }
+
+  if (st.k === 'mc') {
+    let chosen = null;
+    const opts = $$('.option', box);
+    opts.forEach(b => b.onclick = () => {
+      if (done) return;
+      chosen = +b.dataset.k;
+      opts.forEach(x => x.classList.toggle('selected', x === b));
+      check.disabled = false;
+    });
+    check.onclick = () => {
+      if (chosen === null || done) return;
+      opts.forEach((b, k) => { b.disabled = true; if (k === st.a) b.classList.add('right'); else if (k === chosen) b.classList.add('wrong'); });
+      finish(chosen === st.a, tr(st.options[st.a], lang));
+    };
+  } else if (st.k === 'type') {
+    const inp = $('input.ans', box);
+    inp.oninput = () => { check.disabled = !inp.value.trim(); };
+    inp.onkeydown = e => { if (e.key === 'Enter' && !check.disabled && !done) check.click(); };
+    check.onclick = () => {
+      if (done || !inp.value.trim()) return;
+      const ok = st.answers.some(a => normAns(a) === normAns(inp.value));
+      inp.disabled = true; inp.classList.add(ok ? 'right' : 'wrong');
+      finish(ok, st.answers[0]);
+    };
+  } else if (st.k === 'order') {
+    const bank = $('[data-bank]', box), build = $('[data-build]', box);
+    let placed = [];
+    const draw = () => {
+      build.innerHTML = placed.map(i => `<button class="wchip" data-r="${i}">${esc(st.words[i])}</button>`).join('') || '<span class="small muted">Tap the words below</span>';
+      bank.innerHTML = st.words.map((w, i) => placed.includes(i) ? `<span class="wchip ghost">${esc(w)}</span>` : `<button class="wchip" data-a="${i}">${esc(w)}</button>`).join('');
+      check.disabled = done || placed.length !== st.words.length;
+      if (!done) {
+        $$('[data-a]', bank).forEach(b => b.onclick = () => { placed.push(+b.dataset.a); draw(); });
+        $$('[data-r]', build).forEach(b => b.onclick = () => { placed = placed.filter(x => x !== +b.dataset.r); draw(); });
+      }
+    };
+    draw();
+    check.onclick = () => {
+      if (done) return;
+      const ok = normAns(placed.map(i => st.words[i]).join(' ')) === normAns(st.answer);
+      finish(ok, st.answer);
+      draw();
+    };
+  }
+}
+
+/* ================= Learn: levels → units → lessons ================= */
 ROUTES.learn = view => {
   const cur = levelIndex(state.progress.currentLevel) || 1;
   const items = LEVELS.map((L, i) => {
     const n = i + 1;
     const status = n < cur ? 'passed' : n === cur ? 'current' : 'locked';
     const label = status === 'passed' ? 'Placed above this level' : status === 'current' ? 'Your current level' : 'Locked — pass the level exam';
+    let prog = '';
+    if (status !== 'locked') {
+      const p = levelProgress(L.code);
+      prog = `<div class="bar" style="margin-top:8px"><i style="width:${p.total ? Math.round(p.done / p.total * 100) : 0}%"></i></div>
+        <div class="small muted" style="margin-top:4px">${p.done} of ${p.total} lessons passed · ★ ${p.stars}</div>`;
+    }
     return `<button class="list-item ${status === 'current' ? 'current' : ''}" data-level="${L.code}" data-status="${status}">
       <div class="level-badge ${status === 'locked' ? 'locked' : ''}">${status === 'locked' ? `<span style="width:24px;height:24px;display:inline-flex">${I.lock}</span>` : L.code}</div>
       <div class="grow"><b>${L.code} · ${L.name}</b><div class="small muted">${esc(L.desc)}</div>
-        <div class="small" style="margin-top:4px;color:${status === 'current' ? 'var(--p1)' : 'var(--muted)'};font-weight:600">${label}</div></div>
+        <div class="small" style="margin-top:4px;color:${status === 'current' ? 'var(--p1)' : 'var(--muted)'};font-weight:600">${label}</div>${prog}</div>
     </button>`;
   }).join('');
   view.innerHTML = `
     <h1>Learn</h1>
-    <p class="muted">CEFR levels from A1 to C2. Each level has units for Listening, Reading, Writing, Speaking and Vocabulary, and ends with a level exam.</p>
-    ${items}
-    <p class="small muted center">Lessons and level exams arrive in the next update (Phase 2).</p>`;
+    <p class="muted">CEFR levels from A1 to C2. Tap a level to see its units. Each unit has 5 lessons: Vocabulary, Listening, Reading, Writing and Speaking.</p>
+    ${items}`;
   $$('[data-level]', view).forEach(b => b.onclick = () => {
     if (b.dataset.status === 'locked') toast('Pass the level exam to unlock this level');
-    else toast(`${b.dataset.level} lessons arrive in the next update`);
+    else go('level/' + b.dataset.level);
   });
 };
 
-/* ================= Review ================= */
+ROUTES.level = (view, [code]) => {
+  const L = LEVELS.find(l => l.code === code);
+  if (!L || levelIndex(code) > (levelIndex(state.progress.currentLevel) || 1)) { go('learn'); return; }
+  const us = levelUnits(code), p = levelProgress(code);
+  const cards = us.map((u, idx) => {
+    const num = `<div class="level-badge" style="width:52px;height:52px;border-radius:16px;font-size:20px">${idx + 1}</div>`;
+    if (u.soon) {
+      return `<div class="list-item soon">${num}<div class="grow"><b>${esc(u.title)}</b><div class="small muted">${esc(u.grammar)}</div><div class="small muted" style="font-weight:600;margin-top:2px">Coming soon</div></div></div>`;
+    }
+    if (!unitUnlocked(code, idx)) {
+      return `<button class="list-item" data-locked="1"><div class="level-badge locked" style="width:52px;height:52px;border-radius:16px"><span style="width:22px;height:22px;display:inline-flex">${I.lock}</span></div>
+        <div class="grow"><b>${esc(u.title)}</b><div class="small muted">Get 1 star in every lesson of Unit ${idx} first</div></div></button>`;
+    }
+    const d = unitDone(u);
+    return `<button class="list-item" data-unit="${u.id}">${num}<div class="grow"><b>${esc(u.title)}</b><div class="small muted">${esc(u.grammar)}</div>
+      <div class="bar" style="margin-top:8px"><i style="width:${d / UNIT_SKILLS.length * 100}%"></i></div>
+      <div class="small muted" style="margin-top:4px">${d} of ${UNIT_SKILLS.length} lessons · <span class="gold">${starsText(Math.min(3, Math.round(unitStars(u) / 5)))}</span> ${unitStars(u)}/15</div></div></button>`;
+  }).join('');
+  view.innerHTML = `
+    <button class="btn ghost small" id="back" style="width:auto;padding-left:0">‹ Learn</button>
+    <h1>${L.code} · ${L.name}</h1>
+    <div class="bar" style="margin:10px 0 4px"><i style="width:${p.total ? Math.round(p.done / p.total * 100) : 0}%"></i></div>
+    <p class="small muted" style="margin:0 0 8px">${p.done} of ${p.total} lessons passed · ★ ${p.stars} of ${p.maxStars}</p>
+    ${us.length ? cards : '<div class="card empty"><h2>Coming soon</h2><p class="muted">This level will arrive in a later update.</p></div>'}`;
+  $('#back').onclick = () => go('learn');
+  $$('[data-unit]', view).forEach(b => b.onclick = () => go('unit/' + b.dataset.unit));
+  $$('[data-locked]', view).forEach(b => b.onclick = () => toast('Finish the previous unit first'));
+};
+
+ROUTES.unit = (view, [uid]) => {
+  const f = findUnit(uid);
+  if (!f || !unitUnlocked(f.code, f.idx)) { go('learn'); return; }
+  const u = f.unit, A = state.activeLesson;
+  const rows = SKILLS.map(s => {
+    const r = lessonRec(uid, s.id);
+    const going = A && A.unitId === uid && A.skill === s.id && A.step > 0;
+    return `<button class="list-item" data-skill="${s.id}">
+      <div class="level-badge" style="width:52px;height:52px;border-radius:16px;font-size:26px">${s.icon}</div>
+      <div class="grow"><b>${s.name}</b><div class="small muted">${s.desc}</div>
+        <div class="small" style="margin-top:2px">${r.attempts ? `<span class="gold">${starsText(r.stars)}</span> · best ${s.id === 'speaking' ? 'completed' : r.best + '%'}` : '<span class="muted">Not started</span>'}${going ? ' · <b style="color:var(--p1)">Continue</b>' : ''}</div></div>
+    </button>`;
+  }).join('');
+  view.innerHTML = `
+    <button class="btn ghost small" id="back" style="width:auto;padding-left:0">‹ ${f.code}</button>
+    <span class="chip" style="display:flex;width:fit-content">Unit ${f.idx + 1} · ${esc(u.grammar)}</span>
+    <h1>${esc(u.title)}</h1>
+    <p class="small muted" style="margin:0 0 8px">${unitDone(u)} of ${UNIT_SKILLS.length} lessons passed · ★ ${unitStars(u)} of 15. Do the lessons in any order.</p>
+    ${rows}`;
+  $('#back').onclick = () => go('level/' + f.code);
+  $$('[data-skill]', view).forEach(b => b.onclick = () => openLesson(uid, b.dataset.skill));
+};
+
+/* ================= Lesson player ================= */
+ROUTES.lesson = (view, [uid, skill]) => {
+  const f = findUnit(uid);
+  if (!f || !UNIT_SKILLS.includes(skill) || !unitUnlocked(f.code, f.idx)) { go('learn'); return; }
+  let A = state.activeLesson;
+  if (!A || A.unitId !== uid || A.skill !== skill) A = startLesson(uid, skill);
+  lessonView(view, A, f.unit);
+};
+
+function lessonView(view, A, unit) {
+  const total = A.steps.length, i = A.step;
+  if (i >= total) { finishLesson(A, unit); return; }
+  const st = A.steps[i];
+  if (!A.langs[i]) A.langs[i] = state.settings.helpLang;      // language is locked when the question starts
+  const lang = A.langs[i];
+  A.last = Date.now(); save();
+  view.innerHTML = `
+    <div class="test-top">
+      <button class="icon-btn" id="quit" aria-label="Stop lesson">${I.close}</button>
+      <div class="bar"><i style="width:${Math.round(i / total * 100)}%"></i></div>
+      <span class="small muted">${i + 1}/${total}</span>
+      <button class="chip lang-chip" id="lang" aria-label="Help language">${state.settings.helpLang === 'th' ? 'ไทย' : 'EN'}</button>
+    </div>
+    <div id="ex"></div>`;
+  $('#quit').onclick = async () => {
+    const ok = await confirmModal({ title: 'Stop the lesson?', text: 'Your place is saved. You can continue later.', okText: 'Stop for now' });
+    if (ok) { TTS.stop(); ASR.stop(); go('unit/' + A.unitId); }
+  };
+  $('#lang').onclick = () => {
+    state.settings.helpLang = state.settings.helpLang === 'th' ? 'en' : 'th'; save();
+    $('#lang').textContent = state.settings.helpLang === 'th' ? 'ไทย' : 'EN';
+    toast('Help language will change from the next question');
+  };
+  const box = $('#ex', view);
+  const next = () => {
+    A.spent += Math.min(120, (Date.now() - A.last) / 1000);
+    A.step = Math.max(A.step, i + 1); save(); render();
+  };
+  const simple = (html, label, disabled) => { box.innerHTML = html + bottomHtml(label, disabled); return $('[data-next]', box); };
+
+  if (st.k === 'card') {
+    const w = unit.vocab[st.wi];
+    const btn = simple(`<span class="chip">New word ${st.wi + 1} of ${unit.vocab.length}</span>
+      <div class="flash"><div class="flash-e">${esc(w.e)}</div><div class="flash-w">${esc(w.w)}</div>
+        <div class="row" style="justify-content:center;flex-wrap:wrap"><button class="btn small secondary" data-say="w">${I.volume} Word</button><button class="btn small secondary" data-say="ex">${I.volume} Sentence</button></div>
+        <div class="flash-m" ${lang === 'th' ? 'lang="th"' : ''}>${esc(lang === 'th' ? w.th : w.en)}</div>
+        <p class="flash-ex">“${esc(w.ex)}”</p>${lang === 'th' ? `<p class="muted small" lang="th" style="margin-top:0">${esc(w.exTh)}</p>` : ''}</div>`, 'Next');
+    $$('[data-say]', box).forEach(b => b.onclick = () => TTS.speak(b.dataset.say === 'w' ? w.w : w.ex));
+    btn.onclick = next;
+  } else if (st.k === 'intro') {
+    if (st.ctx === 'listening') {
+      const l = unit.listening;
+      const btn = simple(`<span class="chip">${esc(l.title)}</span><p class="muted">${esc(TXT.listenIntro[lang])}</p>${playerHtml()}
+        <p class="small muted center">The text is hidden so you can practise listening.</p>`, 'Start questions');
+      bindPlayer(box, speakText(l.text)); btn.onclick = next;
+    } else {
+      const r = unit.reading;
+      const btn = simple(`<span class="chip">${esc(r.title)}</span><p class="muted">${esc(TXT.readIntro[lang])}</p>
+        <div class="passage">${tapWords(r.text)}</div>
+        <div class="card"><h3>${esc(TXT.tip[lang])}</h3><p style="margin:0" ${lang === 'th' ? 'lang="th"' : ''}>${esc(r.tip[lang])}</p></div>`, 'Start questions');
+      bindTapWords(box); btn.onclick = next;
+    }
+  } else if (st.k === 'wrap') {
+    const isL = st.ctx === 'listening';
+    const src = isL ? unit.listening : unit.reading;
+    const btn = simple(`<h2>${isL ? 'Well done — here is the text' : 'Well done — read it again'}</h2>
+      <div class="passage">${isL ? multiline(src.text) : tapWords(src.text)}</div>
+      ${isL ? playerHtml() : ''}
+      <button class="btn secondary" id="showtr" style="margin-top:14px">Show ${lang === 'th' ? 'translation' : 'summary'}</button>
+      <div id="tr" style="display:none" class="passage" ${lang === 'th' ? 'lang="th"' : ''}>${lang === 'th' ? multiline(src.textTh) : esc(src.gist)}</div>`, 'Finish');
+    if (isL) bindPlayer(box, speakText(src.text)); else bindTapWords(box);
+    $('#showtr', box).onclick = () => { $('#tr', box).style.display = 'block'; $('#showtr', box).style.display = 'none'; };
+    btn.onclick = next;
+  } else if (st.k === 'free') {
+    const btn = simple(`<span class="chip">${lang === 'th' ? 'เขียนอิสระ' : 'Free writing'}</span>
+      <p class="q-text" ${lang === 'th' ? 'lang="th"' : ''}>${esc(tr(st.prompt, lang))}</p>
+      <p class="small muted">${esc(TXT.freeWrite[lang])} Free writing is not scored.</p>
+      <textarea class="free" placeholder="Write here…"></textarea>
+      <button class="btn secondary" id="sample" style="margin-top:12px">Show example answer</button>
+      <div id="sampleBox" style="display:none"><div class="passage"><b>Example</b><br>${esc(st.sample)}</div>
+        <div class="card"><h3>${esc(TXT.checklist[lang])}</h3>${st.checklist.map((c, k) => `<label class="check"><input type="checkbox" data-c="${k}"> <span ${lang === 'th' ? 'lang="th"' : ''}>${esc(tr(c, lang))}</span></label>`).join('')}</div></div>`, 'Finish', true);
+    $('#sample', box).onclick = () => { $('#sampleBox', box).style.display = 'block'; $('#sample', box).style.display = 'none'; btn.disabled = false; };
+    btn.onclick = next;
+  } else if (st.k === 'speak') {
+    const btn = simple(`<span class="chip">Speaking · ${st.n} of ${st.of}</span><p class="small muted" style="margin:8px 0 0">Practice only — not scored.</p>${speakingBlock(st.sentence)}`, 'Next');
+    bindSpeaking(box, st.sentence);
+    btn.onclick = () => { ASR.stop(); Recorder.stop(); next(); };
+  } else if (st.k === 'speakq') {
+    const btn = simple(`<span class="chip">Speaking · your turn</span><p class="small muted" style="margin:8px 0 0">Answer out loud. Practice only — not scored.</p>
+      <div class="card"><div class="target-sentence">${esc(st.q)}</div>
+        <button class="btn small secondary" id="hearq" style="margin-top:12px">${I.volume} Listen to the question</button></div>
+      <button class="btn secondary" id="ex-show">Show example answer</button><div id="exBox" style="display:none">${speakingBlock(st.sample)}</div>`, 'Finish');
+    $('#hearq', box).onclick = () => TTS.speak(st.q);
+    $('#ex-show', box).onclick = () => { $('#exBox', box).style.display = 'block'; $('#ex-show', box).style.display = 'none'; bindSpeaking($('#exBox', box), st.sample); };
+    btn.onclick = () => { ASR.stop(); Recorder.stop(); next(); };
+  } else {
+    exercise(box, st, lang, unit, ok => { A.results[i] = ok; A.step = Math.max(A.step, i + 1); save(); }, next);
+  }
+}
+
+function finishLesson(A, unit) {
+  const f = findUnit(A.unitId);
+  const scored = A.steps.map((s, i) => s.score ? i : -1).filter(i => i >= 0);
+  const correct = scored.filter(i => A.results[i]).length;
+  const total = scored.length;
+  const pct = total ? Math.round(correct / total * 100) : 100;
+  const speaking = A.skill === 'speaking';
+  const stars = speaking ? 1 : pct >= 95 ? 3 : pct >= 80 ? 2 : pct >= 60 ? 1 : 0;
+  const key = A.unitId + ':' + A.skill;
+  const rec = state.lessons[key] || { stars: 0, best: 0, attempts: 0 };
+  const wasUnlocked = f.idx + 1 < levelUnits(f.code).length ? unitUnlocked(f.code, f.idx + 1) : true;
+  const improved = stars > rec.stars;
+  rec.stars = Math.max(rec.stars, stars); rec.best = Math.max(rec.best, pct); rec.attempts++; rec.lastDate = todayKey();
+  state.lessons[key] = rec;
+  let newWords = 0;
+  if (A.skill === 'vocab') {
+    const due = addDays(todayKey(), 1);
+    unit.vocab.forEach(w => {
+      const k = unit.id + ':' + w.w;
+      if (!state.vocab[k]) { state.vocab[k] = { box: 1, due, added: todayKey() }; newWords++; }
+    });
+  }
+  const nowUnlocked = f.idx + 1 < levelUnits(f.code).length ? unitUnlocked(f.code, f.idx + 1) : true;
+  A.spent += Math.min(120, (Date.now() - A.last) / 1000);
+  state.lastResult = {
+    unitId: A.unitId, skill: A.skill, pct, correct, total, stars, speaking, newWords, improved,
+    secs: Math.round(A.spent), unlocked: (!wasUnlocked && nowUnlocked) ? levelUnits(f.code)[f.idx + 1].title : ''
+  };
+  state.activeLesson = null;
+  save();
+  go('done');
+}
+
+ROUTES.done = view => {
+  const R = state.lastResult;
+  const f = R && findUnit(R.unitId);
+  if (!R || !f) { go('home'); return; }
+  const kid = state.settings.mode === 'kid';
+  const skill = SKILLS.find(s => s.id === R.skill);
+  const praise = kid
+    ? ['Keep going! You can do it! 💪', 'Good try! 🌈', 'Great job! 🌟', 'Amazing! You are a star! 🎉'][R.stars]
+    : ['Keep practising.', 'Passed.', 'Very good.', 'Excellent.'][R.stars];
+  const idx = UNIT_SKILLS.indexOf(R.skill);
+  const nextSkill = UNIT_SKILLS[idx + 1];
+  const mins = R.secs >= 60 ? `${Math.floor(R.secs / 60)} min ${R.secs % 60} s` : `${R.secs} s`;
+  view.innerHTML = `
+    <div class="center" style="padding-top:18px">
+      <span class="chip">${skill.icon} ${skill.name} · ${esc(f.unit.title)}</span>
+      <div class="stars big">${[1, 2, 3].map(n => `<span class="star ${n <= R.stars ? 'on' : ''}" style="animation-delay:${0.3 + n * 0.3}s">★</span>`).join('')}</div>
+      <h1 style="margin-top:6px">${R.speaking ? 'Completed!' : R.pct + '%'}</h1>
+      <p class="muted" style="margin-top:0">${esc(praise)}</p>
+      ${!R.speaking && R.stars === 0 ? '<p class="small muted">You need 60% to earn a star. Try again!</p>' : ''}
+      ${R.improved ? '<p class="small" style="color:var(--ok);font-weight:700">New best!</p>' : ''}
+    </div>
+    <div class="grid2">
+      ${R.speaking ? '' : `<div class="stat"><b>${R.correct} / ${R.total}</b><span>Correct</span></div><div class="stat"><b>${R.total - R.correct}</b><span>To improve</span></div>`}
+      <div class="stat"><b>${mins}</b><span>Time</span></div>
+      ${R.skill === 'vocab' ? `<div class="stat"><b>${R.newWords}</b><span>New words for Review</span></div>` : ''}
+    </div>
+    ${R.unlocked ? `<div class="card" style="text-align:center"><b>🔓 Unlocked: ${esc(R.unlocked)}</b></div>` : ''}
+    <div class="stack" style="margin-top:16px">
+      ${nextSkill ? `<button class="btn" id="nextl">Next lesson: ${SKILLS[idx + 1].name}</button>` : ''}
+      <button class="btn ${nextSkill ? 'secondary' : ''}" id="again">Try again</button>
+      <button class="btn ghost" id="unit">Back to unit</button>
+    </div>`;
+  if (R.stars > 0) {
+    setTimeout(() => { SFX.play(R.stars === 3 ? 'done' : 'star'); }, 600);
+    confetti(kid ? 60 : (R.stars === 3 ? 18 : 8));
+  }
+  $('#again').onclick = () => openLesson(R.unitId, R.skill);
+  $('#unit').onclick = () => go('unit/' + R.unitId);
+  if (nextSkill) $('#nextl').onclick = () => openLesson(R.unitId, nextSkill);
+};
+
+/* ================= Review: vocabulary (Leitner boxes) ================= */
+const BOX_DAYS = [1, 2, 4, 7, 15, 30];
+const REVIEW_LIMIT = 30;
+function addDays(key, n) { const [y, m, d] = key.split('-').map(Number); return dateKey(new Date(y, m - 1, d + n)); }
+function wordIndex() {
+  const map = {};
+  Object.keys(LEVEL_DATA).forEach(code => LEVEL_DATA[code].units.forEach(u => { if (!u.soon) u.vocab.forEach(w => { map[u.id + ':' + w.w] = { unit: u, w }; }); }));
+  return map;
+}
+function dueKeys() {
+  const idx = wordIndex(), t = todayKey();
+  return Object.keys(state.vocab).filter(k => idx[k] && state.vocab[k].due <= t).sort((a, b) => state.vocab[a].due.localeCompare(state.vocab[b].due));
+}
+function reviewQuota() { const l = state.reviewLog; return REVIEW_LIMIT - (l.date === todayKey() ? l.count : 0); }
+function dueCount() { return Math.max(0, Math.min(dueKeys().length, reviewQuota())); }
+
+let RV = null;   // current review session (kept in memory)
+function reviewStepFor(key, i) {
+  const { unit, w } = wordIndex()[key];
+  let kind = i % 3;
+  if (kind === 2 && !blankSentence(w.ex, w.w)) kind = 1;
+  if (kind === 0) {
+    const others = shuffle(unit.vocab.filter(x => x !== w)).slice(0, 3);
+    const all = shuffle([w, ...others]);
+    return { k: 'mc', instr: 'meaningListen', audioText: w.w, options: all.map(x => ({ en: x.en, th: x.th })), a: all.indexOf(w) };
+  }
+  if (kind === 1) return { k: 'type', instr: 'meaningType', q: { en: w.en, th: w.th }, answers: [w.w] };
+  return { k: 'type', instr: 'typeFill', blank: 1, q: blankSentence(w.ex, w.w), answers: [w.w], hint: `Starts with “${w.w[0]}”` };
+}
 ROUTES.review = view => {
+  if (RV && RV.i < RV.queue.length) { reviewStep(view); return; }
+  if (RV && RV.queue.length) { reviewDone(view); return; }
+  const keys = Object.keys(state.vocab).filter(k => wordIndex()[k]);
+  const mastered = keys.filter(k => state.vocab[k].box === 6).length;
+  const n = dueCount(), allDue = dueKeys().length;
+  let msg;
+  if (!keys.length) msg = 'Finish a Vocabulary lesson and its words will appear here.';
+  else if (allDue > 0 && n === 0) msg = `You reached today's limit of ${REVIEW_LIMIT} words. Come back tomorrow!`;
+  else if (n === 0) {
+    const next = keys.map(k => state.vocab[k].due).sort()[0];
+    msg = `Nothing to review right now. Next review: ${fmtDate(next + 'T12:00:00')}.`;
+  } else msg = `${n} word${n === 1 ? '' : 's'} ready to review today.`;
   view.innerHTML = `
     <h1>Review</h1>
     <div class="card empty">
       <div class="fi">${I.review}</div>
       <h2>Vocabulary review</h2>
-      <p class="muted">Words from your lessons will appear here. The app will bring back words at the right time so you remember them for longer (spaced repetition).</p>
-      <p class="small muted">Available from Phase 2.</p>
-    </div>`;
+      <p class="muted">${esc(msg)}</p>
+      ${n > 0 ? '<button class="btn" id="start">Start review</button>' : ''}
+    </div>
+    <div class="grid2">
+      <div class="stat"><b>${keys.length}</b><span>Words learned</span></div>
+      <div class="stat"><b>${mastered}</b><span>Well remembered</span></div>
+    </div>
+    <p class="small muted center">Words come back after 1, 2, 4, 7, 15 and 30 days. A wrong answer sends the word back to the start.</p>`;
+  const s = $('#start');
+  if (s) s.onclick = () => {
+    const queue = dueKeys().slice(0, reviewQuota());
+    RV = { queue, i: 0, ok: 0, langs: {}, steps: {} };
+    render();
+  };
 };
+function reviewStep(view) {
+  const i = RV.i, key = RV.queue[i];
+  if (!RV.steps[i]) RV.steps[i] = reviewStepFor(key, i);
+  if (!RV.langs[i]) RV.langs[i] = state.settings.helpLang;
+  const st = RV.steps[i], lang = RV.langs[i], total = RV.queue.length;
+  view.innerHTML = `
+    <div class="test-top">
+      <button class="icon-btn" id="quit" aria-label="Stop review">${I.close}</button>
+      <div class="bar"><i style="width:${Math.round(i / total * 100)}%"></i></div>
+      <span class="small muted">${i + 1}/${total}</span>
+    </div><div id="ex"></div>`;
+  $('#quit').onclick = () => { RV = null; render(); };
+  exercise($('#ex', view), st, lang, null, ok => {
+    const v = state.vocab[key], t = todayKey();
+    v.box = ok ? Math.min(6, v.box + 1) : 1;
+    v.due = addDays(t, BOX_DAYS[v.box - 1]); v.last = t;
+    if (state.reviewLog.date !== t) state.reviewLog = { date: t, count: 0 };
+    state.reviewLog.count++;
+    if (ok) RV.ok++;
+    save();
+  }, () => { RV.i++; render(); });
+}
+function reviewDone(view) {
+  const kid = state.settings.mode === 'kid';
+  const total = RV.queue.length, ok = RV.ok;
+  view.innerHTML = `
+    <div class="center" style="padding-top:24px">
+      <div style="font-size:64px">${kid ? '🎉' : '✅'}</div>
+      <h1>Review finished</h1>
+      <p class="muted">${kid ? 'Super memory! ' : ''}${ok} of ${total} correct.</p>
+    </div>
+    <button class="btn" id="fin">Done</button>`;
+  SFX.play('done'); if (kid) confetti(30);
+  $('#fin').onclick = () => { RV = null; render(); };
+}
 
 /* ================= Profile & Settings ================= */
 ROUTES.profile = view => {
@@ -828,6 +1462,13 @@ ROUTES.profile = view => {
       <div class="field"><label>Daily goal (minutes)</label>${seg('goal', [5, 10, 15, 20, 30], state.settings.dailyGoal)}</div>
     </div>
 
+    <div class="card"><h2>Learning</h2>
+      <div class="field"><label>Learner</label>${seg('mode', ['adult', 'kid'], state.settings.mode, v => v === 'kid' ? 'Kid' : 'Adult')}</div>
+      <div class="field"><label>Help language</label>${seg('help', ['en', 'th'], state.settings.helpLang, v => v === 'th' ? 'ไทย' : 'English')}</div>
+      <p class="small muted" style="margin-top:-4px">Changes the instructions, word meanings, grammar tips and translations. Menus stay in English.</p>
+      <div class="field"><label>Sound effects</label>${seg('sfx', ['on', 'off'], state.settings.sfx ? 'on' : 'off', v => v === 'on' ? 'On' : 'Off')}</div>
+    </div>
+
     <div class="card"><h2>Speaking check</h2>
       <div class="row between small"><span>Speak (speech check)</span><b>${chk(state.speechCheck.recognition)}</b></div>
       <div class="row between small" style="margin-top:6px"><span>Record &amp; Play</span><b>${chk(state.speechCheck.recorder)}</b></div>
@@ -850,6 +1491,9 @@ ROUTES.profile = view => {
     $$('button', g).forEach(x => x.classList.toggle('on', x === b));
     if (g.dataset.seg === 'theme') { state.settings.theme = b.dataset.v; applyTheme(); }
     if (g.dataset.seg === 'goal') state.settings.dailyGoal = parseInt(b.dataset.v, 10);
+    if (g.dataset.seg === 'mode') { setMode(b.dataset.v); toast(b.dataset.v === 'kid' ? 'Kid mode: Thai help, 10-minute goal, sounds on' : 'Adult mode: English help, 15-minute goal, sounds off'); render(); return; }
+    if (g.dataset.seg === 'help') state.settings.helpLang = b.dataset.v;
+    if (g.dataset.seg === 'sfx') state.settings.sfx = b.dataset.v === 'on';
     save();
   }));
   $('#mic-test').onclick = () => {
@@ -862,10 +1506,10 @@ ROUTES.profile = view => {
   $('#backup').onclick = backupData;
   $('#restore').onclick = restoreData;
   $('#reset').onclick = async () => {
-    const ok = await confirmModal({ title: 'Reset all data?', text: 'This deletes your level, test results and study time from this iPhone. This cannot be undone.', okText: 'Delete everything', danger: true });
+    const ok = await confirmModal({ title: 'Reset all data?', text: 'This deletes your level, test results, lessons, review words and study time from this iPhone. This cannot be undone.', okText: 'Delete everything', danger: true });
     if (!ok) return;
     try { localStorage.removeItem(STORE_KEY); } catch { }
-    state = defaultState(); applyTheme(); welcomeStep = 0; go('welcome');
+    state = defaultState(); applyTheme(); applyMode(); welcomeStep = 0; go('welcome');
   };
 };
 
@@ -913,7 +1557,7 @@ async function applyBackup(text) {
   const ok = await confirmModal({ title: 'Restore this backup?', text: `Backup from ${fmtDate(obj.exportedAt)}. Your current progress on this iPhone will be replaced.`, okText: 'Restore' });
   if (!ok) return;
   state = deepMerge(defaultState(), obj.state);
-  save(); applyTheme(); toast('Progress restored');
+  save(); applyTheme(); applyMode(); toast('Progress restored');
   go(state.onboarded ? 'home' : 'welcome');
 }
 
@@ -921,4 +1565,5 @@ async function applyBackup(text) {
 $$('[data-icon]').forEach(el => { el.innerHTML = I[el.dataset.icon] || ''; });
 $$('.tab').forEach(t => t.onclick = () => go(t.dataset.route));
 applyTheme();
+applyMode();
 render();

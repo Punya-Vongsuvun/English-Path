@@ -266,3 +266,79 @@ input[type="range"] { width: 100%; accent-color: var(--p1); }
 .empty { text-align: center; padding: 40px 10px; }
 .empty .fi { width: 72px; height: 72px; border-radius: 22px; margin: 0 auto 14px; background: var(--tint); color: var(--p1); display: flex; align-items: center; justify-content: center; }
 .empty .fi svg { width: 36px; height: 36px; }
+
+/* ================= Phase 2a: lessons ================= */
+.gold { color: #f5a524; letter-spacing: 1px; }
+.list-item.soon { opacity: .55; }
+.lang-chip { border: 0; min-width: 48px; justify-content: center; }
+.player { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 10px 0; }
+.play-big.sm { width: 84px; height: 84px; margin: 0; }
+.play-big.sm svg { width: 36px; height: 36px; }
+.bigword { font-size: 34px; font-weight: 800; text-align: center; margin: 16px 0; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.flash { background: var(--card); border-radius: 24px; box-shadow: var(--shadow); padding: 22px 18px; margin: 14px 0; text-align: center; }
+.flash-e { font-size: 64px; line-height: 1.1; }
+.flash-w { font-size: 38px; font-weight: 800; margin: 6px 0 12px; }
+.flash-m { font-size: 22px; font-weight: 700; color: var(--p1); margin: 14px 0 6px; }
+.flash-ex { font-size: 18px; margin: 8px 0 4px; }
+.stim { font-size: 21px; font-weight: 650; text-align: center; }
+.passage .tw, .tap .tw { border-bottom: 1px dotted var(--p1); cursor: pointer; }
+.option.right { border-color: var(--ok); background: rgba(22,163,74,.12); }
+.option.wrong { border-color: var(--bad); background: rgba(225,29,72,.10); }
+.option[disabled] { opacity: 1; }
+input.ans { font-size: 20px; padding: 14px; }
+input.ans.right { border-color: var(--ok); }
+input.ans.wrong { border-color: var(--bad); }
+textarea.free { font-family: inherit; font-size: 17px; min-height: 110px; width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card-2); }
+.check { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0; }
+.check input { width: 22px; height: 22px; accent-color: var(--p1); flex: none; margin-top: 2px; }
+.build { min-height: 62px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px; border-radius: 14px; background: var(--card-2); border-bottom: 3px solid var(--p1); margin: 6px 0 16px; }
+.bank { display: flex; flex-wrap: wrap; gap: 8px; }
+.wchip { padding: 10px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); font-size: 18px; font-weight: 600; min-height: 46px; }
+.wchip.ghost { background: var(--card-2); color: transparent; border-color: transparent; }
+.fb { border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; font-size: 16px; }
+.fb.ok { background: rgba(22,163,74,.14); color: var(--ok); }
+.fb.bad { background: rgba(225,29,72,.12); color: var(--bad); }
+.fb.soft { background: rgba(245,158,11,.16); color: #b45309; }
+.stars.big { display: flex; justify-content: center; gap: 8px; margin: 14px 0 4px; }
+.star { font-size: 64px; line-height: 1; color: var(--card-2); transform: scale(.4); opacity: 0; animation: starpop .5s forwards; }
+.star.on { color: #f5a524; text-shadow: 0 4px 14px rgba(245,165,36,.5); }
+.star:not(.on) { opacity: 1; transform: none; animation: none; color: var(--line); }
+@keyframes starpop { 60% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 70; }
+.confetti span { position: absolute; top: -30px; animation: fall 2.6s ease-in forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(360deg); opacity: .9; } }
+
+/* ================= Kid mode (bigger, softer) ================= */
+html.kid body { font-size: 19px; }
+html.kid .btn { min-height: 62px; font-size: 19px; border-radius: 20px; }
+html.kid .btn.small { min-height: 46px; font-size: 16px; }
+html.kid .option { min-height: 64px; font-size: 19px; border-radius: 20px; }
+html.kid .q-text { font-size: 24px; }
+html.kid .option.wrong { border-color: var(--warn); background: rgba(245,158,11,.14); }
+html.kid input.ans.wrong { border-color: var(--warn); }
+html.kid .star { font-size: 76px; }
+html.kid .flash-w { font-size: 44px; }
+
+/* ================= iPad (big screens only; iPhone is unchanged) ================= */
+@media (min-width: 700px) and (min-height: 700px) {
+  :root { --tabbar-h: 72px; }
+  body { font-size: 20px; }
+  .view { max-width: 720px; padding-left: 28px; padding-right: 28px; }
+  h1 { font-size: 38px; }
+  h2 { font-size: 24px; }
+  .small { font-size: 16px; }
+  .btn { min-height: 62px; font-size: 20px; }
+  .btn.small { min-height: 48px; font-size: 17px; }
+  .option { min-height: 66px; font-size: 20px; }
+  .q-text { font-size: 25px; }
+  .passage { font-size: 20px; }
+  .target-sentence { font-size: 26px; }
+  .tab { font-size: 13px; }
+  .tab .tab-ic svg { width: 30px; height: 30px; }
+  .modal { max-width: 720px; border-radius: 24px; }
+  .modal-back { align-items: center; }
+  .flash-e { font-size: 80px; }
+  .flash-w { font-size: 46px; }
+  .wchip { font-size: 20px; min-height: 52px; }
+  input.ans { font-size: 22px; }
+}
