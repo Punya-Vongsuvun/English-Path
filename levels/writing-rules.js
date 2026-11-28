@@ -342,4 +342,29 @@ window.WRITING_RULES = window.WRITING_RULES || {};
   ], avoid: [
     { test: /\bget\s+(?:the|a|an|our|my|their|his|her)\s+(?:[a-z'’-]+\s+)?(?:fix|repair|replace|check|clean|paint|install|change|move|renew|mend|service|test)\b/i, hint: W('With “get something done” use the past participle: get the light checked (not “get the light check”).', 'โครงสร้าง “get something done” ใช้ past participle: get the light checked (ไม่ใช่ “get the light check”)') }
   ] };
+
+  /* ---------------- C1 / C2 ----------------
+     Only two units have grammar a rule can see: C1 unit 8 (participle clause, fronted time phrase)
+     and C2 unit 9 (inversion). All other C1 / C2 units are about meaning, tone or audience, so they use
+     the universal checks only. */
+  /* a sentence that starts with a negative / limiting adverbial and so needs inversion (auxiliary before the subject) */
+  const NEG_FRONT = '(?:Never(?:\\s+before)?|Rarely|Seldom|Hardly|Scarcely|Barely|Little|Only\\s+(?:then|now|later))';
+  const NEG_BAD = s => s.some(x => new RegExp('^' + NEG_FRONT + '\\s+(?:I|we|you|he|she|they|it)\\b', 'i').test(x) || /^Not\s+only\s+(?:I|we|you|he|she|they|it)\s+(?:have|has|had|can|could|would|will|was|were|am|is|are)\b/i.test(x));
+  R.c1u8 = { need: [
+    { test: (t, s) => s.some(x => new RegExp('^(?:Having\\s+(?:been\\s+)?' + PP + '|Being\\s+' + PP + '|Not\\s+(?:having|knowing|wanting)\\s+\\w+|(?:After|Before|While|When|On|Upon|Since|By)\\s+' + ING + '|(?!(?:nothing|something|anything|everything)\\b)' + ING + ')\\b[^,.!?]*,', 'i').test(x)), ok: W('You used a participle clause at the start of a sentence.', 'คุณใช้ participle clause ต้นประโยคแล้ว'), hint: W('I could not find a participle clause. Try “Having checked both pockets, I went back.”', 'ไม่พบ participle clause ลองเขียน “Having checked both pockets, I went back.”') },
+    { test: (t, s) => s.some(x => /^(?:then|later|soon|suddenly|eventually|finally|at\s+(?:first|last|that\s+moment)|in\s+the\s+end|for\s+a\s+moment|by\s+(?:then|the\s+time)|that\s+(?:evening|morning|night|afternoon|day)|the\s+(?:next|following)\s+(?:day|morning|week)|one\s+(?:day|morning|evening|afternoon|night)|(?:a\s+)?(?:moment|minute|while|week|day|year|hour)s?\s+later|(?:just\s+)?(?:as\s+soon\s+as|after|before|when|once)\b|only\s+(?:then|now|later|after|when)|not\s+until|no\s+sooner|hardly|never)\b/i.test(x)), ok: W('You started a sentence with a time phrase.', 'คุณขึ้นต้นประโยคด้วยวลีบอกเวลาแล้ว'), hint: W('I could not find a time phrase at the start of a sentence (Then, Only then, Later that day…).', 'ไม่พบวลีบอกเวลาต้นประโยค (Then, Only then, Later that day…)') }
+  ], avoid: [
+    { test: (t, s) => s.some(x => new RegExp('^(?:Having\\s+(?:been\\s+)?' + PP + '|Being\\s+' + PP + '|(?:After|Before|While|When|On|Upon)\\s+' + ING + '|' + ING + ')\\b[^,.!?]*,\\s*(?:the|a|an|there|it|this|that|these|those)\\b', 'i').test(x) && !/^(?:After|Before|While|When)\s+(?:the|a|an|it)\b/i.test(x)), hint: W('Check the participle clause and the main clause share one subject: “Having checked my pockets, I went back” (not “…, the bus came”).', 'ตรวจว่า participle clause กับประโยคหลักใช้ประธานเดียวกัน: “Having checked my pockets, I went back” (ไม่ใช่ “…, the bus came”)') },
+    { test: (t, s) => s.some(x => new RegExp('^Having\\s+(?:' + WRONG_PP + '|(?:go|see|eat|do|take|come|write|buy|get|give|leave|forget|check|ask|know|call|find|miss|catch|book|look|walk|search|read)\\b)', 'i').test(x)), hint: W('After “Having” use the past participle: Having checked, Having gone (not “Having check”, “Having went”).', 'หลัง “Having” ใช้ past participle: Having checked, Having gone (ไม่ใช่ “Having check”, “Having went”)') },
+    { test: (t, s) => NEG_BAD(s), hint: W('After Only then / Never / Hardly… put the auxiliary before the subject: “Only then did I notice…”.', 'หลัง Only then / Never / Hardly… ให้วางกริยาช่วยไว้หน้าประธาน: “Only then did I notice…”') }
+  ] };
+  R.c2u9 = { need: [
+    { test: (t, s) => s.some(x => new RegExp('^(?:Never|Rarely|Seldom|Hardly|Scarcely|Barely|Little|Not\\s+only|Not\\s+until|No\\s+sooner|Only\\s+(?:then|now|later|after|when|by)|Nowhere|At\\s+no\\s+time|Under\\s+no\\s+circumstances|In\\s+no\\s+way)\\b[^.!?]*?\\b(?:did|do|does|had|have|has|was|were|could|would|will|can|should|is|are|am)\\s+\\w+', 'i').test(x)), ok: W('You used an inversion (auxiliary before the subject).', 'คุณใช้ inversion แล้ว (กริยาช่วยอยู่หน้าประธาน)'), hint: W('I could not find an inversion. Try “Never have we seen…” or “Not only did they…”.', 'ไม่พบ inversion ลองเขียน “Never have we seen…” หรือ “Not only did they…”') },
+    { test: (t, s) => s.some(x => x.split(/\s+/).length <= 5), ok: W('You wrote a short, punchy sentence.', 'คุณเขียนประโยคสั้น ๆ ที่หนักแน่นแล้ว'), hint: W('I could not find a short punchy sentence (five words or fewer).', 'ไม่พบประโยคสั้นที่หนักแน่น (ไม่เกิน 5 คำ)') },
+    { test: (t, s) => s.some(x => x.split(/\s+/).length >= 22), ok: W('You wrote a long flowing sentence.', 'คุณเขียนประโยคยาวที่ไหลลื่นแล้ว'), hint: W('I could not find a long flowing sentence (about 22 words or more).', 'ไม่พบประโยคยาวที่ไหลลื่น (ประมาณ 22 คำขึ้นไป)') },
+    { test: /,\s+[^,.!?;]+?,?\s+(?:and|or)\s+[a-z]/i, ok: W('You wrote a list of three.', 'คุณเขียนรายการ 3 อย่างแล้ว'), hint: W('I could not find a list of three (A, B and C) with the same shape.', 'ไม่พบรายการ 3 อย่าง (A, B and C) ที่โครงสร้างเหมือนกัน') },
+    { test: /\bpaus\w*/i, ok: W('You added a note about where to pause.', 'คุณเขียนหมายเหตุว่าจะหยุดตรงไหนแล้ว'), hint: W('I could not find your note about where you would pause.', 'ไม่พบหมายเหตุว่าคุณจะหยุดตรงไหน') }
+  ], avoid: [
+    { test: (t, s) => NEG_BAD(s), hint: W('In an inversion the auxiliary comes before the subject: “Never have we seen…” (not “Never we have seen…”).', 'ใน inversion กริยาช่วยมาก่อนประธาน: “Never have we seen…” (ไม่ใช่ “Never we have seen…”)') }
+  ] };
 })();
