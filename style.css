@@ -423,3 +423,22 @@ html.kid .flash-w { font-size: 44px; }
   .cup-row { grid-template-columns: repeat(6, 1fr); }
   .sticker .sn { font-size: 13px; }
 }
+
+/* ================= Weekend Words (Phase 6) ================= */
+.wk-home { width: 100%; text-align: left; }
+.wk-ic { width: 44px; height: 44px; border-radius: 14px; background: var(--tint); display: flex; align-items: center; justify-content: center; font-size: 24px; flex: none; }
+.wk-ic.big { width: 64px; height: 64px; border-radius: 20px; font-size: 34px; margin: 0 auto 8px; }
+.wk-card { text-align: center; }
+.wk-card .btn { margin-top: 6px; }
+.wk-hist { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; }
+.wk-flash .wk-cap { margin-bottom: 2px; }
+.wk-read { font-size: 28px; font-weight: 600; color: var(--p1); margin-bottom: 10px; }
+.wk-read b, .wk-read-sm b { font-weight: 800; }
+.wk-read-sm { color: var(--p1); font-size: 15px; margin-left: 6px; }
+.wk-btns { justify-content: center; flex-wrap: wrap; }
+.wk-en { margin: 0 0 6px; color: var(--muted); }
+.wk-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--card-2); }
+.wk-row:first-of-type { border-top: 0; }
+.wk-mark { width: 26px; text-align: center; flex: none; }
+.wk-row .grow { flex: 1; min-width: 0; }
+html.kid .wk-read { font-size: 32px; }

@@ -3,7 +3,7 @@
    Data is stored on this iPhone only (localStorage). Everything stays inside the app. */
 'use strict';
 
-const APP_VERSION = '3.1.0 (Phase 3b)';
+const APP_VERSION = '3.2.0 (Weekend Words)';
 const STORE_KEY = 'englishPath.v1';
 
 const LEVELS = [
@@ -77,7 +77,9 @@ function defaultState() {
       badges: {}, trophies: {}, counters: { reviewed: 0 },
       gifts: { unopened: 0, opened: 0, stickers: [] },
       daily: null, missions: { date: '', list: [], claimed: false }, week: null
-    }
+    },
+    // Phase 6 (new topic only): Weekend Words
+    weekly: { sets: {} }
   };
 }
 function deepMerge(base, extra) {
@@ -767,6 +769,7 @@ ROUTES.home = view => {
     <h1>Let's learn <span class="grad-text">English</span></h1>
     ${mainCard}
     ${state.settings.mode === 'kid' ? kidHomeRewards() : ''}
+    ${weeklyHomeCard()}
     <div class="card"><div class="row">
       <div class="ring-wrap">${ringSvg(Math.min(1, sec / (goal * 60)))}
         <div class="ring-label"><b id="ring-min">${Math.floor(sec / 60)}</b><span class="small muted">of ${goal} min</span></div></div>
@@ -788,6 +791,7 @@ ROUTES.home = view => {
   $('#learn') && ($('#learn').onclick = () => go('learn'));
   $('#q-learn').onclick = () => go('learn');
   $('#q-review').onclick = () => go('review');
+  $('#q-weekly').onclick = () => go('weekly');
 };
 
 /* ================= Phase 2a: lessons, stars, review, Adult/Kid mode ================= */
@@ -2340,6 +2344,7 @@ function bindLimitedPlayer(root, text, key, max) {
 }
 
 /* ================= Start ================= */
+weeklyRegister();
 $$('[data-icon]').forEach(el => { el.innerHTML = I[el.dataset.icon] || ''; });
 $$('.tab').forEach(t => t.onclick = () => go(t.dataset.route));
 applyTheme();
