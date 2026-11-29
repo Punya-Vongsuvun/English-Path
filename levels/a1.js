@@ -159,7 +159,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
           vocab: {
             goal: W('Learn numbers, and words for age and phone numbers.', 'เรียนตัวเลข และคำศัพท์เกี่ยวกับอายุและเบอร์โทร'),
             points: [
-              W('0–10: zero, one, two, three, four, five, six, seven, eight, nine, ten.', '0–10: zero, one, two, three, four, five, six, seven, eight, nine, ten'),
+              W('0–10: zero, one, two, three, four, five, six, seven, eight, nine, ten.', 'ตัวเลข 0–10: zero, one, two, three, four, five, six, seven, eight, nine, ten'),
               W('11–19: eleven, twelve, thirteen … nineteen (13–19 end in -teen).', '11–19: eleven, twelve, thirteen … nineteen (13–19 ลงท้าย -teen)'),
               W('Tens: twenty, thirty, forty, fifty … ninety, one hundred. For 21–99 say tens + ones: twenty-one, thirty-five.', 'เลขสิบๆ: twenty, thirty, forty, fifty … ninety, one hundred ส่วน 21–99 พูดหลักสิบ + หลักหน่วย เช่น twenty-one, thirty-five'),
               W('Say a phone number one digit at a time: 081 = zero eight one.', 'พูดเบอร์โทรทีละหลัก: 081 = zero eight one')
@@ -1520,7 +1520,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
           writing: {
             goal: W('Write about the past with was / were and the past simple.', 'เขียนเรื่องในอดีตด้วย was / were และ past simple'),
             points: [
-              W('was / were: I was, he / she / it was · you / we / they were.', 'was / were: I was, he / she / it was · you / we / they were'),
+              W('was / were: I was, he / she / it was · you / we / they were.', 'was / were เป็นรูปอดีตของ be: I was, he / she / it was · you / we / they were'),
               W('Regular verbs add -ed: visit → visited, watch → watched, clean → cleaned, stay → stayed.', 'กริยาปกติเติม -ed: visit → visited, watch → watched, clean → cleaned, stay → stayed'),
               W('The same form for all people: I visited, she visited, they visited.', 'ใช้รูปเดียวกันกับทุกประธาน: I visited, she visited, they visited'),
               ...WRITE_STD
