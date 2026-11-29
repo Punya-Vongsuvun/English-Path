@@ -2529,7 +2529,7 @@ ROUTES.examresult = (view, [code]) => {
       <div class="stat"><b>${R.c} / ${R.t}</b><span${hlAttr()}>${hl('Correct', 'ถูก')} · ${mins}</span></div>
     </div>
     <div class="card"><h2${hlAttr()}>${hl('Your skills', 'ทักษะของคุณ')}</h2>
-      ${EXAM_PARTS.filter(p => R.skills[p.sk]).map(p => { const s = R.skills[p.sk]; return `<div style="margin:10px 0"><div class="row between"><b>${p.name}</b><span class="small" style="color:var(${s.ok ? '--ok' : '--bad'});font-weight:700">${s.c}/${s.t} · ${s.pct}% ${s.ok ? '✓' : hl('— need 70%', '— ต้องได้ 70%')}}</span></div>
+      ${EXAM_PARTS.filter(p => R.skills[p.sk]).map(p => { const s = R.skills[p.sk]; return `<div style="margin:10px 0"><div class="row between"><b>${p.name}</b><span class="small" style="color:var(${s.ok ? '--ok' : '--bad'});font-weight:700">${s.c}/${s.t} · ${s.pct}% ${s.ok ? '✓' : hl('— need 70%', '— ต้องได้ 70%')}</span></div>
         <div class="bar skillbar ${s.ok ? '' : 'low'}"><i style="width:${s.pct}%"></i><b class="mark"></b></div></div>`; }).join('')}
       <p class="small muted" style="margin:6px 0 0"${hlAttr()}>${hl('The line on each bar is 70%.', 'เส้นบนแถบแต่ละแถบคือ 70%')}</p></div>
     ${R.passed ? '' : `<div class="card"><h2${hlAttr()}>${hl('What to practise', 'ควรฝึกอะไร')}</h2>${weak.length ? `<ul class="steps">${weak.map(p => `<li${hlAttr()}>${esc(hl(EXAM_ADVICE[p.sk], EXAM_ADVICE_TH[p.sk]))}</li>`).join('')}</ul>`
