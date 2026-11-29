@@ -1412,7 +1412,7 @@ function lessonView(view, A, unit) {
   $('#lang').onclick = () => {
     state.settings.helpLang = state.settings.helpLang === 'th' ? 'en' : 'th'; save();
     $('#lang').textContent = state.settings.helpLang === 'th' ? 'ไทย' : 'EN';
-    if (st.k === 'brief') { A.langs[i] = state.settings.helpLang; render(); return; }   // intro page changes right away
+    if (st.k === 'brief' || st.k === 'testIntro') { A.langs[i] = state.settings.helpLang; render(); return; }   // intro page changes right away
     toast('Help language will change from the next question');
   };
   const box = $('#ex', view);
@@ -1444,8 +1444,8 @@ function lessonView(view, A, unit) {
       G('At the end you see all the correct answers with reasons.', 'เมื่อจบจะเฉลยทุกข้อพร้อมเหตุผล'),
       G('60% = 1 star · 80% = 2 stars · 95% = 3 stars.', '60% = 1 ดาว · 80% = 2 ดาว · 95% = 3 ดาว')
     ];
-    const btn = simple(`<div class="center" style="padding-top:12px"><div style="font-size:60px">📝</div><h1>Ready for the test?</h1></div>
-      <div class="card"><ul class="steps">${lines.map(x => `<li${th}>${esc(tr(x, lang))}</li>`).join('')}</ul></div>`, 'Start the test');
+    const btn = simple(`<div class="center" style="padding-top:12px"><div style="font-size:60px">📝</div><h1${th}>${lang === 'th' ? 'พร้อมทำแบบทดสอบหรือยัง?' : 'Ready for the test?'}</h1></div>
+      <div class="card"><ul class="steps">${lines.map(x => `<li${th}>${esc(tr(x, lang))}</li>`).join('')}</ul></div>`, lang === 'th' ? 'เริ่มทำแบบทดสอบ' : 'Start the test');
     btn.onclick = next;
   } else if (st.k === 'card') {
     const w = unit.vocab[st.wi];
