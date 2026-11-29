@@ -132,11 +132,11 @@ function openModal(html, onMount) {
   onMount && onMount($('.modal', root));
 }
 function closeModal() { $('#modal-root').innerHTML = ''; }
-function confirmModal({ title, text, okText = 'OK', danger = false }) {
+function confirmModal({ title, text, okText = 'OK', danger = false, cancelText = 'Cancel' }) {
   return new Promise(resolve => {
     openModal(`<h2>${esc(title)}</h2><p class="muted">${esc(text)}</p>
       <div class="stack"><button class="btn ${danger ? 'danger' : ''}" data-ok>${esc(okText)}</button>
-      <button class="btn secondary" data-cancel>Cancel</button></div>`, m => {
+      <button class="btn secondary" data-cancel>${esc(cancelText)}</button></div>`, m => {
       $('[data-ok]', m).onclick = () => { closeModal(); resolve(true); };
       $('[data-cancel]', m).onclick = () => { closeModal(); resolve(false); };
     });
@@ -589,8 +589,8 @@ ROUTES.welcome = view => {
 
 /* ---- Voice settings UI (used in Welcome and Profile) ---- */
 function voicePickerHtml() {
-  if (!TTS.supported) return `<div class="card"><p class="muted">Speech is not available on this device.</p></div>`;
-  if (!TTS.voices.length) return `<div class="card"><p class="muted">Loading voices… If nothing appears, close and reopen the app.</p></div>`;
+  if (!TTS.supported) return `<div class="card"><p class="muted"${hlAttr()}>${hl('Speech is not available on this device.', 'อุปกรณ์นี้ไม่รองรับเสียงพูด')}</p></div>`;
+  if (!TTS.voices.length) return `<div class="card"><p class="muted"${hlAttr()}>${hl('Loading voices… If nothing appears, close and reopen the app.', 'กำลังโหลดเสียง… ถ้าไม่มีอะไรขึ้น ให้ปิดแล้วเปิดแอปใหม่')}</p></div>`;
   const cur = TTS.current();
   const list = TTS.voices.slice(0, 12).map(v => `
     <button class="voice-opt ${cur && v.voiceURI === cur.voiceURI ? 'on' : ''}" data-voice="${esc(v.voiceURI)}">
@@ -609,9 +609,9 @@ function bindVoicePicker(root) {
   });
 }
 function rateFieldHtml() {
-  return `<div class="card"><div class="row between"><b>Speech speed</b><span class="chip" id="rate-val">${state.settings.rate.toFixed(2)}×</span></div>
+  return `<div class="card"><div class="row between"><b${hlAttr()}>${hl('Speech speed', 'ความเร็วเสียง')}</b><span class="chip" id="rate-val">${state.settings.rate.toFixed(2)}×</span></div>
     <input type="range" id="rate" min="0.6" max="1.2" step="0.05" value="${state.settings.rate}" aria-label="Speech speed">
-    <div class="row between small muted"><span>Slower</span><span>Natural</span></div></div>`;
+    <div class="row between small muted"${hlAttr()}><span>${hl('Slower', 'ช้ากว่า')}</span><span>${hl('Natural', 'ธรรมชาติ')}</span></div></div>`;
 }
 function bindRateField(root) {
   const r = $('#rate', root); if (!r) return;
@@ -620,12 +620,12 @@ function bindRateField(root) {
 }
 function voiceGuideHtml() {
   return `<div class="card">
-    <h3>Get a better voice (free)</h3>
-    <p class="small muted" style="margin:0">If the voice sounds robotic, download a high-quality voice on your iPhone:</p>
+    <h3${hlAttr()}>${hl('Get a better voice (free)', 'ดาวน์โหลดเสียงที่ดีกว่า (ฟรี)')}</h3>
+    <p class="small muted" style="margin:0"${hlAttr()}>${hl('If the voice sounds robotic, download a high-quality voice on your iPhone:', 'ถ้าเสียงฟังดูเหมือนหุ่นยนต์ ให้ดาวน์โหลดเสียงคุณภาพสูงบน iPhone:')}</p>
     <ol class="steps small">
-      <li>Open <b>Settings</b> → <b>Accessibility</b> → <b>Spoken Content</b> → <b>Voices</b></li>
-      <li>Choose <b>English</b>, then a voice marked <b>Enhanced</b> or <b>Premium</b> (e.g. Ava, Samantha, Daniel)</li>
-      <li>Tap download, then come back and pick it here</li>
+      <li${hlAttr()}>${hl('Open <b>Settings</b> → <b>Accessibility</b> → <b>Spoken Content</b> → <b>Voices</b>', 'เปิด <b>Settings</b> → <b>Accessibility</b> → <b>Spoken Content</b> → <b>Voices</b>')}</li>
+      <li${hlAttr()}>${hl('Choose <b>English</b>, then a voice marked <b>Enhanced</b> or <b>Premium</b> (e.g. Ava, Samantha, Daniel)', 'เลือก <b>English</b> แล้วเลือกเสียงที่มีป้าย <b>Enhanced</b> หรือ <b>Premium</b> (เช่น Ava, Samantha, Daniel)')}</li>
+      <li${hlAttr()}>${hl('Tap download, then come back and pick it here', 'แตะดาวน์โหลด แล้วกลับมาเลือกเสียงนั้นที่นี่')}</li>
     </ol></div>`;
 }
 
@@ -1807,17 +1807,17 @@ function profileStatsHtml() {
   const days = [];
   for (let i = 6; i >= 0; i--) {
     const key = addDays(todayKey(), -i), [y, m, d] = key.split('-').map(Number);
-    days.push({ sec: state.stats.secondsByDate[key] || 0, label: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][new Date(y, m - 1, d).getDay()], today: i === 0 });
+    days.push({ sec: state.stats.secondsByDate[key] || 0, label: hl(['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'], ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'])[new Date(y, m - 1, d).getDay()], today: i === 0 });
   }
   const max = Math.max(60, ...days.map(x => x.sec));
   const bars = days.map(x => `<div class="wk-col${x.today ? ' today' : ''}"><div class="wk-bar"><i style="height:${x.sec ? Math.max(6, Math.round(x.sec / max * 100)) : 0}%"></i></div><b>${x.sec ? Math.round(x.sec / 60) : 0}</b><span>${x.label}</span></div>`).join('');
   return `<div class="grid2" style="margin-top:12px">
-      <div class="stat"><b>${totalStars()}</b><span>Total stars</span></div>
-      <div class="stat"><b>${avg}</b><span>Average score</span></div>
-      <div class="stat"><b>${keys.length}</b><span>Words learned</span></div>
-      <div class="stat"><b>${mastered}</b><span>Words mastered</span></div>
+      <div class="stat"><b>${totalStars()}</b><span${hlAttr()}>${hl('Total stars', 'ดาวทั้งหมด')}</span></div>
+      <div class="stat"><b>${avg}</b><span${hlAttr()}>${hl('Average score', 'คะแนนเฉลี่ย')}</span></div>
+      <div class="stat"><b>${keys.length}</b><span${hlAttr()}>${hl('Words learned', 'คำที่เรียนแล้ว')}</span></div>
+      <div class="stat"><b>${mastered}</b><span${hlAttr()}>${hl('Words mastered', 'คำที่จำได้แม่น')}</span></div>
     </div>
-    <div class="card"><h2>Last 7 days</h2><div class="wk-chart">${bars}</div><p class="small muted" style="margin:8px 0 0">Study minutes per day</p></div>`;
+    <div class="card"><h2${hlAttr()}>${hl('Last 7 days', '7 วันที่ผ่านมา')}</h2><div class="wk-chart">${bars}</div><p class="small muted" style="margin:8px 0 0"${hlAttr()}>${hl('Study minutes per day', 'นาทีที่เรียนต่อวัน')}</p></div>`;
 }
 
 /* ================= Profile & Settings ================= */
@@ -1827,59 +1827,60 @@ ROUTES.profile = view => {
   const cur = TTS.current();
   const voiceOpts = TTS.voices.map(v => `<option value="${esc(v.voiceURI)}" ${cur && v.voiceURI === cur.voiceURI ? 'selected' : ''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
   const seg = (name, values, current, fmt = x => x) => `<div class="seg" data-seg="${name}">${values.map(v => `<button class="${String(v) === String(current) ? 'on' : ''}" data-v="${v}">${fmt(v)}</button>`).join('')}</div>`;
-  const chk = v => v === 'yes' ? 'Working' : v === 'no' ? 'Not available' : 'Not tested';
+  const chk = v => v === 'yes' ? hl('Working', 'ใช้งานได้') : v === 'no' ? hl('Not available', 'ไม่รองรับ') : hl('Not tested', 'ยังไม่ได้ทดสอบ');
   view.innerHTML = `
-    <h1>Profile</h1>
+    <div class="row between"><h1 style="margin:0">Profile</h1>${langChipHtml()}</div>
     <div class="card hero"><div class="row"><div class="level-badge">${L.code}</div>
-      <div style="min-width:0;overflow-wrap:anywhere"><b style="font-size:20px">${esc(nickName())}</b><div class="muted small">${esc(state.profile.name)}</div><div class="muted small">${L.name} · ${P.done ? `Placement test: ${fmtDate(P.date)}` : 'Placement test not taken yet'}</div></div></div>
-      <button class="btn small white" id="edit-name" style="margin-top:12px">Edit name</button></div>
+      <div style="min-width:0;overflow-wrap:anywhere"><b style="font-size:20px">${esc(nickName())}</b><div class="muted small">${esc(state.profile.name)}</div><div class="muted small"${hlAttr()}>${L.name} · ${P.done ? `Placement test: ${fmtDate(P.date)}` : hl('Placement test not taken yet', 'ยังไม่ได้ทำ Placement test')}</div></div></div>
+      <button class="btn small white" id="edit-name" style="margin-top:12px"${hlAttr()}>${hl('Edit name', 'แก้ไขชื่อ')}</button></div>
     <div class="grid2">
-      <div class="stat"><b>${currentStreak()}</b><span>Day streak</span></div>
-      <div class="stat"><b>${state.stats.bestStreak}</b><span>Best streak</span></div>
-      <div class="stat"><b>${fmtMin(todaySeconds())}</b><span>Today</span></div>
-      <div class="stat"><b>${fmtMin(state.stats.totalSeconds)}</b><span>Total study time</span></div>
+      <div class="stat"><b>${currentStreak()}</b><span${hlAttr()}>${hl('Day streak', 'วันต่อเนื่อง')}</span></div>
+      <div class="stat"><b>${state.stats.bestStreak}</b><span${hlAttr()}>${hl('Best streak', 'ต่อเนื่องสูงสุด')}</span></div>
+      <div class="stat"><b>${fmtMin(todaySeconds())}</b><span${hlAttr()}>${hl('Today', 'วันนี้')}</span></div>
+      <div class="stat"><b>${fmtMin(state.stats.totalSeconds)}</b><span${hlAttr()}>${hl('Total study time', 'เวลาเรียนรวม')}</span></div>
     </div>
     ${profileStatsHtml()}
 
-    ${state.settings.mode === 'kid' ? '<div class="card"><h2>My rewards</h2><p class="small muted" style="margin-top:0">Your mascot, stickers, medals and cups.</p><button class="btn" id="rw-open">Open my rewards</button></div>' : rewardsAllHtml()}
+    ${state.settings.mode === 'kid' ? `<div class="card"><h2${hlAttr()}>${hl('My rewards', 'รางวัลของฉัน')}</h2><p class="small muted" style="margin-top:0"${hlAttr()}>${hl('Your mascot, stickers, medals and cups.', 'มาสคอต สติกเกอร์ เหรียญ และถ้วยรางวัลของคุณ')}</p><button class="btn" id="rw-open"${hlAttr()}>${hl('Open my rewards', 'เปิดรางวัลของฉัน')}</button></div>` : rewardsAllHtml()}
 
     <div class="card"><h2>Placement test</h2>
-      <p class="small muted" style="margin-top:0">Retake it any time to check your level. Your current level will be updated to the new result.</p>
+      <p class="small muted" style="margin-top:0"${hlAttr()}>${hl('Retake it any time to check your level. Your current level will be updated to the new result.', 'ทำซ้ำได้ทุกเมื่อเพื่อตรวจระดับ ระดับปัจจุบันจะอัปเดตตามผลใหม่')}</p>
       <button class="btn secondary" id="retake">${state.testSession ? 'Continue Placement Test' : 'Retake Placement Test'}</button></div>
 
-    <div class="card"><h2>Voice</h2>
-      ${TTS.voices.length ? `<div class="field"><label for="voice">Reading voice</label><select id="voice">${voiceOpts}</select></div>
-        <button class="btn small secondary" id="test-voice">${I.volume} Test voice</button>` : '<p class="muted small">No English voice found yet.</p>'}
+    <div class="card"><h2${hlAttr()}>${hl('Voice', 'เสียง')}</h2>
+      ${TTS.voices.length ? `<div class="field"><label for="voice"${hlAttr()}>${hl('Reading voice', 'เสียงอ่าน')}</label><select id="voice">${voiceOpts}</select></div>
+        <button class="btn small secondary" id="test-voice"${hlAttr()}>${I.volume} ${hl('Test voice', 'ทดสอบเสียง')}</button>` : `<p class="muted small"${hlAttr()}>${hl('No English voice found yet.', 'ยังไม่พบเสียงภาษาอังกฤษ')}</p>`}
     </div>
     ${rateFieldHtml()}
     ${voiceGuideHtml()}
 
-    <div class="card"><h2>Appearance</h2>
-      <div class="field"><label>Theme</label>${seg('theme', ['auto', 'light', 'dark'], state.settings.theme, v => v[0].toUpperCase() + v.slice(1))}</div>
-      <div class="field"><label>Daily goal (minutes)</label>${seg('goal', [5, 10, 15, 20, 30], state.settings.dailyGoal)}</div>
+    <div class="card"><h2${hlAttr()}>${hl('Appearance', 'การแสดงผล')}</h2>
+      <div class="field"><label${hlAttr()}>${hl('Theme', 'ธีม')}</label>${seg('theme', ['auto', 'light', 'dark'], state.settings.theme, v => hl(v[0].toUpperCase() + v.slice(1), { auto: 'อัตโนมัติ', light: 'สว่าง', dark: 'มืด' }[v]))}</div>
+      <div class="field"><label${hlAttr()}>${hl('Daily goal (minutes)', 'เป้าหมายรายวัน (นาที)')}</label>${seg('goal', [5, 10, 15, 20, 30], state.settings.dailyGoal)}</div>
     </div>
 
-    <div class="card"><h2>Learning</h2>
-      <div class="field"><label>Learner</label>${seg('mode', ['adult', 'kid'], state.settings.mode, v => v === 'kid' ? 'Kid' : 'Adult')}</div>
-      <div class="field"><label>Help language</label>${seg('help', ['en', 'th'], state.settings.helpLang, v => v === 'th' ? 'ไทย' : 'English')}</div>
-      <p class="small muted" style="margin-top:-4px">Changes the instructions, word meanings, grammar tips and translations. Menus stay in English.</p>
-      <div class="field"><label>Sound effects</label>${seg('sfx', ['on', 'off'], state.settings.sfx ? 'on' : 'off', v => v === 'on' ? 'On' : 'Off')}</div>
+    <div class="card"><h2${hlAttr()}>${hl('Learning', 'การเรียน')}</h2>
+      <div class="field"><label${hlAttr()}>${hl('Learner', 'ผู้เรียน')}</label>${seg('mode', ['adult', 'kid'], state.settings.mode, v => v === 'kid' ? hl('Kid', 'เด็ก') : hl('Adult', 'ผู้ใหญ่'))}</div>
+      <div class="field"><label${hlAttr()}>${hl('Help language', 'ภาษาช่วยเหลือ')}</label>${seg('help', ['en', 'th'], state.settings.helpLang, v => v === 'th' ? 'ไทย' : 'English')}</div>
+      <p class="small muted" style="margin-top:-4px"${hlAttr()}>${hl('Changes the instructions, explanations, word meanings, grammar tips, translations and menu text. Tests always stay in English.', 'เปลี่ยนภาษาของคำอธิบาย ความหมายของคำ เกร็ดไวยากรณ์ คำแปล และข้อความในเมนู ส่วนข้อสอบเป็นภาษาอังกฤษเสมอ')}</p>
+      <div class="field"><label${hlAttr()}>${hl('Sound effects', 'เสียงเอฟเฟกต์')}</label>${seg('sfx', ['on', 'off'], state.settings.sfx ? 'on' : 'off', v => v === 'on' ? hl('On', 'เปิด') : hl('Off', 'ปิด'))}</div>
     </div>
 
-    <div class="card"><h2>Speaking check</h2>
-      <div class="row between small"><span>Speak (speech check)</span><b>${chk(state.speechCheck.recognition)}</b></div>
-      <div class="row between small" style="margin-top:6px"><span>Record &amp; Play</span><b>${chk(state.speechCheck.recorder)}</b></div>
-      <button class="btn small secondary" id="mic-test" style="margin-top:12px">${I.mic} Test microphone</button></div>
+    <div class="card"><h2${hlAttr()}>${hl('Speaking check', 'ตรวจการพูด')}</h2>
+      <div class="row between small"><span${hlAttr()}>${hl('Speak (speech check)', 'Speak (ตรวจเสียงพูด)')}</span><b${hlAttr()}>${chk(state.speechCheck.recognition)}</b></div>
+      <div class="row between small" style="margin-top:6px"><span>Record &amp; Play</span><b${hlAttr()}>${chk(state.speechCheck.recorder)}</b></div>
+      <button class="btn small secondary" id="mic-test" style="margin-top:12px"${hlAttr()}>${I.mic} ${hl('Test microphone', 'ทดสอบไมโครโฟน')}</button></div>
 
-    <div class="card"><h2>Your data</h2>
-      <p class="small muted" style="margin-top:0">Progress is saved on this iPhone only. Make a backup file from time to time so you don't lose it.</p>
-      <div class="stack"><button class="btn" id="backup">Backup</button>
-      <button class="btn secondary" id="restore">Restore</button>
-      <button class="btn ghost" id="reset" style="color:var(--bad)">Reset all data</button></div></div>
+    <div class="card"><h2${hlAttr()}>${hl('Your data', 'ข้อมูลของคุณ')}</h2>
+      <p class="small muted" style="margin-top:0"${hlAttr()}>${hl("Progress is saved on this iPhone only. Make a backup file from time to time so you don't lose it.", 'ความก้าวหน้าถูกเก็บไว้ใน iPhone เครื่องนี้เท่านั้น ควรสำรองข้อมูลเป็นไฟล์เป็นระยะ เพื่อไม่ให้สูญหาย')}</p>
+      <div class="stack"><button class="btn" id="backup"${hlAttr()}>${hl('Backup', 'สำรองข้อมูล')}</button>
+      <button class="btn secondary" id="restore"${hlAttr()}>${hl('Restore', 'กู้คืนข้อมูล')}</button>
+      <button class="btn ghost" id="reset" style="color:var(--bad)"${hlAttr()}>${hl('Reset all data', 'ล้างข้อมูลทั้งหมด')}</button></div></div>
 
     <p class="center small muted">English Path ${esc(APP_VERSION)}</p>`;
 
   bindRateField(view);
+  bindLangChip(view);
   bindRewards(view);
   $('#rw-open') && ($('#rw-open').onclick = () => go('rewards'));
   $('#retake').onclick = () => state.testSession ? go('test') : startPlacement();
@@ -1890,36 +1891,36 @@ ROUTES.profile = view => {
     $$('button', g).forEach(x => x.classList.toggle('on', x === b));
     if (g.dataset.seg === 'theme') { state.settings.theme = b.dataset.v; applyTheme(); }
     if (g.dataset.seg === 'goal') state.settings.dailyGoal = parseInt(b.dataset.v, 10);
-    if (g.dataset.seg === 'mode') { setMode(b.dataset.v); toast(b.dataset.v === 'kid' ? 'Kid mode: Thai help, 10-minute goal, sounds on' : 'Adult mode: English help, 15-minute goal, sounds off'); render(); return; }
-    if (g.dataset.seg === 'help') state.settings.helpLang = b.dataset.v;
+    if (g.dataset.seg === 'mode') { setMode(b.dataset.v); toast(b.dataset.v === 'kid' ? hl('Kid mode: Thai help, 10-minute goal, sounds on', 'โหมดเด็ก: ตัวช่วยภาษาไทย เป้าหมาย 10 นาที เปิดเสียง') : hl('Adult mode: English help, 15-minute goal, sounds off', 'โหมดผู้ใหญ่: ตัวช่วยภาษาอังกฤษ เป้าหมาย 15 นาที ปิดเสียง')); render(); return; }
+    if (g.dataset.seg === 'help') { state.settings.helpLang = b.dataset.v; save(); render(); return; }
     if (g.dataset.seg === 'sfx') state.settings.sfx = b.dataset.v === 'on';
     save();
   }));
   $('#mic-test').onclick = () => {
     const s = 'Hello, I am ready to learn English.';
-    openModal(`<div class="row between"><h2 style="margin:0">Microphone test</h2><button class="icon-btn" data-x>${I.close}</button></div>${speakingBlock(s)}`, m => {
+    openModal(`<div class="row between"><h2 style="margin:0"${hlAttr()}>${hl('Microphone test', 'ทดสอบไมโครโฟน')}</h2><button class="icon-btn" data-x>${I.close}</button></div>${speakingBlock(s, state.settings.helpLang)}`, m => {
       bindSpeaking(m, s);
       $('[data-x]', m).onclick = () => { ASR.stop(); Recorder.stop(); closeModal(); render(); };
     });
   };
   $('#edit-name').onclick = () => {
-    openModal(`<h2>Edit name</h2>
-      <div class="field"><label for="en-name">Your name</label><input type="text" id="en-name" maxlength="40" autocomplete="off" value="${esc(state.profile.name)}"></div>
-      <div class="field"><label for="en-nick">Name we call you</label><input type="text" id="en-nick" maxlength="20" autocomplete="off" value="${esc(state.profile.nick)}"></div>
+    openModal(`<h2${hlAttr()}>${hl('Edit name', 'แก้ไขชื่อ')}</h2>
+      <div class="field"><label for="en-name"${hlAttr()}>${hl('Your name', 'ชื่อของคุณ')}</label><input type="text" id="en-name" maxlength="40" autocomplete="off" value="${esc(state.profile.name)}"></div>
+      <div class="field"><label for="en-nick"${hlAttr()}>${hl('Name we call you', 'ชื่อที่เราใช้เรียกคุณ')}</label><input type="text" id="en-nick" maxlength="20" autocomplete="off" value="${esc(state.profile.nick)}"></div>
       <p class="small muted" id="en-err" style="color:var(--bad);min-height:1.2em;margin:0"></p>
-      <div class="stack"><button class="btn" id="en-save">Save</button><button class="btn secondary" id="en-cancel">Cancel</button></div>`, m => {
+      <div class="stack"><button class="btn" id="en-save"${hlAttr()}>${hl('Save', 'บันทึก')}</button><button class="btn secondary" id="en-cancel"${hlAttr()}>${hl('Cancel', 'ยกเลิก')}</button></div>`, m => {
       $('#en-cancel', m).onclick = closeModal;
       $('#en-save', m).onclick = () => {
         const name = $('#en-name', m).value.trim().replace(/\s+/g, ' '), nick = $('#en-nick', m).value.trim().replace(/\s+/g, ' ');
-        if (!name || !nick) { $('#en-err', m).textContent = 'Please fill in both names.'; return; }
-        state.profile.name = name; state.profile.nick = nick; save(); closeModal(); render(); toast('Name saved');
+        if (!name || !nick) { $('#en-err', m).textContent = hl('Please fill in both names.', 'กรุณากรอกทั้งสองช่อง'); return; }
+        state.profile.name = name; state.profile.nick = nick; save(); closeModal(); render(); toast(hl('Name saved', 'บันทึกชื่อแล้ว'));
       };
     });
   };
   $('#backup').onclick = backupData;
   $('#restore').onclick = restoreData;
   $('#reset').onclick = async () => {
-    const ok = await confirmModal({ title: 'Reset all data?', text: 'This deletes your registration, level, test results, lessons, review words and study time from this iPhone. This cannot be undone.', okText: 'Delete everything', danger: true });
+    const ok = await confirmModal({ title: hl('Reset all data?', 'ล้างข้อมูลทั้งหมด?'), text: hl('This deletes your registration, level, test results, lessons, review words and study time from this iPhone. This cannot be undone.', 'การกระทำนี้จะลบข้อมูลการลงทะเบียน ระดับ ผลสอบ บทเรียน คำศัพท์ที่ทบทวน และเวลาเรียนทั้งหมดออกจาก iPhone เครื่องนี้ และกู้คืนไม่ได้'), okText: hl('Delete everything', 'ลบทั้งหมด'), danger: true, cancelText: hl('Cancel', 'ยกเลิก') });
     if (!ok) return;
     try { localStorage.removeItem(STORE_KEY); } catch { }
     state = defaultState(); RV = null; applyTheme(); applyMode(); welcomeStep = 0; go('welcome');
@@ -1934,27 +1935,27 @@ async function backupData() {
     const file = new File([payload], name, { type: 'application/json' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: 'English Path backup' });
-      toast('Backup ready — choose “Save to Files”');
+      toast(hl('Backup ready — choose “Save to Files”', 'สำรองข้อมูลพร้อมแล้ว — เลือก “Save to Files”'));
       return;
     }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   // Fallback: show the backup text to copy
-  openModal(`<h2>Backup</h2><p class="small muted">Copy this text and keep it somewhere safe (e.g. Notes). Paste it in Restore to bring your progress back.</p>
+  openModal(`<h2${hlAttr()}>${hl('Backup', 'สำรองข้อมูล')}</h2><p class="small muted"${hlAttr()}>${hl('Copy this text and keep it somewhere safe (e.g. Notes). Paste it in Restore to bring your progress back.', 'คัดลอกข้อความนี้เก็บไว้ในที่ปลอดภัย (เช่น แอป Notes) แล้ววางในหน้ากู้คืนข้อมูลเพื่อนำความก้าวหน้ากลับมา')}</p>
     <textarea readonly id="bk">${esc(payload)}</textarea>
-    <div class="stack" style="margin-top:12px"><button class="btn" id="copy">Copy</button><button class="btn secondary" id="done">Done</button></div>`, m => {
+    <div class="stack" style="margin-top:12px"><button class="btn" id="copy"${hlAttr()}>${hl('Copy', 'คัดลอก')}</button><button class="btn secondary" id="done"${hlAttr()}>${hl('Done', 'เสร็จสิ้น')}</button></div>`, m => {
     $('#copy', m).onclick = async () => {
-      try { await navigator.clipboard.writeText(payload); toast('Copied'); }
-      catch { const t = $('#bk', m); t.focus(); t.select(); toast('Select all and copy'); }
+      try { await navigator.clipboard.writeText(payload); toast(hl('Copied', 'คัดลอกแล้ว')); }
+      catch { const t = $('#bk', m); t.focus(); t.select(); toast(hl('Select all and copy', 'เลือกทั้งหมดแล้วคัดลอก')); }
     };
     $('#done', m).onclick = closeModal;
   });
 }
 function restoreData() {
-  openModal(`<h2>Restore</h2><p class="small muted">Choose your backup file, or paste the backup text. This replaces the progress on this iPhone.</p>
+  openModal(`<h2${hlAttr()}>${hl('Restore', 'กู้คืนข้อมูล')}</h2><p class="small muted"${hlAttr()}>${hl('Choose your backup file, or paste the backup text. This replaces the progress on this iPhone.', 'เลือกไฟล์สำรองข้อมูล หรือวางข้อความสำรองข้อมูล การกู้คืนจะแทนที่ความก้าวหน้าใน iPhone เครื่องนี้')}</p>
     <input type="file" id="file" accept="application/json,.json" style="display:none">
-    <button class="btn" id="pick">Choose backup file</button>
-    <div class="field"><label for="paste">Or paste backup text</label><textarea id="paste" placeholder="{ ... }"></textarea></div>
-    <div class="stack"><button class="btn secondary" id="usepaste">Restore from text</button><button class="btn ghost" id="cancel">Cancel</button></div>`, m => {
+    <button class="btn" id="pick"${hlAttr()}>${hl('Choose backup file', 'เลือกไฟล์สำรองข้อมูล')}</button>
+    <div class="field"><label for="paste"${hlAttr()}>${hl('Or paste backup text', 'หรือวางข้อความสำรองข้อมูล')}</label><textarea id="paste" placeholder="{ ... }"></textarea></div>
+    <div class="stack"><button class="btn secondary" id="usepaste"${hlAttr()}>${hl('Restore from text', 'กู้คืนจากข้อความ')}</button><button class="btn ghost" id="cancel"${hlAttr()}>${hl('Cancel', 'ยกเลิก')}</button></div>`, m => {
     const fileIn = $('#file', m);
     $('#pick', m).onclick = () => fileIn.click();
     fileIn.onchange = async () => { const f = fileIn.files[0]; if (f) applyBackup(await f.text()); };
@@ -1964,13 +1965,13 @@ function restoreData() {
 }
 async function applyBackup(text) {
   let obj;
-  try { obj = JSON.parse(text); } catch { toast('This is not a valid backup'); return; }
-  if (!obj || obj.app !== 'English Path' || !obj.state) { toast('This is not an English Path backup'); return; }
+  try { obj = JSON.parse(text); } catch { toast(hl('This is not a valid backup', 'ไฟล์สำรองข้อมูลไม่ถูกต้อง')); return; }
+  if (!obj || obj.app !== 'English Path' || !obj.state) { toast(hl('This is not an English Path backup', 'นี่ไม่ใช่ไฟล์สำรองของ English Path')); return; }
   closeModal();
-  const ok = await confirmModal({ title: 'Restore this backup?', text: `Backup from ${fmtDate(obj.exportedAt)}. Your current progress on this iPhone will be replaced.`, okText: 'Restore' });
+  const ok = await confirmModal({ title: hl('Restore this backup?', 'กู้คืนข้อมูลสำรองนี้?'), text: hl(`Backup from ${fmtDate(obj.exportedAt)}. Your current progress on this iPhone will be replaced.`, `ข้อมูลสำรองจากวันที่ ${fmtDate(obj.exportedAt)} ความก้าวหน้าปัจจุบันใน iPhone เครื่องนี้จะถูกแทนที่`), okText: hl('Restore', 'กู้คืน'), cancelText: hl('Cancel', 'ยกเลิก') });
   if (!ok) return;
   state = deepMerge(defaultState(), obj.state);
-  save(); applyTheme(); applyMode(); toast('Progress restored');
+  save(); applyTheme(); applyMode(); toast(hl('Progress restored', 'กู้คืนความก้าวหน้าแล้ว'));
   go(state.onboarded ? 'home' : 'welcome');
 }
 
@@ -1989,6 +1990,18 @@ const BOOK_C2 = [['🎨', 'Shades'], ['😏', 'Irony'], ['🪞', 'Reframe'], ['�
   ['🎚️', 'Strength'], ['🌏', 'Cultures'], ['🎼', 'Rhythm'], ['📊', 'Numbers'], ['🗣️', 'Fluency'], ['🎓', 'Finale']];
 const BOOK = { A1: BOOK_A1, A2: BOOK_A2, B1: BOOK_B1, B2: BOOK_B2, C1: BOOK_C1, C2: BOOK_C2 };
 const GIFT_STICKERS = ['🦄', '🐼', '🦊', '🐬', '🚀', '🌈', '🍦', '🎈', '🐢', '🦋', '🍉', '🎸', '🏝️', '🧸', '🪁', '🐙', '🦁', '🍩', '⛵', '🌻'];
+const BADGE_TH = {
+  first: 'ผ่านบทเรียนแรกของคุณ', three: 'ได้ 3 ดาวในหนึ่งบทเรียน', s25: 'สะสมให้ครบ 25 ดาว', s50: 'สะสมให้ครบ 50 ดาว', s100: 'สะสมให้ครบ 100 ดาว',
+  u1: 'เรียนจบ 1 หน่วย', u6: 'เรียนจบ 6 หน่วย', u12: 'เรียนจบ 12 หน่วย', st3: 'เรียนต่อเนื่อง 3 วัน', st7: 'เรียนต่อเนื่อง 7 วัน', st30: 'เรียนต่อเนื่อง 30 วัน',
+  w50: 'ทบทวน 50 คำ', gift: 'เปิดกล่องของขวัญกล่องแรก', exam: 'สอบผ่านข้อสอบระดับ A1', exam2: 'สอบผ่านข้อสอบระดับ A2', exam3: 'สอบผ่านข้อสอบระดับ B1',
+  exam4: 'สอบผ่านข้อสอบระดับ B2', exam5: 'สอบผ่านข้อสอบระดับ C1', exam6: 'สอบผ่านข้อสอบระดับ C2 และเรียนจบหลักสูตร'
+};
+const MISSION_TH = {
+  lesson: 'ผ่าน 1 บทเรียน', good: 'ได้คะแนน 80% ขึ้นไปในหนึ่งบทเรียน', three: 'ได้ 3 ดาวในหนึ่งบทเรียน', minutes: 'เรียน 5 นาที', review: 'ทบทวน 5 คำ'
+};
+const WEEKLY_TH = {
+  lessons: 'ผ่าน 8 บทเรียนในสัปดาห์นี้', days: 'เรียน 4 วันที่ต่างกันในสัปดาห์นี้', stars: 'ได้ดาวใหม่ 10 ดวงในสัปดาห์นี้', review: 'ทบทวนคำศัพท์ 3 วันที่ต่างกันในสัปดาห์นี้'
+};
 const MASCOT = [
   { at: 0, name: 'Egg' }, { at: 8, name: 'Cracking egg' }, { at: 25, name: 'Hatchling' },
   { at: 55, name: 'Chick' }, { at: 100, name: 'Young bird' }, { at: 150, name: 'Star bird' }, { at: 250, name: 'Super star bird' },
@@ -2107,8 +2120,8 @@ function checkRewards(quiet) {
   if (!ws.w.claimed && ws.done) { ws.w.claimed = true; R.gifts.unopened++; out.gift++; out.weekly = true; changed = true; }
   if (changed) save();
   if (!quiet && (out.gift || out.badges.length)) {
-    toast(out.gift ? (out.weekly ? '🎁 Weekly challenge done! You got a gift box' : '🎁 Missions done! You got a gift box')
-      : out.badges.length > 1 ? `🏅 ${out.badges.length} new medals!` : `🏅 New medal: ${BADGES.find(b => b.id === out.badges[0]).n}`);
+    toast(out.gift ? (out.weekly ? hl('🎁 Weekly challenge done! You got a gift box', '🎁 ทำภารกิจประจำสัปดาห์สำเร็จ! ได้รับกล่องของขวัญ') : hl('🎁 Missions done! You got a gift box', '🎁 ทำภารกิจครบแล้ว! ได้รับกล่องของขวัญ'))
+      : out.badges.length > 1 ? hl(`🏅 ${out.badges.length} new medals!`, `🏅 ได้เหรียญใหม่ ${out.badges.length} เหรียญ!`) : hl(`🏅 New medal: ${BADGES.find(b => b.id === out.badges[0]).n}`, `🏅 เหรียญใหม่: ${BADGES.find(b => b.id === out.badges[0]).n}`));
   }
   return out;
 }
@@ -2127,9 +2140,9 @@ function openGift(after) {
   openModal(`<div class="center gift-open">
       <div class="gift-box">🎁</div>
       <div class="gift-sticker">${GIFT_STICKERS[idx]}</div>
-      <h2>${isNew ? 'A new sticker!' : 'You have this one already'}</h2>
-      <p class="muted small">${isNew ? 'It is in your gift stickers now.' : 'Open the next gift box to find a new one.'}</p>
-      <button class="btn" data-x>Great!</button></div>`, m => {
+      <h2${hlAttr()}>${isNew ? hl('A new sticker!', 'ได้สติกเกอร์ใหม่!') : hl('You have this one already', 'คุณมีอันนี้แล้ว')}</h2>
+      <p class="muted small"${hlAttr()}>${isNew ? hl('It is in your gift stickers now.', 'อยู่ในสติกเกอร์จากของขวัญของคุณแล้ว') : hl('Open the next gift box to find a new one.', 'เปิดกล่องถัดไปเพื่อหาอันใหม่')}</p>
+      <button class="btn" data-x${hlAttr()}>${hl('Great!', 'เยี่ยม!')}</button></div>`, m => {
     $('[data-x]', m).onclick = () => { closeModal(); checkRewards(); after && after(); };
   });
 }
@@ -2242,21 +2255,21 @@ function mascotHtml(cls = '') {
   return `<div class="mascot-card ${cls}">
     <div class="mascot st${st}">${mascotSvg(st)}</div>
     <div class="grow"><b class="mascot-name">Pip · ${MASCOT[st].name}</b>
-      <div class="small muted">★ ${n} stars collected</div>
+      <div class="small muted"${hlAttr()}>${hl(`★ ${n} stars collected`, `เก็บดาวแล้ว ★ ${n} ดวง`)}</div>
       ${nx ? `<div class="bar" style="margin-top:8px"><i style="width:${Math.round((n - MASCOT[st].at) / (nx.at - MASCOT[st].at) * 100)}%"></i></div>
-        <div class="small muted" style="margin-top:4px">${nx.at - n} more star${nx.at - n === 1 ? '' : 's'} to grow into: ${nx.name}</div>`
-        : '<div class="small" style="margin-top:6px;font-weight:700;color:var(--p1)">Pip is fully grown!</div>'}</div></div>`;
+        <div class="small muted" style="margin-top:4px"${hlAttr()}>${hl(`${nx.at - n} more star${nx.at - n === 1 ? '' : 's'} to grow into: ${nx.name}`, `อีก ${nx.at - n} ดาวจะเติบโตเป็น: ${nx.name}`)}</div>`
+        : `<div class="small" style="margin-top:6px;font-weight:700;color:var(--p1)"${hlAttr()}>${hl('Pip is fully grown!', 'Pip โตเต็มที่แล้ว!')}</div>`}</div></div>`;
 }
 function missionsHtml(showGift = true) {
   const miss = ensureMissions(), g = state.rewards.gifts, ws = weeklyState();
-  const row = (done, text, v, target, unit) => `<div class="mission ${done ? 'done' : ''}"><span class="mk">${done ? '✅' : '⬜'}</span><span class="mt">${esc(text)}</span><span class="mp">${v}/${target}${unit ? ' ' + unit : ''}</span></div>`;
-  return `<div class="card"><h2>Today’s missions</h2>
-    ${miss.list.map(id => { const s = missionState(id); return row(s.done, s.m.text, s.v, s.m.target, s.m.unit); }).join('')}
-    <p class="small muted" style="margin:8px 0 0">${miss.claimed ? 'All done today. Great work! 🎉' : 'Finish all 3 to get a gift box 🎁'}</p>
-    <h3 style="margin-top:16px">Weekly challenge</h3>
-    ${row(ws.done, ws.c.text, ws.v, ws.c.target)}
-    <p class="small muted" style="margin:8px 0 0">${ws.w.claimed ? 'Challenge complete. You got a gift box! 🎁' : 'Complete it to get a gift box 🎁'}</p>
-    ${showGift && g.unopened ? `<button class="btn gift-btn" data-opengift style="margin-top:14px">🎁 Open a gift box${g.unopened > 1 ? ` (${g.unopened} waiting)` : ''}</button>` : ''}
+  const row = (done, text, v, target, unit) => `<div class="mission ${done ? 'done' : ''}"><span class="mk">${done ? '✅' : '⬜'}</span><span class="mt">${esc(text)}</span><span class="mp">${v}/${target}${unit ? ' ' + hl(unit, 'นาที') : ''}</span></div>`;
+  return `<div class="card"><h2${hlAttr()}>${hl('Today’s missions', 'ภารกิจวันนี้')}</h2>
+    ${miss.list.map(id => { const s = missionState(id); return row(s.done, hl(s.m.text, MISSION_TH[s.m.id]), s.v, s.m.target, s.m.unit); }).join('')}
+    <p class="small muted" style="margin:8px 0 0"${hlAttr()}>${miss.claimed ? hl('All done today. Great work! 🎉', 'วันนี้ทำครบแล้ว เก่งมาก! 🎉') : hl('Finish all 3 to get a gift box 🎁', 'ทำครบทั้ง 3 ข้อเพื่อรับกล่องของขวัญ 🎁')}</p>
+    <h3 style="margin-top:16px"${hlAttr()}>${hl('Weekly challenge', 'ภารกิจประจำสัปดาห์')}</h3>
+    ${row(ws.done, hl(ws.c.text, WEEKLY_TH[ws.c.id]), ws.v, ws.c.target)}
+    <p class="small muted" style="margin:8px 0 0"${hlAttr()}>${ws.w.claimed ? hl('Challenge complete. You got a gift box! 🎁', 'ภารกิจสำเร็จ ได้รับกล่องของขวัญแล้ว! 🎁') : hl('Complete it to get a gift box 🎁', 'ทำให้สำเร็จเพื่อรับกล่องของขวัญ 🎁')}</p>
+    ${showGift && g.unopened ? `<button class="btn gift-btn" data-opengift style="margin-top:14px"${hlAttr()}>${hl(`🎁 Open a gift box${g.unopened > 1 ? ` (${g.unopened} waiting)` : ''}`, `🎁 เปิดกล่องของขวัญ${g.unopened > 1 ? ` (รออยู่ ${g.unopened} กล่อง)` : ''}`)}</button>` : ''}
   </div>`;
 }
 function stickerBookHtml(preview) {
@@ -2270,35 +2283,35 @@ function stickerBookHtml(preview) {
   const cells = list.map(x => x.html);
   if (preview) {
     const shown = list.filter(x => x.on).map(x => x.html).slice(-8).join('');
-    return `<div class="card"><div class="row between"><h2 style="margin:0">Sticker book</h2><span class="small muted">${earned} of ${list.length} · ${golds} gold</span></div>
-      ${shown ? `<div class="sticker-grid" style="margin-top:12px">${shown}</div>` : '<p class="muted small">Finish all 5 lessons of a unit to get your first sticker.</p>'}
-      <button class="btn secondary" id="rw-all" style="margin-top:12px">Open sticker book &amp; rewards</button></div>`;
+    return `<div class="card"><div class="row between"><h2 style="margin:0"${hlAttr()}>${hl('Sticker book', 'สมุดสติกเกอร์')}</h2><span class="small muted"${hlAttr()}>${hl(`${earned} of ${list.length} · ${golds} gold`, `${earned} จาก ${list.length} · ทอง ${golds}`)}</span></div>
+      ${shown ? `<div class="sticker-grid" style="margin-top:12px">${shown}</div>` : `<p class="muted small"${hlAttr()}>${hl('Finish all 5 lessons of a unit to get your first sticker.', 'เรียนครบ 5 บทเรียนของหน่วยหนึ่งเพื่อรับสติกเกอร์แรก')}</p>`}
+      <button class="btn secondary" id="rw-all" style="margin-top:12px"${hlAttr()}>${hl('Open sticker book &amp; rewards', 'เปิดสมุดสติกเกอร์และรางวัล')}</button></div>`;
   }
-  return `<div class="card"><div class="row between"><h2 style="margin:0">Sticker book</h2><span class="small muted">${earned} of ${list.length} · ${golds} gold</span></div>
-    <p class="small muted" style="margin:6px 0 10px">Finish all 5 lessons of a unit to earn its sticker. Get 3 stars in every lesson (and finish Speaking) to make it gold ★.</p>
+  return `<div class="card"><div class="row between"><h2 style="margin:0"${hlAttr()}>${hl('Sticker book', 'สมุดสติกเกอร์')}</h2><span class="small muted"${hlAttr()}>${hl(`${earned} of ${list.length} · ${golds} gold`, `${earned} จาก ${list.length} · ทอง ${golds}`)}</span></div>
+    <p class="small muted" style="margin:6px 0 10px"${hlAttr()}>${hl('Finish all 5 lessons of a unit to earn its sticker. Get 3 stars in every lesson (and finish Speaking) to make it gold ★.', 'เรียนครบ 5 บทเรียนของหน่วยเพื่อรับสติกเกอร์ ได้ 3 ดาวในทุกบทเรียน (และเรียน Speaking จบ) เพื่อให้เป็นสติกเกอร์ทอง ★')}</p>
     <div class="sticker-grid">${cells.join('')}</div>
-    <h3 style="margin-top:16px">Gift stickers <span class="small muted">${G.stickers.length} of ${GIFT_STICKERS.length}</span></h3>
+    <h3 style="margin-top:16px"${hlAttr()}>${hl('Gift stickers', 'สติกเกอร์จากของขวัญ')} <span class="small muted">${hl(`${G.stickers.length} of ${GIFT_STICKERS.length}`, `${G.stickers.length} จาก ${GIFT_STICKERS.length}`)}</span></h3>
     <div class="gift-grid">${GIFT_STICKERS.map((e, i) => `<span class="${G.stickers.includes(i) ? 'on' : ''}">${G.stickers.includes(i) ? e : '·'}</span>`).join('')}</div></div>`;
 }
 function badgesHtml() {
   const R = state.rewards;
   const n = BADGES.filter(b => R.badges[b.id]).length;
-  return `<div class="card"><div class="row between"><h2 style="margin:0">Medals</h2><span class="small muted">${n} of ${BADGES.length}</span></div>
+  return `<div class="card"><div class="row between"><h2 style="margin:0"${hlAttr()}>${hl('Medals', 'เหรียญ')}</h2><span class="small muted"${hlAttr()}>${hl(`${n} of ${BADGES.length}`, `${n} จาก ${BADGES.length}`)}</span></div>
     <div class="badge-grid" style="margin-top:12px">${BADGES.map(b => R.badges[b.id]
-      ? `<div class="badge on"><span class="be">${b.e}</span><b>${esc(b.n)}</b><span class="small muted">${esc(b.d)}</span></div>`
-      : `<div class="badge"><span class="be">🔒</span><b>${esc(b.n)}</b><span class="small muted">${esc(b.d)}</span></div>`).join('')}</div></div>`;
+      ? `<div class="badge on"><span class="be">${b.e}</span><b>${esc(b.n)}</b><span class="small muted"${hlAttr()}>${esc(hl(b.d, BADGE_TH[b.id]))}</span></div>`
+      : `<div class="badge"><span class="be">🔒</span><b>${esc(b.n)}</b><span class="small muted"${hlAttr()}>${esc(hl(b.d, BADGE_TH[b.id]))}</span></div>`).join('')}</div></div>`;
 }
 function cupsHtml() {
   const T = state.rewards.trophies;
-  return `<div class="card"><h2>Level cups</h2><div class="cup-row">${LEVELS.map(L => T[L.code]
+  return `<div class="card"><h2${hlAttr()}>${hl('Level cups', 'ถ้วยรางวัลระดับ')}</h2><div class="cup-row">${LEVELS.map(L => T[L.code]
     ? `<div class="cup on"><span class="ce">🏆</span><b>${L.code}</b><span class="small muted">${fmtDate(T[L.code].date + 'T12:00:00')}</span></div>`
-    : `<div class="cup"><span class="ce">🏆</span><b>${L.code}</b><span class="small muted">Pass the exam</span></div>`).join('')}</div></div>`;
+    : `<div class="cup"><span class="ce">🏆</span><b>${L.code}</b><span class="small muted"${hlAttr()}>${hl('Pass the exam', 'สอบผ่านเพื่อรับ')}</span></div>`).join('')}</div></div>`;
 }
 const rewardsAllHtml = () => `<h2 style="margin:18px 0 8px">Rewards</h2>${mascotHtml('card')}${missionsHtml()}${stickerBookHtml(false)}${badgesHtml()}${cupsHtml()}`;
 function kidHomeRewards() {
   const g = state.rewards.gifts;
   return `${mascotHtml('card kid-hero')}
-    ${g.unopened ? `<button class="btn gift-btn" data-opengift style="margin-bottom:12px">🎁 Open your gift box${g.unopened > 1 ? ` (${g.unopened})` : ''}</button>` : ''}
+    ${g.unopened ? `<button class="btn gift-btn" data-opengift style="margin-bottom:12px"${hlAttr()}>${hl(`🎁 Open your gift box${g.unopened > 1 ? ` (${g.unopened})` : ''}`, `🎁 เปิดกล่องของขวัญของคุณ${g.unopened > 1 ? ` (${g.unopened})` : ''}`)}</button>` : ''}
     ${missionsHtml(false)}${stickerBookHtml(true)}`;
 }
 function bindRewards(root) {
@@ -2306,7 +2319,8 @@ function bindRewards(root) {
   const all = $('#rw-all', root); if (all) all.onclick = () => go('rewards');
 }
 ROUTES.rewards = view => {
-  view.innerHTML = `<h1>Rewards</h1>${mascotHtml('card')}${missionsHtml()}${stickerBookHtml(false)}${badgesHtml()}${cupsHtml()}`;
+  view.innerHTML = `<div class="row between"><h1 style="margin:0">Rewards</h1>${langChipHtml()}</div>${mascotHtml('card')}${missionsHtml()}${stickerBookHtml(false)}${badgesHtml()}${cupsHtml()}`;
+  bindLangChip(view);
   bindRewards(view);
 };
 /* Rewards box on the lesson summary page */
