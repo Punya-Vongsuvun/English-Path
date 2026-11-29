@@ -465,18 +465,20 @@ ROUTES.register = view => {
     view.innerHTML = `
       <div class="welcome-hero" style="padding-top:20px">
         <div class="app-logo">${I.path}</div>
-        <h1>Create your account</h1>
-        <p class="muted">You only do this once on this device.</p>
+        <h1${hlAttr()}>${hl('Create your account', 'สร้างบัญชีของคุณ')}</h1>
+        <p class="muted"${hlAttr()}>${hl('You only do this once on this device.', 'ทำเพียงครั้งเดียวบนอุปกรณ์เครื่องนี้')}</p>
       </div>
       <div class="card">
-        <div class="field"><label for="rg-name">Your name</label><input type="text" id="rg-name" maxlength="40" autocomplete="off" placeholder="Full name"></div>
-        <div class="field"><label for="rg-nick">Name we call you</label><input type="text" id="rg-nick" maxlength="20" autocomplete="off" placeholder="Nickname"></div>
+        <div class="field"><label for="rg-name"${hlAttr()}>${hl('Your name', 'ชื่อของคุณ')}</label><input type="text" id="rg-name" maxlength="40" autocomplete="off" placeholder="${hl('Full name', 'ชื่อ-นามสกุล')}"></div>
+        <div class="field"><label for="rg-nick"${hlAttr()}>${hl('Name we call you', 'ชื่อที่เราใช้เรียกคุณ')}</label><input type="text" id="rg-nick" maxlength="20" autocomplete="off" placeholder="${hl('Nickname', 'ชื่อเล่น')}"></div>
         <p class="small muted" id="rg-err" style="color:var(--bad);min-height:1.2em;margin:0"></p>
       </div>
-      <button class="btn" id="rg-go">Continue</button>`;
+      <button class="btn" id="rg-go"${hlAttr()}>${hl('Continue', 'ต่อไป')}</button>`;
+    view.insertAdjacentHTML('afterbegin', langRowHtml());
+    bindLangChip(view, ['#rg-name', '#rg-nick']);
     $('#rg-go').onclick = () => {
       const name = $('#rg-name').value.trim().replace(/\s+/g, ' '), nick = $('#rg-nick').value.trim().replace(/\s+/g, ' ');
-      if (!name || !nick) { $('#rg-err').textContent = 'Please fill in both names.'; return; }
+      if (!name || !nick) { $('#rg-err').textContent = hl('Please fill in both names.', 'กรุณากรอกทั้งสองช่อง'); return; }
       P.name = name; P.nick = nick; P.registeredAt = new Date().toISOString(); save(); render();
     };
     return;
@@ -484,18 +486,20 @@ ROUTES.register = view => {
   view.innerHTML = `
     <div class="welcome-hero" style="padding-top:20px">
       <div class="app-logo">${I.check}</div>
-      <h1>Waiting for approval</h1>
-      <p class="muted">Hi ${esc(P.nick)}! The owner of English Path needs to approve this device. Ask the owner to enter the approval code.</p>
+      <h1${hlAttr()}>${hl('Waiting for approval', 'รอการอนุมัติ')}</h1>
+      <p class="muted"${hlAttr()}>${hl(`Hi ${esc(P.nick)}! The owner of English Path needs to approve this device. Ask the owner to enter the approval code.`, `สวัสดี ${esc(P.nick)}! เจ้าของ English Path ต้องอนุมัติอุปกรณ์เครื่องนี้ กรุณาให้เจ้าของใส่รหัสอนุมัติ`)}</p>
     </div>
     <div class="card">
-      <div class="field"><label for="rg-code">Approval code</label><input type="text" id="rg-code" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" placeholder="Owner code"></div>
+      <div class="field"><label for="rg-code"${hlAttr()}>${hl('Approval code', 'รหัสอนุมัติ')}</label><input type="text" id="rg-code" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" placeholder="${hl('Owner code', 'รหัสของเจ้าของ')}"></div>
       <p class="small muted" id="rg-err" style="color:var(--bad);min-height:1.2em;margin:0"></p>
     </div>
-    <div class="stack"><button class="btn" id="rg-ok">Approve</button></div>`;
+    <div class="stack"><button class="btn" id="rg-ok"${hlAttr()}>${hl('Approve', 'อนุมัติ')}</button></div>`;
+  view.insertAdjacentHTML('afterbegin', langRowHtml());
+  bindLangChip(view, ['#rg-code']);
   $('#rg-ok').onclick = async () => {
     const r = await ownerCodeOk($('#rg-code').value.trim());
-    if (r === null) { $('#rg-err').textContent = 'Approval needs a secure connection (https).'; return; }
-    if (!r) { $('#rg-err').textContent = 'That code is not correct.'; return; }
+    if (r === null) { $('#rg-err').textContent = hl('Approval needs a secure connection (https).', 'การอนุมัติต้องใช้การเชื่อมต่อที่ปลอดภัย (https)'); return; }
+    if (!r) { $('#rg-err').textContent = hl('That code is not correct.', 'รหัสไม่ถูกต้อง'); return; }
     P.approved = true; save(); welcomeStep = 0; go(state.onboarded ? 'home' : 'welcome');
   };
 };
@@ -808,20 +812,22 @@ ROUTES.result = view => {
     return `<div style="margin:14px 0">
       <div class="row between"><b>${SECTION_NAMES[sec]}</b><span class="chip">${esc(x.level || '—')}</span></div>
       <div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div>
-      <div class="small muted" style="margin-top:4px">${x.correct ?? 0} of ${x.total ?? 0} correct</div></div>`;
+      <div class="small muted" style="margin-top:4px"${hlAttr()}>${hl(`${x.correct ?? 0} of ${x.total ?? 0} correct`, `ถูก ${x.correct ?? 0} จาก ${x.total ?? 0} ข้อ`)}</div></div>`;
   }).join('');
-  const sp = P.speaking && P.speaking.length ? `${Math.round(P.speaking.reduce((a, b) => a + b, 0) / P.speaking.length)}% of words recognised (practice only)` : 'Not scored';
+  const sp = P.speaking && P.speaking.length ? hl(`${Math.round(P.speaking.reduce((a, b) => a + b, 0) / P.speaking.length)}% of words recognised (practice only)`, `จดจำคำได้ ${Math.round(P.speaking.reduce((a, b) => a + b, 0) / P.speaking.length)}% (ฝึกเท่านั้น)`) : hl('Not scored', 'ไม่มีคะแนน');
   view.innerHTML = `
-    <div class="center" style="padding-top:24px">
-      <p class="muted" style="margin:0">Your recommended start level</p>
+    ${langRowHtml()}
+    <div class="center" style="padding-top:12px">
+      <p class="muted" style="margin:0"${hlAttr()}>${hl('Your recommended start level', 'ระดับที่แนะนำให้เริ่มเรียน')}</p>
       <div class="level-badge big" style="margin-top:14px">${L.code}</div>
       <h1 style="margin-top:14px">${L.name}</h1>
-      <p class="muted">${esc(L.desc)}</p>
-      ${P.preA1 ? '<p class="small muted">Your result is below A1, so you will start from the very beginning of A1.</p>' : ''}
+      <p class="muted"${hlAttr()}>${esc(hl(L.desc, L.descTh))}</p>
+      ${P.preA1 ? `<p class="small muted"${hlAttr()}>${hl('Your result is below A1, so you will start from the very beginning of A1.', 'ผลของคุณต่ำกว่า A1 คุณจึงจะเริ่มจากจุดเริ่มต้นของ A1')}</p>` : ''}
     </div>
-    <div class="card"><h2>Skills</h2>${rows}
-      <div class="row between" style="margin-top:6px"><b>Speaking</b><span class="small muted">${esc(sp)}</span></div></div>
-    <div class="sticky-bottom"><button class="btn" id="go">Start Learning</button></div>`;
+    <div class="card"><h2${hlAttr()}>${hl('Skills', 'ทักษะ')}</h2>${rows}
+      <div class="row between" style="margin-top:6px"><b>Speaking</b><span class="small muted"${hlAttr()}>${esc(sp)}</span></div></div>
+    <div class="sticky-bottom"><button class="btn" id="go"${hlAttr()}>${hl('Start Learning', 'เริ่มเรียน')}</button></div>`;
+  bindLangChip(view);
   $('#go').onclick = () => go('home');
 };
 
@@ -1014,10 +1020,15 @@ const TEST_INFO = {
 const hl = (en, th) => state.settings.helpLang === 'th' ? th : en;
 const hlAttr = () => state.settings.helpLang === 'th' ? ' lang="th"' : '';
 const langChipHtml = () => `<button class="chip lang-chip" id="lang" aria-label="Help language">${state.settings.helpLang === 'th' ? 'ไทย' : 'EN'}</button>`;
-function bindLangChip(view) {
+function bindLangChip(view, keep = []) {
   const b = $('#lang', view);
-  if (b) b.onclick = () => { state.settings.helpLang = state.settings.helpLang === 'th' ? 'en' : 'th'; save(); render(); };
+  if (b) b.onclick = () => {
+    const vals = keep.map(sel => { const e = $(sel); return e ? e.value : ''; });
+    state.settings.helpLang = state.settings.helpLang === 'th' ? 'en' : 'th'; save(); render();
+    keep.forEach((sel, i) => { const e = $(sel); if (e) e.value = vals[i]; });
+  };
 }
+const langRowHtml = () => `<div class="row" style="justify-content:flex-end">${langChipHtml()}</div>`;
 const tr = (o, lang) => (o && typeof o === 'object' && !Array.isArray(o)) ? (o[lang] ?? o.en) : o;
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const PRAISE = {
@@ -1645,9 +1656,10 @@ function answerKeyHtml(items) {
     </div>`;
   }).join('');
   return `<div class="card"><h2>Answer key</h2>
-    <p class="small muted" style="margin-top:0">${wrong ? `${wrong} question${wrong === 1 ? '' : 's'} to learn from. Read the reasons below.` : 'All correct. Read the reasons to remember them.'}</p>${rows}</div>`;
+    <p class="small muted" style="margin-top:0"${hlAttr()}>${wrong ? hl(`${wrong} question${wrong === 1 ? '' : 's'} to learn from. Read the reasons below.`, `มี ${wrong} ข้อให้เรียนรู้ อ่านเหตุผลด้านล่าง`) : hl('All correct. Read the reasons to remember them.', 'ถูกทุกข้อ อ่านเหตุผลเพื่อช่วยจำ')}</p>${rows}</div>`;
 }
 
+let doneFxFor = null, examFxFor = null;
 ROUTES.done = view => {
   const R = state.lastResult;
   const f = R && findUnit(R.unitId);
@@ -1655,35 +1667,38 @@ ROUTES.done = view => {
   const kid = state.settings.mode === 'kid';
   const skill = SKILLS.find(s => s.id === R.skill);
   const praise = kid
-    ? ['Keep going! You can do it! 💪', 'Good try! 🌈', 'Great job! 🌟', 'Amazing! You are a star! 🎉'][R.stars]
-    : ['Keep practising.', 'Passed.', 'Very good.', 'Excellent.'][R.stars];
+    ? hl(['Keep going! You can do it! 💪', 'Good try! 🌈', 'Great job! 🌟', 'Amazing! You are a star! 🎉'], ['สู้ต่อไป! คุณทำได้! 💪', 'พยายามได้ดี! 🌈', 'เยี่ยมมาก! 🌟', 'สุดยอด! คุณคือดาวเด่น! 🎉'])[R.stars]
+    : hl(['Keep practising.', 'Passed.', 'Very good.', 'Excellent.'], ['ฝึกต่อไปนะ', 'ผ่านแล้ว', 'ดีมาก', 'ยอดเยี่ยม'])[R.stars];
   const idx = UNIT_SKILLS.indexOf(R.skill);
   const nextSkill = UNIT_SKILLS[idx + 1];
-  const mins = R.secs >= 60 ? `${Math.floor(R.secs / 60)} min ${R.secs % 60} s` : `${R.secs} s`;
+  const mins = R.secs >= 60 ? hl(`${Math.floor(R.secs / 60)} min ${R.secs % 60} s`, `${Math.floor(R.secs / 60)} นาที ${R.secs % 60} วินาที`) : hl(`${R.secs} s`, `${R.secs} วินาที`);
   view.innerHTML = `
-    <div class="center" style="padding-top:18px">
+    ${langRowHtml()}
+    <div class="center" style="padding-top:6px">
       <span class="chip">${skill.icon} ${skill.name} · ${esc(f.unit.title)}</span>
       <div class="stars big">${[1, 2, 3].map(n => `<span class="star ${n <= R.stars ? 'on' : ''}" style="animation-delay:${0.3 + n * 0.3}s">★</span>`).join('')}</div>
-      <h1 style="margin-top:6px">${R.speaking ? 'Completed!' : R.pct + '%'}</h1>
+      <h1 style="margin-top:6px"${hlAttr()}>${R.speaking ? hl('Completed!', 'เสร็จแล้ว!') : R.pct + '%'}</h1>
       <p class="muted" style="margin-top:0"><b>${esc(nickName())}</b> — ${esc(praise)}</p>
-      ${!R.speaking && R.stars === 0 ? '<p class="small muted">You need 60% to earn a star. Study the answer key below, then try again!</p>' : ''}
-      ${R.improved ? '<p class="small" style="color:var(--ok);font-weight:700">New best!</p>' : ''}
+      ${!R.speaking && R.stars === 0 ? `<p class="small muted"${hlAttr()}>${hl('You need 60% to earn a star. Study the answer key below, then try again!', 'ต้องได้ 60% จึงจะได้ดาว ศึกษาเฉลยด้านล่าง แล้วลองอีกครั้ง!')}</p>` : ''}
+      ${R.improved ? `<p class="small" style="color:var(--ok);font-weight:700"${hlAttr()}>${hl('New best!', 'สถิติใหม่!')}</p>` : ''}
     </div>
     <div class="grid2">
-      ${R.speaking ? '' : `<div class="stat"><b>${R.correct} / ${R.total}</b><span>Correct</span></div><div class="stat"><b>${R.total - R.correct}</b><span>To improve</span></div>`}
-      <div class="stat"><b>${mins}</b><span>Time</span></div>
-      ${R.skill === 'vocab' ? `<div class="stat"><b>${R.newWords}</b><span>New words for Review</span></div>` : ''}
+      ${R.speaking ? '' : `<div class="stat"><b>${R.correct} / ${R.total}</b><span${hlAttr()}>${hl('Correct', 'ถูก')}</span></div><div class="stat"><b>${R.total - R.correct}</b><span${hlAttr()}>${hl('To improve', 'ต้องปรับปรุง')}</span></div>`}
+      <div class="stat"><b>${mins}</b><span${hlAttr()}>${hl('Time', 'เวลา')}</span></div>
+      ${R.skill === 'vocab' ? `<div class="stat"><b>${R.newWords}</b><span${hlAttr()}>${hl('New words for Review', 'คำใหม่เข้า Review')}</span></div>` : ''}
     </div>
-    ${R.unlocked ? `<div class="card" style="text-align:center"><b>🔓 Unlocked: ${esc(R.unlocked)}</b></div>` : ''}
+    ${R.unlocked ? `<div class="card" style="text-align:center"><b${hlAttr()}>${hl('🔓 Unlocked: ', '🔓 ปลดล็อก: ')}${esc(R.unlocked)}</b></div>` : ''}
     ${rewardsBoxHtml(R.rewards)}
     ${R.review && R.review.length ? answerKeyHtml(R.review) : ''}
     <div class="stack" style="margin-top:16px">
-      ${nextSkill ? `<button class="btn" id="nextl">Next lesson: ${SKILLS[idx + 1].name}</button>` : ''}
-      <button class="btn ${nextSkill ? 'secondary' : ''}" id="again">Study again (new test)</button>
-      <button class="btn ghost" id="unit">Back to unit</button>
+      ${nextSkill ? `<button class="btn" id="nextl"${hlAttr()}>${hl('Next lesson: ', 'บทเรียนถัดไป: ')}${SKILLS[idx + 1].name}</button>` : ''}
+      <button class="btn ${nextSkill ? 'secondary' : ''}" id="again"${hlAttr()}>${hl('Study again (new test)', 'เรียนอีกครั้ง (ข้อสอบชุดใหม่)')}</button>
+      <button class="btn ghost" id="unit"${hlAttr()}>${hl('Back to unit', 'กลับไปหน้าหน่วย')}</button>
     </div>`;
+  bindLangChip(view);
   bindRewards(view);
-  if (R.stars > 0) {
+  if (R.stars > 0 && doneFxFor !== R) {   // sound and confetti once, not again when the language is switched
+    doneFxFor = R;
     setTimeout(() => { SFX.play(R.stars === 3 ? 'done' : 'star'); }, 600);
     confetti(kid ? 60 : (R.stars === 3 ? 18 : 8));
   }
@@ -2328,14 +2343,14 @@ function rewardsBoxHtml(rw) {
   const miss = ensureMissions(), done = miss.list.filter(id => missionState(id).done).length;
   const lines = [];
   if (rw) {
-    rw.stickers.forEach(s => lines.push(`<div class="rw-line"><span class="rw-e">${s.e}</span><span><b>New sticker: ${esc(s.n)}</b><br><span class="small muted">You finished a whole unit!</span></span></div>`));
-    rw.golds.forEach(s => lines.push(`<div class="rw-line"><span class="rw-e gold">${s.e}</span><span><b>Gold sticker: ${esc(s.n)}</b><br><span class="small muted">3 stars in every lesson!</span></span></div>`));
-    rw.badges.forEach(id => { const b = BADGES.find(x => x.id === id); lines.push(`<div class="rw-line"><span class="rw-e">${b.e}</span><span><b>New medal: ${esc(b.n)}</b><br><span class="small muted">${esc(b.d)}</span></span></div>`); });
-    if (rw.mascot !== null) lines.push(`<div class="rw-line"><span class="rw-e mini">${mascotSvg(rw.mascot)}</span><span><b>Pip grew: ${MASCOT[rw.mascot].name}!</b><br><span class="small muted">Keep collecting stars.</span></span></div>`);
-    if (rw.gift) lines.push(`<div class="rw-line"><span class="rw-e">🎁</span><span><b>You got a gift box!</b><br><span class="small muted">${rw.weekly ? 'Weekly challenge complete.' : 'All 3 missions complete.'}</span></span><button class="btn small" data-opengift>Open</button></div>`);
+    rw.stickers.forEach(s => lines.push(`<div class="rw-line"><span class="rw-e">${s.e}</span><span${hlAttr()}><b>${hl('New sticker: ', 'สติกเกอร์ใหม่: ')}${esc(s.n)}</b><br><span class="small muted">${hl('You finished a whole unit!', 'คุณเรียนจบทั้งหน่วย!')}</span></span></div>`));
+    rw.golds.forEach(s => lines.push(`<div class="rw-line"><span class="rw-e gold">${s.e}</span><span${hlAttr()}><b>${hl('Gold sticker: ', 'สติกเกอร์ทอง: ')}${esc(s.n)}</b><br><span class="small muted">${hl('3 stars in every lesson!', 'ได้ 3 ดาวในทุกบทเรียน!')}</span></span></div>`));
+    rw.badges.forEach(id => { const b = BADGES.find(x => x.id === id); lines.push(`<div class="rw-line"><span class="rw-e">${b.e}</span><span${hlAttr()}><b>${hl('New medal: ', 'เหรียญใหม่: ')}${esc(b.n)}</b><br><span class="small muted">${esc(hl(b.d, BADGE_TH[b.id]))}</span></span></div>`); });
+    if (rw.mascot !== null) lines.push(`<div class="rw-line"><span class="rw-e mini">${mascotSvg(rw.mascot)}</span><span${hlAttr()}><b>${hl('Pip grew: ', 'Pip เติบโตเป็น: ')}${MASCOT[rw.mascot].name}!</b><br><span class="small muted">${hl('Keep collecting stars.', 'สะสมดาวต่อไปนะ')}</span></span></div>`);
+    if (rw.gift) lines.push(`<div class="rw-line"><span class="rw-e">🎁</span><span${hlAttr()}><b>${hl('You got a gift box!', 'คุณได้กล่องของขวัญ!')}</b><br><span class="small muted">${rw.weekly ? hl('Weekly challenge complete.', 'ภารกิจประจำสัปดาห์สำเร็จ') : hl('All 3 missions complete.', 'ทำภารกิจครบทั้ง 3 ข้อ')}</span></span><button class="btn small" data-opengift${hlAttr()}>${hl('Open', 'เปิด')}</button></div>`);
   }
-  return `<div class="card rw-box"><h2>Rewards</h2>${lines.join('') || '<p class="small muted" style="margin:0 0 8px">No new stickers or medals this time. Keep going!</p>'}
-    <div class="small muted" style="margin-top:8px">Today’s missions: <b>${done} of 3</b> done${miss.claimed ? ' · gift box earned 🎁' : ''}</div></div>`;
+  return `<div class="card rw-box"><h2>Rewards</h2>${lines.join('') || `<p class="small muted" style="margin:0 0 8px"${hlAttr()}>${hl('No new stickers or medals this time. Keep going!', 'ครั้งนี้ยังไม่มีสติกเกอร์หรือเหรียญใหม่ สู้ต่อไป!')}</p>`}
+    <div class="small muted" style="margin-top:8px"${hlAttr()}>${hl(`Today’s missions: <b>${done} of 3</b> done${miss.claimed ? ' · gift box earned 🎁' : ''}`, `ภารกิจวันนี้: ทำแล้ว <b>${done} จาก 3</b>${miss.claimed ? ' · ได้กล่องของขวัญแล้ว 🎁' : ''}`)}</div></div>`;
 }
 
 /* ================= Phase 2b: level exam ================= */
@@ -2477,6 +2492,13 @@ function finishExam(S) {
   save();
   go('examresult/' + code);
 }
+const EXAM_ADVICE_TH = {
+  vocab: 'Vocabulary: เรียนบทคำศัพท์ซ้ำ และฝึกคำศัพท์ในแท็บ Review',
+  grammar: 'Grammar: อ่านเกร็ดไวยากรณ์ในบทเรียน Reading และเรียนบท Writing ซ้ำ',
+  reading: 'Reading: เรียนบท Reading ซ้ำ อ่านข้อความให้จบก่อน แล้วหาประโยคที่ให้คำตอบของแต่ละข้อ',
+  listening: 'Listening: เรียนบท Listening ซ้ำ เล่นเสียงอีกครั้งและใช้ปุ่ม Slow',
+  writing: 'Writing: เรียนบท Writing ซ้ำ ตรวจการสะกด a / an และคำลงท้ายของกริยา (-s, -ed, -ing)'
+};
 const EXAM_ADVICE = {
   vocab: 'Vocabulary: redo the Vocabulary lessons and practise your words in the Review tab.',
   grammar: 'Grammar: read the grammar tips in the Reading lessons and redo the Writing lessons.',
@@ -2491,32 +2513,34 @@ ROUTES.examresult = (view, [code]) => {
   const weak = EXAM_PARTS.filter(p => R.skills[p.sk] && !R.skills[p.sk].ok);
   const nextL = levelByIndex(levelIndex(code) + 1);
   const lastLevel = levelIndex(code) >= LEVELS.length;   // C2: there is no level after it
-  const mins = R.secs >= 60 ? `${Math.floor(R.secs / 60)} min` : `${R.secs} s`;
+  const mins = R.secs >= 60 ? hl(`${Math.floor(R.secs / 60)} min`, `${Math.floor(R.secs / 60)} นาที`) : hl(`${R.secs} s`, `${R.secs} วินาที`);
   view.innerHTML = `
-    <div class="center" style="padding-top:14px">
+    ${langRowHtml()}
+    <div class="center" style="padding-top:6px">
       <span class="chip">${code} Level exam</span>
       <div style="font-size:72px;line-height:1.1;margin-top:8px">${R.passed ? '🏆' : '💪'}</div>
-      <h1 style="margin-top:4px">${R.passed ? `You passed, ${esc(nickName())}!` : kid ? 'Almost there!' : 'Not passed yet'}</h1>
-      <p class="muted" style="margin-top:0">${R.passed ? (R.firstPass ? (lastLevel ? `${code} cup earned.` : `${code} cup earned. ${nextL.code} is unlocked.`) : 'Well done. You passed again.') : 'Read the answers below, practise, and try again with new questions.'}</p>
+      <h1 style="margin-top:4px"${hlAttr()}>${R.passed ? hl(`You passed, ${esc(nickName())}!`, `คุณสอบผ่านแล้ว, ${esc(nickName())}!`) : kid ? hl('Almost there!', 'เกือบแล้ว!') : hl('Not passed yet', 'ยังไม่ผ่าน')}</h1>
+      <p class="muted" style="margin-top:0"${hlAttr()}>${R.passed ? (R.firstPass ? (lastLevel ? hl(`${code} cup earned.`, `ได้ถ้วยรางวัล ${code} แล้ว`) : hl(`${code} cup earned. ${nextL.code} is unlocked.`, `ได้ถ้วยรางวัล ${code} แล้ว ปลดล็อก ${nextL.code} แล้ว`)) : hl('Well done. You passed again.', 'เยี่ยมมาก คุณสอบผ่านอีกครั้ง')) : hl('Read the answers below, practise, and try again with new questions.', 'อ่านเฉลยด้านล่าง ฝึกฝน แล้วลองสอบอีกครั้งด้วยข้อสอบชุดใหม่')}</p>
     </div>
-    ${R.passed && lastLevel ? `<div class="card" style="text-align:center"><div style="font-size:44px">🎓</div><h2 style="margin:4px 0">Course complete</h2>
-      <p class="muted" style="margin:0">Congratulations, ${esc(state.profile.name)}! You have finished every level of English Path, from A1 to C2. Your lessons and review words stay here, so you can keep practising any time.</p></div>` : ''}
+    ${R.passed && lastLevel ? `<div class="card" style="text-align:center"><div style="font-size:44px">🎓</div><h2 style="margin:4px 0"${hlAttr()}>${hl('Course complete', 'จบหลักสูตรแล้ว')}</h2>
+      <p class="muted" style="margin:0"${hlAttr()}>${hl(`Congratulations, ${esc(state.profile.name)}! You have finished every level of English Path, from A1 to C2. Your lessons and review words stay here, so you can keep practising any time.`, `ขอแสดงความยินดี ${esc(state.profile.name)}! คุณเรียนจบทุกระดับของ English Path ตั้งแต่ A1 ถึง C2 แล้ว บทเรียนและคำศัพท์ทบทวนของคุณยังอยู่ที่นี่ ฝึกต่อได้ทุกเมื่อ`)}</p></div>` : ''}
     <div class="grid2">
-      <div class="stat"><b>${R.pct}%</b><span>Total score (need ${EXAM_TOTAL_PASS}%)</span></div>
-      <div class="stat"><b>${R.c} / ${R.t}</b><span>Correct · ${mins}</span></div>
+      <div class="stat"><b>${R.pct}%</b><span${hlAttr()}>${hl(`Total score (need ${EXAM_TOTAL_PASS}%)`, `คะแนนรวม (ต้องได้ ${EXAM_TOTAL_PASS}%)`)}</span></div>
+      <div class="stat"><b>${R.c} / ${R.t}</b><span${hlAttr()}>${hl('Correct', 'ถูก')} · ${mins}</span></div>
     </div>
-    <div class="card"><h2>Your skills</h2>
-      ${EXAM_PARTS.filter(p => R.skills[p.sk]).map(p => { const s = R.skills[p.sk]; return `<div style="margin:10px 0"><div class="row between"><b>${p.name}</b><span class="small" style="color:var(${s.ok ? '--ok' : '--bad'});font-weight:700">${s.c}/${s.t} · ${s.pct}% ${s.ok ? '✓' : '— need 70%'}</span></div>
+    <div class="card"><h2${hlAttr()}>${hl('Your skills', 'ทักษะของคุณ')}</h2>
+      ${EXAM_PARTS.filter(p => R.skills[p.sk]).map(p => { const s = R.skills[p.sk]; return `<div style="margin:10px 0"><div class="row between"><b>${p.name}</b><span class="small" style="color:var(${s.ok ? '--ok' : '--bad'});font-weight:700">${s.c}/${s.t} · ${s.pct}% ${s.ok ? '✓' : hl('— need 70%', '— ต้องได้ 70%')}}</span></div>
         <div class="bar skillbar ${s.ok ? '' : 'low'}"><i style="width:${s.pct}%"></i><b class="mark"></b></div></div>`; }).join('')}
-      <p class="small muted" style="margin:6px 0 0">The line on each bar is 70%.</p></div>
-    ${R.passed ? '' : `<div class="card"><h2>What to practise</h2>${weak.length ? `<ul class="steps">${weak.map(p => `<li>${esc(EXAM_ADVICE[p.sk])}</li>`).join('')}</ul>`
-      : '<p style="margin:0">Every skill is above 70%, but the total is below 85%. Practise every skill a little more.</p>'}</div>`}
-    ${R.badges.length ? `<div class="card"><h2>Rewards</h2>${R.badges.map(id => { const b = BADGES.find(x => x.id === id); return `<div class="rw-line"><span class="rw-e">${b.e}</span><span><b>New medal: ${esc(b.n)}</b><br><span class="small muted">${esc(b.d)}</span></span></div>`; }).join('')}</div>` : ''}
+      <p class="small muted" style="margin:6px 0 0"${hlAttr()}>${hl('The line on each bar is 70%.', 'เส้นบนแถบแต่ละแถบคือ 70%')}</p></div>
+    ${R.passed ? '' : `<div class="card"><h2${hlAttr()}>${hl('What to practise', 'ควรฝึกอะไร')}</h2>${weak.length ? `<ul class="steps">${weak.map(p => `<li${hlAttr()}>${esc(hl(EXAM_ADVICE[p.sk], EXAM_ADVICE_TH[p.sk]))}</li>`).join('')}</ul>`
+      : `<p style="margin:0"${hlAttr()}>${hl('Every skill is above 70%, but the total is below 85%. Practise every skill a little more.', 'ทุกทักษะได้เกิน 70% แต่คะแนนรวมต่ำกว่า 85% ลองฝึกทุกทักษะเพิ่มอีกเล็กน้อย')}</p>`}</div>`}
+    ${R.badges.length ? `<div class="card"><h2>Rewards</h2>${R.badges.map(id => { const b = BADGES.find(x => x.id === id); return `<div class="rw-line"><span class="rw-e">${b.e}</span><span${hlAttr()}><b>${hl('New medal: ', 'เหรียญใหม่: ')}${esc(b.n)}</b><br><span class="small muted">${esc(hl(b.d, BADGE_TH[b.id]))}</span></span></div>`; }).join('')}</div>` : ''}
     ${answerKeyHtml(R.review)}
     <div class="stack" style="margin-top:16px">
-      ${R.passed ? `<button class="btn" id="go-learn">Back to Learn</button>` : `<button class="btn" id="retake">Take the exam again</button><button class="btn secondary" id="go-learn">Back to Learn</button>`}
+      ${R.passed ? `<button class="btn" id="go-learn"${hlAttr()}>${hl('Back to Learn', 'กลับไปหน้า Learn')}</button>` : `<button class="btn" id="retake">Take the exam again</button><button class="btn secondary" id="go-learn"${hlAttr()}>${hl('Back to Learn', 'กลับไปหน้า Learn')}</button>`}
     </div>`;
-  if (R.passed) { setTimeout(() => SFX.play('done'), 500); confetti(kid ? 70 : 24); }
+  bindLangChip(view);
+  if (R.passed && examFxFor !== R) { examFxFor = R; setTimeout(() => SFX.play('done'), 500); confetti(kid ? 70 : 24); }
   $('#go-learn').onclick = () => go(R.passed ? 'learn' : 'level/' + code);
   const rt = $('#retake'); if (rt) rt.onclick = () => startExam(code);
 };
