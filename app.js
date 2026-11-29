@@ -1131,7 +1131,14 @@ function bindPlayer(root, text) {
   if (p) p.onclick = () => { p.classList.add('playing'); TTS.speak(text, { onend: () => p.classList.remove('playing') }); };
   if (s) s.onclick = () => TTS.speak(text, { rate: 0.6 });
 }
-const bottomHtml = (label, disabled) => `<div class="sticky-bottom" data-bottom><button class="btn" data-next ${disabled ? 'disabled' : ''}>${label}</button></div>`;
+const bottomHtml = (label, disabled, backLabel) => backLabel
+  ? `<div class="sticky-bottom" data-bottom><div class="grid2"><button class="btn secondary" data-back>${backLabel}</button><button class="btn" data-next ${disabled ? 'disabled' : ''}>${label}</button></div></div>`
+  : `<div class="sticky-bottom" data-bottom><button class="btn" data-next ${disabled ? 'disabled' : ''}>${label}</button></div>`;
+const TEST_KINDS = ['mc', 'type', 'order'];   // answering steps: no way back once they start
+/* Thai reading with syllable dashes: "*เจน*เนอรัส" -> "เจน-เนอรัส" (dash where the stress marks split the word) */
+function readingDashed(r) {
+  return String(r).split(' ').map(tok => tok.split('*').filter(Boolean).join('-')).join(' ');
+}
 
 /* ---------- Build the steps of a lesson (stored so a resumed lesson is identical) ---------- */
 function pickFresh(pool, n, rec, tag) {
@@ -1418,8 +1425,12 @@ ROUTES.lesson = (view, [uid, skill]) => {
 
 function lessonView(view, A, unit) {
   A.given = A.given || {};
-  const total = A.steps.length, i = A.step;
-  if (i >= total) { finishLesson(A, unit); return; }
+  const total = A.steps.length;
+  if (A.step >= total) { finishLesson(A, unit); return; }
+  // A.step = furthest step reached; A.pos = the step being viewed (behind A.step after pressing Back)
+  if (A.pos == null || A.pos > A.step) A.pos = A.step;
+  if (A.pos < A.step && TEST_KINDS.includes(A.steps[A.pos].k)) A.pos = A.step;   // answered questions are never shown again
+  const i = A.pos;
   const st = A.steps[i];
   if (!A.langs[i]) A.langs[i] = state.settings.helpLang;      // language is locked when the question starts
   const lang = A.langs[i];
@@ -1445,9 +1456,20 @@ function lessonView(view, A, unit) {
   const box = $('#ex', view);
   const next = () => {
     A.spent += Math.min(120, (Date.now() - A.last) / 1000);
-    A.step = Math.max(A.step, i + 1); save(); render();
+    A.step = Math.max(A.step, i + 1); A.pos = i + 1; save(); render();
   };
-  const simple = (html, label, disabled) => { box.innerHTML = html + bottomHtml(label, disabled); return $('[data-next]', box); };
+  // Back is offered on study pages only: never on or right after a test question
+  const canBack = i > 0 && !TEST_KINDS.includes(st.k) && !TEST_KINDS.includes(A.steps[i - 1].k);
+  const back = () => {
+    TTS.stop(); ASR.stop(); Recorder.stop();
+    A.spent += Math.min(120, (Date.now() - A.last) / 1000);
+    A.pos = i - 1; save(); render();
+  };
+  const simple = (html, label, disabled) => {
+    box.innerHTML = html + bottomHtml(label, disabled, canBack ? (lang === 'th' ? 'ย้อนกลับ' : 'Back') : '');
+    const bb = $('[data-back]', box); if (bb) bb.onclick = back;
+    return $('[data-next]', box);
+  };
 
   if (st.k === 'brief') {
     const sk = SKILLS.find(s => s.id === A.skill), g = SKILL_GUIDE[A.skill], br = (unit.brief || {})[A.skill];
@@ -1477,7 +1499,7 @@ function lessonView(view, A, unit) {
   } else if (st.k === 'card') {
     const w = unit.vocab[st.wi];
     const btn = simple(`<span class="chip"${lang === 'th' ? ' lang="th"' : ''}>${lang === 'th' ? `คำศัพท์ใหม่ ${st.wi + 1} จาก ${unit.vocab.length}` : `New word ${st.wi + 1} of ${unit.vocab.length}`}</span>
-      <div class="flash"><div class="flash-e">${esc(w.e)}</div><div class="flash-w">${esc(w.w)}</div>
+      <div class="flash"><div class="flash-e">${esc(w.e)}</div><div class="flash-w">${esc(w.w)}</div>${lang === 'th' && (window.READINGS || {})[w.w.toLowerCase()] ? `<div class="flash-rd" lang="th">(${esc(readingDashed(window.READINGS[w.w.toLowerCase()]))})</div>` : ''}
         <div class="row" style="justify-content:center;flex-wrap:wrap"><button class="btn small secondary" data-say="w">${I.volume} ${lang === 'th' ? 'คำศัพท์' : 'Word'}</button><button class="btn small secondary" data-say="ex">${I.volume} ${lang === 'th' ? 'ประโยค' : 'Sentence'}</button></div>
         <div class="flash-m" ${lang === 'th' ? 'lang="th"' : ''}>${esc(lang === 'th' ? w.th : w.en)}</div>
         <p class="flash-ex">“${esc(w.ex)}”</p>${lang === 'th' ? `<p class="muted small" lang="th" style="margin-top:0">${esc(w.exTh)}</p>` : ''}</div>`, 'Next');
