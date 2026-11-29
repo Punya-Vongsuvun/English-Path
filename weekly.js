@@ -85,22 +85,22 @@ function wwPending() {
 }
 function wwLabel() {
   const id = wwWeekId(), S = wwSets()[id], pend = wwPending();
-  if (pend.length) return `Quick recheck ready · ${pend[0].recheck.items.length} words`;
+  if (pend.length) return hl(`Quick recheck ready · ${pend[0].recheck.items.length} words`, `เช็กซ้ำได้แล้ว · ${pend[0].recheck.items.length} คำ`);
   if (S) {
-    if (!S.study.done) return S.study.idx > 0 ? 'Continue studying your 10 words' : 'Your words are ready to study';
-    if (!S.test) return 'Ready for the test';
-    if (!S.test.done) return 'Test in progress';
-    if (S.recheck && !S.recheck.done) return `Recheck on ${wwFmt(S.recheck.due)}`;
-    return `Locked in ${(S.locked || []).length} of ${S.words.length}`;
+    if (!S.study.done) return S.study.idx > 0 ? hl('Continue studying your 10 words', 'เรียนคำศัพท์ 10 คำต่อ') : hl('Your words are ready to study', 'คำศัพท์พร้อมให้เรียนแล้ว');
+    if (!S.test) return hl('Ready for the test', 'พร้อมทำแบบทดสอบ');
+    if (!S.test.done) return hl('Test in progress', 'กำลังทำแบบทดสอบ');
+    if (S.recheck && !S.recheck.done) return hl(`Recheck on ${wwFmt(S.recheck.due)}`, `เช็กซ้ำวันที่ ${wwFmt(S.recheck.due)}`);
+    return hl(`Locked in ${(S.locked || []).length} of ${S.words.length}`, `Locked in ${(S.locked || []).length} จาก ${S.words.length} คำ`);
   }
-  if (wwLearnedCount() < WW.MIN) return 'Finish a Vocabulary lesson first';
-  if (wwIsWeekend()) return 'New words are open this weekend!';
-  if (wwCanMakeUp(id)) return "Last weekend's words — you can still do them";
-  return `Next words open on ${wwFmt(addDays(id, 7))}`;
+  if (wwLearnedCount() < WW.MIN) return hl('Finish a Vocabulary lesson first', 'เรียนบทคำศัพท์ให้จบก่อน');
+  if (wwIsWeekend()) return hl('New words are open this weekend!', 'สุดสัปดาห์นี้เปิดคำศัพท์ใหม่แล้ว!');
+  if (wwCanMakeUp(id)) return hl("Last weekend's words — you can still do them", 'คำศัพท์สุดสัปดาห์ที่แล้ว — ยังทำได้');
+  return hl(`Next words open on ${wwFmt(addDays(id, 7))}`, `คำศัพท์ชุดต่อไปเปิดวันที่ ${wwFmt(addDays(id, 7))}`);
 }
 function weeklyHomeCard() {
   return `<button class="list-item wk-home" id="q-weekly"><span class="wk-ic" aria-hidden="true">🗓️</span>
-    <div class="grow"><b>Weekend Words</b><div class="small muted">${esc(wwLabel())}</div></div></button>`;
+    <div class="grow"><b>Weekend Words</b><div class="small muted"${hlAttr()}>${esc(wwLabel())}</div></div></button>`;
 }
 
 /* ---------- the hub page ---------- */
