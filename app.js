@@ -1227,7 +1227,7 @@ function exercise(box, st, lang, unit, onCheck, onNext, nextLabel, testEn) {
     if (st.hint) h += `<p class="small muted" style="margin-top:-6px">${esc(st.hint)}</p>`;
     h += `<input type="text" class="ans" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type your answer">`;
   } else if (st.k === 'order') {
-    if (lang === 'th' && st.th) h += `<p class="muted" lang="th">${esc(st.th)}</p>`;
+    if (lang === 'th' && st.th && !testEn) h += `<p class="muted" lang="th">${esc(st.th)}</p>`;
     h += `<div class="build" data-build></div><div class="bank" data-bank></div>`;
   }
   h += bottomHtml('Check', true);
@@ -1477,8 +1477,8 @@ function lessonView(view, A, unit) {
     const btn = simple(`<h2${lang === 'th' ? ' lang="th"' : ''}>${lang === 'th' ? (isL ? 'เก่งมาก — นี่คือบทฟัง' : 'เก่งมาก — อ่านอีกครั้ง') : (isL ? 'Well done — here is the text' : 'Well done — read it again')}</h2>
       <div class="passage">${isL ? multiline(src.text) : tapWords(src.text)}</div>
       ${isL ? playerHtml() : ''}
-      <button class="btn secondary" id="showtr" style="margin-top:14px">Show ${lang === 'th' ? 'translation' : 'summary'}</button>
-      <div id="tr" style="display:none" class="passage" ${lang === 'th' ? 'lang="th"' : ''}>${lang === 'th' ? multiline(src.textTh) : esc(src.gist)}</div>`, 'Finish');
+      <button class="btn secondary" id="showtr" style="margin-top:14px"${lang === 'th' ? ' lang="th"' : ''}>${lang === 'th' ? 'แสดงคำแปลภาษาไทย' : 'Show summary'}</button>
+      <div id="tr" style="display:none" class="passage" ${lang === 'th' ? 'lang="th"' : ''}>${lang === 'th' ? multiline(src.textTh) : esc(src.gist)}</div>`, lang === 'th' ? 'เสร็จสิ้น' : 'Finish');
     if (isL) bindPlayer(box, speakText(src.text)); else bindTapWords(box);
     $('#showtr', box).onclick = () => { $('#tr', box).style.display = 'block'; $('#showtr', box).style.display = 'none'; };
     btn.onclick = next;
