@@ -7,12 +7,12 @@ const APP_VERSION = '3.2.0 (Weekend Words)';
 const STORE_KEY = 'englishPath.v1';
 
 const LEVELS = [
-  { code: 'A1', name: 'Beginner', desc: 'Understand and use everyday expressions and very basic phrases.' },
-  { code: 'A2', name: 'Elementary', desc: 'Handle simple, routine tasks and short social exchanges.' },
-  { code: 'B1', name: 'Intermediate', desc: 'Deal with most everyday situations and describe experiences and plans.' },
-  { code: 'B2', name: 'Upper-Intermediate', desc: 'Understand complex texts and speak fluently on a wide range of topics.' },
-  { code: 'C1', name: 'Advanced', desc: 'Use English flexibly and effectively for social, academic and work purposes.' },
-  { code: 'C2', name: 'Proficient', desc: 'Understand virtually everything and express yourself precisely.' }
+  { code: 'A1', name: 'Beginner', desc: 'Understand and use everyday expressions and very basic phrases.', descTh: 'เข้าใจและใช้สำนวนในชีวิตประจำวันและวลีพื้นฐานมาก' },
+  { code: 'A2', name: 'Elementary', desc: 'Handle simple, routine tasks and short social exchanges.', descTh: 'จัดการเรื่องง่ายๆ ที่ทำเป็นประจำ และสนทนาสั้นๆ ทางสังคมได้' },
+  { code: 'B1', name: 'Intermediate', desc: 'Deal with most everyday situations and describe experiences and plans.', descTh: 'รับมือสถานการณ์ในชีวิตประจำวันได้เกือบทั้งหมด และเล่าประสบการณ์และแผนการได้' },
+  { code: 'B2', name: 'Upper-Intermediate', desc: 'Understand complex texts and speak fluently on a wide range of topics.', descTh: 'เข้าใจข้อความที่ซับซ้อน และพูดได้คล่องในหัวข้อที่หลากหลาย' },
+  { code: 'C1', name: 'Advanced', desc: 'Use English flexibly and effectively for social, academic and work purposes.', descTh: 'ใช้ภาษาอังกฤษได้อย่างยืดหยุ่นและมีประสิทธิภาพ ทั้งในสังคม การเรียน และการทำงาน' },
+  { code: 'C2', name: 'Proficient', desc: 'Understand virtually everything and express yourself precisely.', descTh: 'เข้าใจได้แทบทุกอย่างและแสดงออกได้อย่างแม่นยำ' }
 ];
 const SECTION_NAMES = { vocab: 'Vocabulary', grammar: 'Grammar', reading: 'Reading', listening: 'Listening', speaking: 'Speaking' };
 const SECTION_ORDER = ['vocab', 'grammar', 'reading', 'listening', 'speaking'];
@@ -509,54 +509,54 @@ ROUTES.welcome = view => {
       <div class="welcome-hero">
         <div class="app-logo">${I.path}</div>
         <h1>English <span class="grad-text">Path</span></h1>
-        <p><b>Welcome, ${esc(nickName())}!</b></p>
-        <p class="muted">Improve your English step by step, from A1 to C2 — the CEFR international standard.</p>
+        <p${hlAttr()}><b>${hl('Welcome', 'ยินดีต้อนรับ')}, ${esc(nickName())}!</b></p>
+        <p class="muted"${hlAttr()}>${hl('Improve your English step by step, from A1 to C2 — the CEFR international standard.', 'พัฒนาภาษาอังกฤษของคุณทีละขั้น ตั้งแต่ A1 ถึง C2 ตามมาตรฐานสากล CEFR')}</p>
       </div>
       <div class="card">
-        <div class="feature"><div class="fi">${I.target}</div><div><b>Placement test</b><div class="muted small">Find the right level to start.</div></div></div>
-        <div class="feature"><div class="fi">${I.ear}</div><div><b>Listen, read, write &amp; speak</b><div class="muted small">Practise all four skills in every unit.</div></div></div>
-        <div class="feature"><div class="fi">${I.check}</div><div><b>Level exams</b><div class="muted small">Pass an exam to move up to the next level.</div></div></div>
+        <div class="feature"><div class="fi">${I.target}</div><div><b>Placement test</b><div class="muted small"${hlAttr()}>${hl('Find the right level to start.', 'หาระดับที่เหมาะสมเพื่อเริ่มเรียน')}</div></div></div>
+        <div class="feature"><div class="fi">${I.ear}</div><div><b${hlAttr()}>${hl('Listen, read, write &amp; speak', 'ฟัง อ่าน เขียน และพูด')}</b><div class="muted small"${hlAttr()}>${hl('Practise all four skills in every unit.', 'ฝึกครบทั้ง 4 ทักษะในทุกหน่วย')}</div></div></div>
+        <div class="feature"><div class="fi">${I.check}</div><div><b>Level exams</b><div class="muted small"${hlAttr()}>${hl('Pass an exam to move up to the next level.', 'สอบผ่านเพื่อเลื่อนไประดับถัดไป')}</div></div></div>
       </div>
       ${dots}
-      <button class="btn" id="next">Get Started</button>`;
+      <button class="btn" id="next"${hlAttr()}>${hl('Get Started', 'เริ่มต้นใช้งาน')}</button>`;
     $('#next').onclick = () => { welcomeStep = 1; render(); };
   } else if (welcomeStep === 1) {
     const m = state.settings.mode;
     view.innerHTML = `
-      <h1>Who is learning?</h1>
-      <p class="muted">Lessons and exams are the same for both. You can change this later in Profile.</p>
+      <h1${hlAttr()}>${hl('Who is learning?', 'ใครเป็นผู้เรียน?')}</h1>
+      <p class="muted"${hlAttr()}>${hl('Lessons and exams are the same for both. You can change this later in Profile.', 'บทเรียนและข้อสอบเหมือนกันทั้งสองแบบ เปลี่ยนภายหลังได้ใน Profile')}</p>
       <button class="list-item ${m === 'adult' ? 'current' : ''}" data-mode="adult"><div class="level-badge" style="font-size:30px">🙂</div>
-        <div class="grow"><b>Adult</b><div class="small muted">Clean look · English help · 15-minute daily goal</div></div></button>
+        <div class="grow"><b${hlAttr()}>${hl('Adult', 'ผู้ใหญ่')}</b><div class="small muted"${hlAttr()}>${hl('Clean look · English help · 15-minute daily goal', 'หน้าตาเรียบง่าย · ตัวช่วยภาษาอังกฤษ · เป้าหมายรายวัน 15 นาที')}</div></div></button>
       <button class="list-item ${m === 'kid' ? 'current' : ''}" data-mode="kid"><div class="level-badge" style="font-size:30px">🧒</div>
-        <div class="grow"><b>Kid</b><div class="small muted">Bigger buttons · Thai help · fun sounds · 10-minute daily goal</div></div></button>
+        <div class="grow"><b${hlAttr()}>${hl('Kid', 'เด็ก')}</b><div class="small muted"${hlAttr()}>${hl('Bigger buttons · Thai help · fun sounds · 10-minute daily goal', 'ปุ่มใหญ่ขึ้น · ตัวช่วยภาษาไทย · เสียงสนุก · เป้าหมายรายวัน 10 นาที')}</div></div></button>
       ${dots}
-      <div class="stack"><button class="btn" id="next">Continue</button>
-      <button class="btn ghost" id="back">Back</button></div>`;
+      <div class="stack"><button class="btn" id="next"${hlAttr()}>${hl('Continue', 'ต่อไป')}</button>
+      <button class="btn ghost" id="back"${hlAttr()}>${hl('Back', 'ย้อนกลับ')}</button></div>`;
     $$('[data-mode]', view).forEach(b => b.onclick = () => { setMode(b.dataset.mode); render(); });
     $('#next').onclick = () => { welcomeStep = 2; render(); };
     $('#back').onclick = () => { welcomeStep = 0; render(); };
   } else if (welcomeStep === 2) {
     view.innerHTML = `
-      <h1>Choose a voice</h1>
-      <p class="muted">This voice reads all listening exercises. Tap a voice to hear it.</p>
+      <h1${hlAttr()}>${hl('Choose a voice', 'เลือกเสียง')}</h1>
+      <p class="muted"${hlAttr()}>${hl('This voice reads all listening exercises. Tap a voice to hear it.', 'เสียงนี้ใช้อ่านแบบฝึกฟังทั้งหมด แตะที่เสียงเพื่อฟังตัวอย่าง')}</p>
       ${voicePickerHtml()}
       ${rateFieldHtml()}
       ${voiceGuideHtml()}
       ${dots}
-      <div class="stack"><button class="btn" id="next">Continue</button>
-      <button class="btn ghost" id="back">Back</button></div>`;
+      <div class="stack"><button class="btn" id="next"${hlAttr()}>${hl('Continue', 'ต่อไป')}</button>
+      <button class="btn ghost" id="back"${hlAttr()}>${hl('Back', 'ย้อนกลับ')}</button></div>`;
     bindVoicePicker(view); bindRateField(view);
     $('#next').onclick = () => { welcomeStep = 3; render(); };
     $('#back').onclick = () => { welcomeStep = 1; render(); };
   } else if (welcomeStep === 3) {
     const s = 'Hello, I am ready to learn English.';
     view.innerHTML = `
-      <h1>Microphone check</h1>
-      <p class="muted">Tap <b>Speak</b> and read the sentence. If Speak doesn't work on your iPhone, use <b>Record</b> instead — both are free.</p>
-      ${speakingBlock(s)}
+      <h1${hlAttr()}>${hl('Microphone check', 'ตรวจไมโครโฟน')}</h1>
+      <p class="muted"${hlAttr()}>${hl(`Tap <b>Speak</b> and read the sentence. If Speak doesn't work on your iPhone, use <b>Record</b> instead — both are free.`, 'แตะ <b>Speak</b> แล้วอ่านประโยคนี้ ถ้า Speak ใช้ไม่ได้บน iPhone ให้ใช้ <b>Record</b> แทน — ใช้ฟรีทั้งคู่')}</p>
+      ${speakingBlock(s, state.settings.helpLang)}
       ${dots}
-      <div class="stack"><button class="btn" id="next">Continue</button>
-      <button class="btn ghost" id="back">Back</button></div>`;
+      <div class="stack"><button class="btn" id="next"${hlAttr()}>${hl('Continue', 'ต่อไป')}</button>
+      <button class="btn ghost" id="back"${hlAttr()}>${hl('Back', 'ย้อนกลับ')}</button></div>`;
     bindSpeaking(view, s);
     $('#next').onclick = () => { ASR.stop(); Recorder.stop(); welcomeStep = 4; render(); };
     $('#back').onclick = () => { welcomeStep = 2; render(); };
@@ -564,25 +564,27 @@ ROUTES.welcome = view => {
     view.innerHTML = `
       <div class="welcome-hero" style="padding-top:20px">
         <div class="app-logo">${I.target}</div>
-        <h1>Find your level</h1>
-        <p class="muted">30 questions · about 15–20 minutes<br>Vocabulary · Grammar · Reading · Listening · Speaking</p>
+        <h1${hlAttr()}>${hl('Find your level', 'หาระดับของคุณ')}</h1>
+        <p class="muted"${hlAttr()}>${hl('30 questions · about 15–20 minutes', '30 ข้อ · ประมาณ 15–20 นาที')}<br>Vocabulary · Grammar · Reading · Listening · Speaking</p>
       </div>
       <div class="card small">
         <ul class="steps">
-          <li>Questions get harder or easier depending on your answers.</li>
-          <li>Listening questions can be played <b>twice</b>.</li>
-          <li>Speaking is practice only and is not scored.</li>
-          <li>You can stop and continue later.</li>
+          <li${hlAttr()}>${hl('Questions get harder or easier depending on your answers.', 'ข้อสอบจะยากขึ้นหรือง่ายลงตามคำตอบของคุณ')}</li>
+          <li${hlAttr()}>${hl('Listening questions can be played <b>twice</b>.', 'ข้อสอบฟังเล่นเสียงได้ <b>2 ครั้ง</b>')}</li>
+          <li${hlAttr()}>${hl('Speaking is practice only and is not scored.', 'การพูดเป็นการฝึก ไม่มีคะแนน')}</li>
+          <li${hlAttr()}>${hl('You can stop and continue later.', 'หยุดแล้วกลับมาทำต่อทีหลังได้')}</li>
         </ul>
       </div>
       ${dots}
       <div class="stack"><button class="btn" id="start">Start Placement Test</button>
-      <button class="btn secondary" id="skip">Skip — start at A1</button>
-      <button class="btn ghost" id="back">Back</button></div>`;
+      <button class="btn secondary" id="skip"${hlAttr()}>${hl('Skip — start at A1', 'ข้าม — เริ่มที่ A1')}</button>
+      <button class="btn ghost" id="back"${hlAttr()}>${hl('Back', 'ย้อนกลับ')}</button></div>`;
     $('#start').onclick = () => { state.onboarded = true; save(); startPlacement(); };
     $('#skip').onclick = () => { state.onboarded = true; state.progress.currentLevel = 'A1'; save(); welcomeStep = 0; go('home'); };
     $('#back').onclick = () => { welcomeStep = 3; render(); };
   }
+  view.insertAdjacentHTML('afterbegin', `<div class="row" style="justify-content:flex-end">${langChipHtml()}</div>`);
+  bindLangChip(view);
 };
 
 /* ---- Voice settings UI (used in Welcome and Profile) ---- */
@@ -844,46 +846,47 @@ ROUTES.home = view => {
   const L = LEVELS.find(l => l.code === state.progress.currentLevel) || LEVELS[0];
   const goal = state.settings.dailyGoal, sec = todaySeconds();
   const hr = new Date().getHours();
-  const hello = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+  const hello = hr < 12 ? hl('Good morning', 'อรุณสวัสดิ์') : hr < 18 ? hl('Good afternoon', 'สวัสดีตอนบ่าย') : hl('Good evening', 'สวัสดีตอนเย็น');
   const S = state.testSession;
   let mainCard;
   if (S) {
     mainCard = `<div class="card hero"><span class="chip">Placement test</span>
-      <h2 style="margin-top:10px">Continue your test</h2>
-      <p class="muted" style="margin-top:0">Question ${S.index + 1} of ${PLACEMENT_PLAN.length}</p>
+      <h2 style="margin-top:10px"${hlAttr()}>${hl('Continue your test', 'ทำข้อสอบต่อ')}</h2>
+      <p class="muted" style="margin-top:0"${hlAttr()}>${hl(`Question ${S.index + 1} of ${PLACEMENT_PLAN.length}`, `ข้อ ${S.index + 1} จาก ${PLACEMENT_PLAN.length}`)}</p>
       <button class="btn white" id="cont">Continue Test</button></div>`;
   } else if (!state.placement.done) {
-    mainCard = `<div class="card hero"><span class="chip">Recommended</span>
-      <h2 style="margin-top:10px">Take the placement test</h2>
-      <p class="muted" style="margin-top:0">Find the best level to start — about 15–20 minutes.</p>
+    mainCard = `<div class="card hero"><span class="chip"${hlAttr()}>${hl('Recommended', 'แนะนำ')}</span>
+      <h2 style="margin-top:10px"${hlAttr()}>${hl('Take the placement test', 'ทำข้อสอบจัดระดับ')}</h2>
+      <p class="muted" style="margin-top:0"${hlAttr()}>${hl('Find the best level to start — about 15–20 minutes.', 'หาระดับที่เหมาะสมเพื่อเริ่มเรียน ใช้เวลาประมาณ 15–20 นาที')}</p>
       <button class="btn white" id="place">Start Placement Test</button></div>`;
   } else {
     mainCard = `<div class="card hero"><div class="row"><div class="level-badge">${L.code}</div>
-      <div><span class="chip">Current level</span><h2 style="margin:6px 0 0">${L.name}</h2></div></div>
-      <p class="muted">${esc(L.desc)}</p>
-      <button class="btn white" id="learn">Continue Learning</button></div>`;
+      <div><span class="chip"${hlAttr()}>${hl('Current level', 'ระดับปัจจุบัน')}</span><h2 style="margin:6px 0 0">${L.name}</h2></div></div>
+      <p class="muted"${hlAttr()}>${esc(hl(L.desc, L.descTh))}</p>
+      <button class="btn white" id="learn"${hlAttr()}>${hl('Continue Learning', 'เรียนต่อ')}</button></div>`;
   }
   view.innerHTML = `
-    <p class="muted" style="margin:6px 0 0">${hello}, ${esc(nickName())}</p>
-    <h1>Let's learn <span class="grad-text">English</span></h1>
+    <div class="row between" style="margin-top:6px"><p class="muted" style="margin:0"${hlAttr()}>${hello}, ${esc(nickName())}</p>${langChipHtml()}</div>
+    <h1${hlAttr()}>${hl(`Let's learn <span class="grad-text">English</span>`, `มาเรียน<span class="grad-text">ภาษาอังกฤษ</span>กัน`)}</h1>
     ${mainCard}
     ${state.settings.mode === 'kid' ? kidHomeRewards() : ''}
     ${weeklyHomeCard()}
     <div class="card"><div class="row">
       <div class="ring-wrap">${ringSvg(Math.min(1, sec / (goal * 60)))}
-        <div class="ring-label"><b id="ring-min">${Math.floor(sec / 60)}</b><span class="small muted">of ${goal} min</span></div></div>
+        <div class="ring-label"><b id="ring-min">${Math.floor(sec / 60)}</b><span class="small muted"${hlAttr()}>${hl(`of ${goal} min`, `จาก ${goal} นาที`)}</span></div></div>
       <div class="grow" style="flex:1">
-        <h3>Today's goal</h3>
-        <p class="small muted" style="margin:0 0 10px">Time counts while you are actively using the app.</p>
+        <h3${hlAttr()}>${hl("Today's goal", 'เป้าหมายวันนี้')}</h3>
+        <p class="small muted" style="margin:0 0 10px"${hlAttr()}>${hl('Time counts while you are actively using the app.', 'เวลานับเฉพาะตอนที่คุณใช้แอปอยู่')}</p>
         <div class="row"><span style="color:#f97316;width:26px;height:26px;display:inline-flex">${I.flame}</span>
-          <div><b id="streak-n" style="font-size:22px">${currentStreak()}</b> <span class="muted small">day streak</span></div></div>
+          <div><b id="streak-n" style="font-size:22px">${currentStreak()}</b> <span class="muted small"${hlAttr()}>${hl('day streak', 'วันต่อเนื่อง')}</span></div></div>
       </div></div></div>
     <div class="grid2">
       <button class="list-item" style="margin:0;flex-direction:column;align-items:flex-start" id="q-learn">
-        <span class="feature" style="margin:0"><span class="fi">${I.book}</span></span><b>Learn</b><span class="small muted">Levels A1–C2</span></button>
+        <span class="feature" style="margin:0"><span class="fi">${I.book}</span></span><b>Learn</b><span class="small muted"${hlAttr()}>${hl('Levels A1–C2', 'ระดับ A1–C2')}</span></button>
       <button class="list-item" style="margin:0;flex-direction:column;align-items:flex-start" id="q-review">
-        <span class="feature" style="margin:0"><span class="fi">${I.review}</span></span><b>Review</b><span class="small muted">${dueCount()} word${dueCount() === 1 ? '' : 's'} due today</span></button>
+        <span class="feature" style="margin:0"><span class="fi">${I.review}</span></span><b>Review</b><span class="small muted"${hlAttr()}>${hl(`${dueCount()} word${dueCount() === 1 ? '' : 's'} due today`, `วันนี้มี ${dueCount()} คำที่ต้องทบทวน`)}</span></button>
     </div>`;
+  bindLangChip(view);
   $('#cont') && ($('#cont').onclick = () => go('test'));
   bindRewards(view);
   $('#place') && ($('#place').onclick = () => startPlacement());
@@ -896,11 +899,11 @@ ROUTES.home = view => {
 /* ================= Phase 2a: lessons, stars, review, Adult/Kid mode ================= */
 const LEVEL_DATA = window.LEVEL_DATA || {};
 const SKILLS = [
-  { id: 'vocab', name: 'Vocabulary', icon: '📚', desc: 'Learn 12 new words' },
-  { id: 'listening', name: 'Listening', icon: '🎧', desc: 'Listen and answer questions' },
-  { id: 'reading', name: 'Reading', icon: '📖', desc: 'Read a short text and answer' },
-  { id: 'writing', name: 'Writing', icon: '✏️', desc: 'Fill in, put in order, translate' },
-  { id: 'speaking', name: 'Speaking', icon: '🎤', desc: 'Say it out loud (not scored)' }
+  { id: 'vocab', name: 'Vocabulary', icon: '📚', desc: 'Learn 12 new words', descTh: 'เรียนคำศัพท์ใหม่ 12 คำ' },
+  { id: 'listening', name: 'Listening', icon: '🎧', desc: 'Listen and answer questions', descTh: 'ฟังแล้วตอบคำถาม' },
+  { id: 'reading', name: 'Reading', icon: '📖', desc: 'Read a short text and answer', descTh: 'อ่านข้อความสั้นๆ แล้วตอบคำถาม' },
+  { id: 'writing', name: 'Writing', icon: '✏️', desc: 'Fill in, put in order, translate', descTh: 'เติมคำ เรียงประโยค แปล' },
+  { id: 'speaking', name: 'Speaking', icon: '🎤', desc: 'Say it out loud (not scored)', descTh: 'พูดออกเสียง (ไม่มีคะแนน)' }
 ];
 const UNIT_SKILLS = SKILLS.map(s => s.id);
 const UNIT_MAX_STARS = 13;   // 4 lessons x 3 stars + Speaking (completed = 1 star)
@@ -1313,25 +1316,26 @@ ROUTES.learn = view => {
   const items = LEVELS.map((L, i) => {
     const n = i + 1;
     const status = n < cur ? 'passed' : n === cur ? 'current' : 'locked';
-    const label = status === 'passed' ? (state.rewards.trophies[L.code] ? 'Level passed 🏆' : 'Placed above this level') : status === 'current' ? (L.code === 'C2' && state.rewards.trophies.C2 ? 'Course complete 🎓' : 'Your current level') : 'Locked — pass the level exam';
+    const label = status === 'passed' ? (state.rewards.trophies[L.code] ? hl('Level passed 🏆', 'ผ่านระดับนี้แล้ว 🏆') : hl('Placed above this level', 'จัดระดับอยู่เหนือระดับนี้')) : status === 'current' ? (L.code === 'C2' && state.rewards.trophies.C2 ? hl('Course complete 🎓', 'จบหลักสูตรแล้ว 🎓') : hl('Your current level', 'ระดับปัจจุบันของคุณ')) : hl('Locked — pass the level exam', 'ล็อกอยู่ — สอบผ่านข้อสอบระดับ (level exam) ก่อน');
     let prog = '';
     if (status !== 'locked') {
       const p = levelProgress(L.code);
       prog = `<div class="bar" style="margin-top:8px"><i style="width:${p.total ? Math.round(p.done / p.total * 100) : 0}%"></i></div>
-        <div class="small muted" style="margin-top:4px">${p.done} of ${p.total} lessons passed · ★ ${p.stars}</div>`;
+        <div class="small muted" style="margin-top:4px"${hlAttr()}>${hl(`${p.done} of ${p.total} lessons passed · ★ ${p.stars}`, `ผ่าน ${p.done} จาก ${p.total} บทเรียน · ★ ${p.stars}`)}</div>`;
     }
     return `<button class="list-item ${status === 'current' ? 'current' : ''}" data-level="${L.code}" data-status="${status}">
       <div class="level-badge ${status === 'locked' ? 'locked' : ''}">${status === 'locked' ? `<span style="width:24px;height:24px;display:inline-flex">${I.lock}</span>` : L.code}</div>
-      <div class="grow"><b>${L.code} · ${L.name}</b><div class="small muted">${esc(L.desc)}</div>
-        <div class="small" style="margin-top:4px;color:${status === 'current' ? 'var(--p1)' : 'var(--muted)'};font-weight:600">${label}</div>${prog}</div>
+      <div class="grow"><b>${L.code} · ${L.name}</b><div class="small muted"${hlAttr()}>${esc(hl(L.desc, L.descTh))}</div>
+        <div class="small"${hlAttr()} style="margin-top:4px;color:${status === 'current' ? 'var(--p1)' : 'var(--muted)'};font-weight:600">${label}</div>${prog}</div>
     </button>`;
   }).join('');
   view.innerHTML = `
-    <h1>Learn</h1>
-    <p class="muted">CEFR levels from A1 to C2. Tap a level to see its units. Each unit has 5 lessons: Vocabulary, Listening, Reading, Writing and Speaking.</p>
+    <div class="row between"><h1 style="margin:0">Learn</h1>${langChipHtml()}</div>
+    <p class="muted"${hlAttr()}>${hl('CEFR levels from A1 to C2. Tap a level to see its units. Each unit has 5 lessons: Vocabulary, Listening, Reading, Writing and Speaking.', 'ระดับ CEFR ตั้งแต่ A1 ถึง C2 แตะระดับเพื่อดูหน่วยเรียน แต่ละหน่วยมี 5 บทเรียน: Vocabulary, Listening, Reading, Writing และ Speaking')}</p>
     ${items}`;
+  bindLangChip(view);
   $$('[data-level]', view).forEach(b => b.onclick = () => {
-    if (b.dataset.status === 'locked') toast('Pass the level exam to unlock this level');
+    if (b.dataset.status === 'locked') toast(hl('Pass the level exam to unlock this level', 'สอบผ่านข้อสอบระดับเพื่อปลดล็อกระดับนี้'));
     else go('level/' + b.dataset.level);
   });
 };
@@ -1343,28 +1347,29 @@ ROUTES.level = (view, [code]) => {
   const cards = us.map((u, idx) => {
     const num = `<div class="level-badge" style="width:52px;height:52px;border-radius:16px;font-size:20px">${idx + 1}</div>`;
     if (u.soon) {
-      return `<div class="list-item soon">${num}<div class="grow"><b>${esc(u.title)}</b><div class="small muted">${esc(u.grammar)}</div><div class="small muted" style="font-weight:600;margin-top:2px">Coming soon</div></div></div>`;
+      return `<div class="list-item soon">${num}<div class="grow"><b>${esc(u.title)}</b><div class="small muted">${esc(u.grammar)}</div><div class="small muted"${hlAttr()} style="font-weight:600;margin-top:2px">${hl('Coming soon', 'เร็วๆ นี้')}</div></div></div>`;
     }
     if (!unitUnlocked(code, idx)) {
       return `<button class="list-item" data-locked="1"><div class="level-badge locked" style="width:52px;height:52px;border-radius:16px"><span style="width:22px;height:22px;display:inline-flex">${I.lock}</span></div>
-        <div class="grow"><b>${esc(u.title)}</b><div class="small muted">Get 1 star in every lesson of Unit ${idx} first</div></div></button>`;
+        <div class="grow"><b>${esc(u.title)}</b><div class="small muted"${hlAttr()}>${hl(`Get 1 star in every lesson of Unit ${idx} first`, `ได้ 1 ดาวในทุกบทเรียนของ Unit ${idx} ก่อน`)}</div></div></button>`;
     }
     const d = unitDone(u);
     return `<button class="list-item" data-unit="${u.id}">${num}<div class="grow"><b>${esc(u.title)}</b><div class="small muted">${esc(u.grammar)}</div>
       <div class="bar" style="margin-top:8px"><i style="width:${d / UNIT_SKILLS.length * 100}%"></i></div>
-      <div class="small muted" style="margin-top:4px">${d} of ${UNIT_SKILLS.length} lessons · <span class="gold">${starsText(Math.min(3, Math.round(unitStars(u) / UNIT_MAX_STARS * 3)))}</span> ${unitStars(u)}/${UNIT_MAX_STARS}</div></div></button>`;
+      <div class="small muted"${hlAttr()} style="margin-top:4px">${hl(`${d} of ${UNIT_SKILLS.length} lessons`, `${d} จาก ${UNIT_SKILLS.length} บทเรียน`)} · <span class="gold">${starsText(Math.min(3, Math.round(unitStars(u) / UNIT_MAX_STARS * 3)))}</span> ${unitStars(u)}/${UNIT_MAX_STARS}</div></div></button>`;
   }).join('');
   view.innerHTML = `
-    <button class="btn ghost small" id="back" style="width:auto;padding-left:0">‹ Learn</button>
+    <div class="row between"><button class="btn ghost small" id="back" style="width:auto;padding-left:0">‹ Learn</button>${langChipHtml()}</div>
     <h1>${L.code} · ${L.name}</h1>
     <div class="bar" style="margin:10px 0 4px"><i style="width:${p.total ? Math.round(p.done / p.total * 100) : 0}%"></i></div>
-    <p class="small muted" style="margin:0 0 8px">${p.done} of ${p.total} lessons passed · ★ ${p.stars} of ${p.maxStars}</p>
-    ${us.length ? cards : '<div class="card empty"><h2>Coming soon</h2><p class="muted">This level will arrive in a later update.</p></div>'}
+    <p class="small muted" style="margin:0 0 8px"${hlAttr()}>${hl(`${p.done} of ${p.total} lessons passed · ★ ${p.stars} of ${p.maxStars}`, `ผ่าน ${p.done} จาก ${p.total} บทเรียน · ★ ${p.stars} จาก ${p.maxStars}`)}</p>
+    ${us.length ? cards : `<div class="card empty"><h2${hlAttr()}>${hl('Coming soon', 'เร็วๆ นี้')}</h2><p class="muted"${hlAttr()}>${hl('This level will arrive in a later update.', 'ระดับนี้จะมาในการอัปเดตครั้งต่อไป')}</p></div>`}
     ${examCardHtml(code)}`;
   $('#back').onclick = () => go('learn');
+  bindLangChip(view);
   bindExamCard(view, code);
   $$('[data-unit]', view).forEach(b => b.onclick = () => go('unit/' + b.dataset.unit));
-  $$('[data-locked]', view).forEach(b => b.onclick = () => toast('Finish the previous unit first'));
+  $$('[data-locked]', view).forEach(b => b.onclick = () => toast(hl('Finish the previous unit first', 'เรียนหน่วยก่อนหน้าให้จบก่อน')));
 };
 
 ROUTES.unit = (view, [uid]) => {
@@ -1376,17 +1381,18 @@ ROUTES.unit = (view, [uid]) => {
     const going = A && A.unitId === uid && A.skill === s.id && A.step > 0;
     return `<button class="list-item" data-skill="${s.id}">
       <div class="level-badge" style="width:52px;height:52px;border-radius:16px;font-size:26px">${s.icon}</div>
-      <div class="grow"><b>${s.name}</b><div class="small muted">${s.desc}</div>
-        <div class="small" style="margin-top:2px">${r.attempts ? `<span class="gold">${starsText(r.stars)}</span> · best ${s.id === 'speaking' ? 'completed' : r.best + '%'}` : '<span class="muted">Not started</span>'}${going ? ' · <b style="color:var(--p1)">Continue</b>' : ''}</div></div>
+      <div class="grow"><b>${s.name}</b><div class="small muted"${hlAttr()}>${hl(s.desc, s.descTh)}</div>
+        <div class="small"${hlAttr()} style="margin-top:2px">${r.attempts ? `<span class="gold">${starsText(r.stars)}</span> · ${hl('best', 'ดีที่สุด')} ${s.id === 'speaking' ? hl('completed', 'เสร็จแล้ว') : r.best + '%'}` : `<span class="muted">${hl('Not started', 'ยังไม่เริ่ม')}</span>`}${going ? ` · <b style="color:var(--p1)">${hl('Continue', 'เรียนต่อ')}</b>` : ''}</div></div>
     </button>`;
   }).join('');
   view.innerHTML = `
-    <button class="btn ghost small" id="back" style="width:auto;padding-left:0">‹ ${f.code}</button>
+    <div class="row between"><button class="btn ghost small" id="back" style="width:auto;padding-left:0">‹ ${f.code}</button>${langChipHtml()}</div>
     <span class="chip" style="display:flex;width:fit-content">Unit ${f.idx + 1} · ${esc(u.grammar)}</span>
     <h1>${esc(u.title)}</h1>
-    <p class="small muted" style="margin:0 0 8px">${unitDone(u)} of ${UNIT_SKILLS.length} lessons passed · ★ ${unitStars(u)} of ${UNIT_MAX_STARS}. Do the lessons in any order.</p>
+    <p class="small muted" style="margin:0 0 8px"${hlAttr()}>${hl(`${unitDone(u)} of ${UNIT_SKILLS.length} lessons passed · ★ ${unitStars(u)} of ${UNIT_MAX_STARS}. Do the lessons in any order.`, `ผ่าน ${unitDone(u)} จาก ${UNIT_SKILLS.length} บทเรียน · ★ ${unitStars(u)} จาก ${UNIT_MAX_STARS} ทำบทเรียนลำดับไหนก็ได้`)}</p>
     ${rows}`;
   $('#back').onclick = () => go('level/' + f.code);
+  bindLangChip(view);
   $$('[data-skill]', view).forEach(b => b.onclick = () => openLesson(uid, b.dataset.skill));
 };
 
@@ -2360,11 +2366,11 @@ function examCardHtml(code) {
   if (!D || !D.exam) return '';
   const rec = examRec(code), T = state.rewards.trophies[code], S = state.exams.session, p = levelProgress(code);
   let inner;
-  if (S && S.code === code) inner = `<p class="muted" style="margin-top:0">Your exam is saved at question ${Math.min(S.step + 1, S.steps.length)} of ${S.steps.length}.</p><button class="btn" data-exam="go">Continue exam</button>`;
-  else if (!examEligible(code)) inner = `<p class="muted" style="margin-top:0">Get at least 1 star in every lesson to unlock the exam.</p><div class="bar"><i style="width:${Math.round(p.done / p.total * 100)}%"></i></div><p class="small muted" style="margin:6px 0 0">${p.done} of ${p.total} lessons passed</p>`;
-  else inner = `<p class="muted" style="margin-top:0">${T ? `You passed on ${fmtDate(T.date + 'T12:00:00')} (${T.pct}%). You can take it again for practice.` : 'You finished every lesson. Ready to show what you know?'}</p><button class="btn" data-exam="go">${T ? 'Take the exam again' : 'Go to the exam'}</button>`;
+  if (S && S.code === code) inner = `<p class="muted" style="margin-top:0"${hlAttr()}>${hl(`Your exam is saved at question ${Math.min(S.step + 1, S.steps.length)} of ${S.steps.length}.`, `บันทึกการสอบไว้ที่ข้อ ${Math.min(S.step + 1, S.steps.length)} จาก ${S.steps.length}`)}</p><button class="btn" data-exam="go">Continue exam</button>`;
+  else if (!examEligible(code)) inner = `<p class="muted" style="margin-top:0"${hlAttr()}>${hl('Get at least 1 star in every lesson to unlock the exam.', 'ได้อย่างน้อย 1 ดาวในทุกบทเรียนเพื่อปลดล็อกข้อสอบ')}</p><div class="bar"><i style="width:${Math.round(p.done / p.total * 100)}%"></i></div><p class="small muted" style="margin:6px 0 0"${hlAttr()}>${hl(`${p.done} of ${p.total} lessons passed`, `ผ่าน ${p.done} จาก ${p.total} บทเรียน`)}</p>`;
+  else inner = `<p class="muted" style="margin-top:0"${hlAttr()}>${T ? hl(`You passed on ${fmtDate(T.date + 'T12:00:00')} (${T.pct}%). You can take it again for practice.`, `คุณสอบผ่านเมื่อ ${fmtDate(T.date + 'T12:00:00')} (${T.pct}%) สอบซ้ำเพื่อฝึกได้`) : hl('You finished every lesson. Ready to show what you know?', 'คุณเรียนครบทุกบทเรียนแล้ว พร้อมแสดงความรู้หรือยัง?')}</p><button class="btn" data-exam="go">${T ? 'Take the exam again' : 'Go to the exam'}</button>`;
   return `<div class="card exam-card ${T ? 'passed' : ''}"><div class="row"><span style="font-size:34px">${T ? '🏆' : '📝'}</span><div><h2 style="margin:0">${code} Level exam</h2>
-    <div class="small muted">${T ? 'Level passed' : rec.history.length ? `${rec.history.length} attempt${rec.history.length === 1 ? '' : 's'} so far` : '40 questions'}</div></div></div>${inner}</div>`;
+    <div class="small muted"${hlAttr()}>${T ? hl('Level passed', 'ผ่านระดับนี้แล้ว') : rec.history.length ? hl(`${rec.history.length} attempt${rec.history.length === 1 ? '' : 's'} so far`, `สอบมาแล้ว ${rec.history.length} ครั้ง`) : hl('40 questions', '40 ข้อ')}</div></div></div>${inner}</div>`;
 }
 function bindExamCard(root, code) {
   const b = $('[data-exam]', root); if (b) b.onclick = () => go('exam/' + code);
@@ -2379,24 +2385,25 @@ ROUTES.exam = (view, [code]) => {
     if (!examEligible(code)) { go('level/' + code); return; }
     const rec = examRec(code);
     view.innerHTML = `
-      <button class="btn ghost small" id="back" style="width:auto;padding-left:0">‹ ${code}</button>
+      <div class="row between"><button class="btn ghost small" id="back" style="width:auto;padding-left:0">‹ ${code}</button>${langChipHtml()}</div>
       <div class="center" style="padding-top:6px"><div style="font-size:60px">📝</div><h1>${code} Level exam</h1>
-        <p class="muted" style="margin-top:0">Show what you learned in ${code}.</p></div>
-      <div class="card"><h2>The exam</h2>
-        ${EXAM_PARTS.map(p => `<div class="row between small" style="padding:4px 0"><span>${p.name}${p.sk === 'speaking' ? ' <span class="muted">(not scored)</span>' : ''}</span><b>${p.n} questions</b></div>`).join('')}
-        <div class="row between" style="padding:8px 0 0;border-top:1px solid var(--line);margin-top:6px"><b>Scored questions</b><b>40</b></div></div>
-      <div class="card"><h2>To pass</h2><ul class="steps">
-        <li>Total score: <b>${EXAM_TOTAL_PASS}% or more</b> (34 of 40).</li>
-        <li>Every skill: <b>${EXAM_SKILL_PASS}% or more</b> (Vocabulary ${examNeed(10)}/10, Grammar ${examNeed(10)}/10, Reading ${examNeed(8)}/8, Listening ${examNeed(8)}/8, Writing ${examNeed(4)}/4).</li></ul></div>
-      <div class="card"><h2>Good to know</h2><ul class="steps">
-        <li>You do not see if an answer is right until the end. Then you get every answer with reasons in English and Thai.</li>
-        <li>In Listening you can play each recording 2 times.</li>
-        <li>The exam is in English only. There is no help-language button.</li>
-        <li>You can stop and continue later. Your place is saved.</li>
-        <li>Each new attempt uses questions you have not seen yet.</li></ul></div>
-      ${rec.history.length ? `<div class="card"><h2>Your attempts</h2>${rec.history.slice(-5).reverse().map(h => `<div class="row between small" style="padding:4px 0"><span>${fmtDate(h.date)}</span><b style="color:var(${h.passed ? '--ok' : '--muted'})">${h.pct}% · ${h.passed ? 'Passed' : 'Not yet'}</b></div>`).join('')}</div>` : ''}
+        <p class="muted" style="margin-top:0"${hlAttr()}>${hl(`Show what you learned in ${code}.`, `แสดงสิ่งที่คุณเรียนใน ${code}`)}</p></div>
+      <div class="card"><h2${hlAttr()}>${hl('The exam', 'โครงสร้างข้อสอบ')}</h2>
+        ${EXAM_PARTS.map(p => `<div class="row between small" style="padding:4px 0"><span>${p.name}${p.sk === 'speaking' ? ` <span class="muted"${hlAttr()}>${hl('(not scored)', '(ไม่มีคะแนน)')}</span>` : ''}</span><b${hlAttr()}>${hl(`${p.n} questions`, `${p.n} ข้อ`)}</b></div>`).join('')}
+        <div class="row between"${hlAttr()} style="padding:8px 0 0;border-top:1px solid var(--line);margin-top:6px"><b>${hl('Scored questions', 'ข้อที่นับคะแนน')}</b><b>40</b></div></div>
+      <div class="card"><h2${hlAttr()}>${hl('To pass', 'เกณฑ์ผ่าน')}</h2><ul class="steps">
+        <li${hlAttr()}>${hl(`Total score: <b>${EXAM_TOTAL_PASS}% or more</b> (34 of 40).`, `คะแนนรวม: <b>${EXAM_TOTAL_PASS}% ขึ้นไป</b> (34 จาก 40)`)}</li>
+        <li${hlAttr()}>${hl(`Every skill: <b>${EXAM_SKILL_PASS}% or more</b> (Vocabulary ${examNeed(10)}/10, Grammar ${examNeed(10)}/10, Reading ${examNeed(8)}/8, Listening ${examNeed(8)}/8, Writing ${examNeed(4)}/4).`, `ทุกทักษะ: <b>${EXAM_SKILL_PASS}% ขึ้นไป</b> (Vocabulary ${examNeed(10)}/10, Grammar ${examNeed(10)}/10, Reading ${examNeed(8)}/8, Listening ${examNeed(8)}/8, Writing ${examNeed(4)}/4)`)}</li></ul></div>
+      <div class="card"><h2${hlAttr()}>${hl('Good to know', 'ควรรู้')}</h2><ul class="steps">
+        <li${hlAttr()}>${hl('You do not see if an answer is right until the end. Then you get every answer with reasons in English and Thai.', 'จะไม่เห็นว่าตอบถูกหรือผิดจนกว่าจะจบข้อสอบ จากนั้นจะได้เฉลยทุกข้อพร้อมเหตุผลเป็นภาษาอังกฤษและภาษาไทย')}</li>
+        <li${hlAttr()}>${hl('In Listening you can play each recording 2 times.', 'ในข้อสอบฟัง เล่นเสียงแต่ละรายการได้ 2 ครั้ง')}</li>
+        <li${hlAttr()}>${hl('The exam is in English only. There is no help-language button.', 'ข้อสอบเป็นภาษาอังกฤษล้วน ไม่มีปุ่มเปลี่ยนภาษาช่วยเหลือในข้อสอบ')}</li>
+        <li${hlAttr()}>${hl('You can stop and continue later. Your place is saved.', 'หยุดแล้วกลับมาทำต่อทีหลังได้ ระบบบันทึกตำแหน่งไว้ให้')}</li>
+        <li${hlAttr()}>${hl('Each new attempt uses questions you have not seen yet.', 'การสอบแต่ละครั้งใหม่จะใช้ข้อสอบที่คุณยังไม่เคยเห็น')}</li></ul></div>
+      ${rec.history.length ? `<div class="card"><h2${hlAttr()}>${hl('Your attempts', 'ผลที่ผ่านมา')}</h2>${rec.history.slice(-5).reverse().map(h => `<div class="row between small" style="padding:4px 0"><span>${fmtDate(h.date)}</span><b style="color:var(${h.passed ? '--ok' : '--muted'})">${h.pct}% · ${h.passed ? hl('Passed', 'ผ่าน') : hl('Not yet', 'ยังไม่ผ่าน')}</b></div>`).join('')}</div>` : ''}
       <div class="sticky-bottom"><button class="btn" id="start">Start the exam</button></div>`;
     $('#back').onclick = () => go('level/' + code);
+    bindLangChip(view);
     $('#start').onclick = () => startExam(code);
     return;
   }
