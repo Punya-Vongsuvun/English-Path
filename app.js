@@ -2344,7 +2344,7 @@ function cupsHtml() {
     ? `<div class="cup on"><span class="ce">🏆</span><b>${L.code}</b><span class="small muted">${fmtDate(T[L.code].date + 'T12:00:00')}</span></div>`
     : `<div class="cup"><span class="ce">🏆</span><b>${L.code}</b><span class="small muted"${hlAttr()}>${hl('Pass the exam', 'สอบผ่านเพื่อรับ')}</span></div>`).join('')}</div></div>`;
 }
-const rewardsAllHtml = () => `<h2 style="margin:18px 0 8px">Rewards</h2>${mascotHtml('card')}${missionsHtml()}${stickerBookHtml(false)}${badgesHtml()}${cupsHtml()}`;
+const rewardsAllHtml = () => `<h2 style="margin:18px 0 8px"${hlAttr()}>${hl('Rewards', 'รางวัล')}</h2>${mascotHtml('card')}${missionsHtml()}${stickerBookHtml(false)}${badgesHtml()}${cupsHtml()}`;
 function kidHomeRewards() {
   const g = state.rewards.gifts;
   return `${mascotHtml('card kid-hero')}
@@ -2356,7 +2356,7 @@ function bindRewards(root) {
   const all = $('#rw-all', root); if (all) all.onclick = () => go('rewards');
 }
 ROUTES.rewards = view => {
-  view.innerHTML = `<div class="row between"><h1 style="margin:0">Rewards</h1>${langChipHtml()}</div>${mascotHtml('card')}${missionsHtml()}${stickerBookHtml(false)}${badgesHtml()}${cupsHtml()}`;
+  view.innerHTML = `<div class="row between"><h1 style="margin:0"${hlAttr()}>${hl('Rewards', 'รางวัล')}</h1>${langChipHtml()}</div>${mascotHtml('card')}${missionsHtml()}${stickerBookHtml(false)}${badgesHtml()}${cupsHtml()}`;
   bindLangChip(view);
   bindRewards(view);
 };
