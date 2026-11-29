@@ -307,10 +307,11 @@ function bindWordPractice(res) {
 }
 
 /* Reusable speaking block: Listen / Speak (check) / Record & Play */
-function speakingBlock(sentence) {
+function speakingBlock(sentence, lang) {
+  const th = lang === 'th';
   return `
   <div class="card">
-    <p class="muted small" style="margin:0 0 6px">Say this sentence</p>
+    <p class="muted small" style="margin:0 0 6px"${th ? ' lang="th"' : ''}>${th ? 'พูดประโยคนี้' : 'Say this sentence'}</p>
     <div class="target-sentence">${esc(sentence)}</div>
     <div class="row" style="margin-top:14px; flex-wrap:wrap">
       <button class="btn small secondary" data-sp="listen">${I.volume} Listen</button>
@@ -319,8 +320,8 @@ function speakingBlock(sentence) {
     <div data-sp="result" style="margin-top:12px"></div>
   </div>
   <div class="card">
-    <h3>Record &amp; compare</h3>
-    <p class="muted small" style="margin-top:0">Record yourself, then play it back and compare with the original voice.</p>
+    <h3${th ? ' lang="th"' : ''}>${th ? 'อัดเสียงแล้วเทียบ' : 'Record &amp; compare'}</h3>
+    <p class="muted small" style="margin-top:0"${th ? ' lang="th"' : ''}>${th ? 'อัดเสียงตัวเอง แล้วเล่นย้อนฟังเทียบกับเสียงต้นฉบับ' : 'Record yourself, then play it back and compare with the original voice.'}</p>
     <div class="row" style="flex-wrap:wrap">
       <button class="btn small" data-sp="rec">${I.rec} Record</button>
       <button class="btn small secondary" data-sp="playme" disabled>${I.play} My voice</button>
@@ -1209,18 +1210,19 @@ async function openLesson(uid, sk) {
 }
 
 /* ---------- One exercise (used by lessons and by vocabulary review) ---------- */
-function exercise(box, st, lang, unit, onCheck, onNext, nextLabel) {
+function exercise(box, st, lang, unit, onCheck, onNext, nextLabel, testEn) {
+  const tl = testEn ? 'en' : lang;   // lesson tests: instruction, question and options stay English
   const kid = state.settings.mode === 'kid';
   const spoken = st.audioText || (st.ctx === 'listening' && unit ? speakText(unit.listening.text) : null);
-  let h = st.instr ? `<span class="chip">${esc(INSTR[st.instr][lang])}</span>` : '';
+  let h = st.instr ? `<span class="chip">${esc(INSTR[st.instr][tl])}</span>` : '';
   if (st.ctx === 'reading' && unit) h += `<div class="passage" style="margin-top:12px">${tapWords(unit.reading.text)}</div>`;
   if (st.passage) h += `<div class="passage" style="margin-top:12px">${tapWords(st.passage)}</div>`;
   if (spoken) h += st.playKey ? limitedPlayerHtml() : playerHtml();
   if (st.stim) h += `<div class="card stim" lang="th">${esc(st.stim)}</div>`;
   if (st.word) h += `<div class="bigword">${esc(st.word)} <button class="icon-btn" data-say aria-label="Hear the word">${I.volume}</button></div>`;
-  if (st.q) h += `<p class="q-text">${typeof st.q === 'object' ? esc(tr(st.q, lang)) : (st.blank ? blankify(st.q) : esc(st.q))}</p>`;
+  if (st.q) h += `<p class="q-text">${typeof st.q === 'object' ? esc(tr(st.q, tl)) : (st.blank ? blankify(st.q) : esc(st.q))}</p>`;
   if (st.k === 'mc') {
-    h += `<div data-opts>${st.options.map((o, k) => `<button class="option" data-k="${k}"><span class="key">${'ABCD'[k]}</span><span>${esc(tr(o, lang))}</span></button>`).join('')}</div>`;
+    h += `<div data-opts>${st.options.map((o, k) => `<button class="option" data-k="${k}"><span class="key">${'ABCD'[k]}</span><span>${esc(tr(o, tl))}</span></button>`).join('')}</div>`;
   } else if (st.k === 'type') {
     if (st.hint) h += `<p class="small muted" style="margin-top:-6px">${esc(st.hint)}</p>`;
     h += `<input type="text" class="ans" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type your answer">`;
@@ -1263,7 +1265,7 @@ function exercise(box, st, lang, unit, onCheck, onNext, nextLabel) {
     check.onclick = () => {
       if (chosen === null || done) return;
       opts.forEach((b, k) => { b.disabled = true; if (st.noFb) return; if (k === st.a) b.classList.add('right'); else if (k === chosen) b.classList.add('wrong'); });
-      finish(chosen === st.a, tr(st.options[st.a], lang), tr(st.options[chosen], lang));
+      finish(chosen === st.a, tr(st.options[st.a], tl), tr(st.options[chosen], tl));
     };
   } else if (st.k === 'type') {
     const inp = $('input.ans', box);
@@ -1444,14 +1446,14 @@ function lessonView(view, A, unit) {
       G('At the end you see all the correct answers with reasons.', 'เมื่อจบจะเฉลยทุกข้อพร้อมเหตุผล'),
       G('60% = 1 star · 80% = 2 stars · 95% = 3 stars.', '60% = 1 ดาว · 80% = 2 ดาว · 95% = 3 ดาว')
     ];
-    const btn = simple(`<div class="center" style="padding-top:12px"><div style="font-size:60px">📝</div><h1${th}>${lang === 'th' ? 'พร้อมทำแบบทดสอบหรือยัง?' : 'Ready for the test?'}</h1></div>
-      <div class="card"><ul class="steps">${lines.map(x => `<li${th}>${esc(tr(x, lang))}</li>`).join('')}</ul></div>`, lang === 'th' ? 'เริ่มทำแบบทดสอบ' : 'Start the test');
+    const btn = simple(`<div class="center" style="padding-top:12px"><div style="font-size:60px">📝</div><h1>Ready for the test?</h1></div>
+      <div class="card"><ul class="steps">${lines.map(x => `<li${th}>${esc(tr(x, lang))}</li>`).join('')}</ul></div>`, 'Start the test');
     btn.onclick = next;
   } else if (st.k === 'card') {
     const w = unit.vocab[st.wi];
-    const btn = simple(`<span class="chip">New word ${st.wi + 1} of ${unit.vocab.length}</span>
+    const btn = simple(`<span class="chip"${lang === 'th' ? ' lang="th"' : ''}>${lang === 'th' ? `คำศัพท์ใหม่ ${st.wi + 1} จาก ${unit.vocab.length}` : `New word ${st.wi + 1} of ${unit.vocab.length}`}</span>
       <div class="flash"><div class="flash-e">${esc(w.e)}</div><div class="flash-w">${esc(w.w)}</div>
-        <div class="row" style="justify-content:center;flex-wrap:wrap"><button class="btn small secondary" data-say="w">${I.volume} Word</button><button class="btn small secondary" data-say="ex">${I.volume} Sentence</button></div>
+        <div class="row" style="justify-content:center;flex-wrap:wrap"><button class="btn small secondary" data-say="w">${I.volume} ${lang === 'th' ? 'คำศัพท์' : 'Word'}</button><button class="btn small secondary" data-say="ex">${I.volume} ${lang === 'th' ? 'ประโยค' : 'Sentence'}</button></div>
         <div class="flash-m" ${lang === 'th' ? 'lang="th"' : ''}>${esc(lang === 'th' ? w.th : w.en)}</div>
         <p class="flash-ex">“${esc(w.ex)}”</p>${lang === 'th' ? `<p class="muted small" lang="th" style="margin-top:0">${esc(w.exTh)}</p>` : ''}</div>`, 'Next');
     $$('[data-say]', box).forEach(b => b.onclick = () => TTS.speak(b.dataset.say === 'w' ? w.w : w.ex));
@@ -1460,7 +1462,7 @@ function lessonView(view, A, unit) {
     if (st.ctx === 'listening') {
       const l = unit.listening;
       const btn = simple(`<span class="chip">${esc(l.title)}</span><p class="muted">${esc(TXT.listenIntro[lang])}</p>${playerHtml()}
-        <p class="small muted center">The text is hidden so you can practise listening.</p>`, 'Start questions');
+        <p class="small muted center"${lang === 'th' ? ' lang="th"' : ''}>${lang === 'th' ? 'ซ่อนข้อความไว้เพื่อให้ฝึกฟัง' : 'The text is hidden so you can practise listening.'}</p>`, 'Start questions');
       bindPlayer(box, speakText(l.text)); btn.onclick = next;
     } else {
       const r = unit.reading;
@@ -1472,7 +1474,7 @@ function lessonView(view, A, unit) {
   } else if (st.k === 'wrap') {
     const isL = st.ctx === 'listening';
     const src = isL ? unit.listening : unit.reading;
-    const btn = simple(`<h2>${isL ? 'Well done — here is the text' : 'Well done — read it again'}</h2>
+    const btn = simple(`<h2${lang === 'th' ? ' lang="th"' : ''}>${lang === 'th' ? (isL ? 'เก่งมาก — นี่คือบทฟัง' : 'เก่งมาก — อ่านอีกครั้ง') : (isL ? 'Well done — here is the text' : 'Well done — read it again')}</h2>
       <div class="passage">${isL ? multiline(src.text) : tapWords(src.text)}</div>
       ${isL ? playerHtml() : ''}
       <button class="btn secondary" id="showtr" style="margin-top:14px">Show ${lang === 'th' ? 'translation' : 'summary'}</button>
@@ -1483,13 +1485,13 @@ function lessonView(view, A, unit) {
   } else if (st.k === 'free') {
     const btn = simple(`<span class="chip">${lang === 'th' ? 'เขียนอิสระ' : 'Free writing'}</span>
       <p class="q-text" ${lang === 'th' ? 'lang="th"' : ''}>${esc(tr(st.prompt, lang))}</p>
-      <p class="small muted">${esc(TXT.freeWrite[lang])} Free writing is not scored.</p>
+      <p class="small muted">${esc(TXT.freeWrite[lang])} ${lang === 'th' ? 'การเขียนอิสระไม่มีคะแนน' : 'Free writing is not scored.'}</p>
       <textarea class="free" placeholder="Write here…"></textarea>
       <button class="btn secondary" id="wcheck" style="margin-top:12px;display:none">Check my writing</button>
       <div id="wres"></div>
-      <button class="btn secondary" id="sample" style="margin-top:12px">Show example answer</button>
+      <button class="btn secondary" id="sample" style="margin-top:12px">${lang === 'th' ? 'ดูตัวอย่างคำตอบ' : 'Show example answer'}</button>
       <div id="sampleBox" style="display:none"><div class="passage"><b>Example</b><br>${esc(st.sample)}</div>
-        <div class="card"><h3>${esc(TXT.checklist[lang])}</h3>${st.checklist.map((c, k) => `<label class="check"><input type="checkbox" data-c="${k}"> <span ${lang === 'th' ? 'lang="th"' : ''}>${esc(tr(c, lang))}</span></label>`).join('')}</div></div>`, 'Finish', true);
+        <div class="card"><h3>${esc(TXT.checklist[lang])}</h3>${st.checklist.map((c, k) => `<label class="check"><input type="checkbox" data-c="${k}"> <span ${lang === 'th' ? 'lang="th"' : ''}>${esc(tr(c, lang))}</span></label>`).join('')}</div></div>`, lang === 'th' ? 'เสร็จสิ้น' : 'Finish', true);
     $('#sample', box).onclick = () => { $('#sampleBox', box).style.display = 'block'; $('#sample', box).style.display = 'none'; btn.disabled = false; };
     /* Free, on-device check by rules (writingcheck.js). Hints only: no score, no stars. */
     const ta = $('textarea.free', box), wb = $('#wcheck', box), wr = $('#wres', box), th = lang === 'th';
@@ -1508,19 +1510,21 @@ function lessonView(view, A, unit) {
     };
     btn.onclick = next;
   } else if (st.k === 'speak') {
-    const btn = simple(`<span class="chip">Speaking · ${st.n} of ${st.of}</span><p class="small muted" style="margin:8px 0 0">Practice only — not scored.</p>${speakingBlock(st.sentence)}`, 'Next');
+    const thL = lang === 'th', thA = thL ? ' lang="th"' : '';
+    const btn = simple(`<span class="chip"${thA}>${thL ? `การพูด · ${st.n} จาก ${st.of}` : `Speaking · ${st.n} of ${st.of}`}</span><p class="small muted"${thA} style="margin:8px 0 0">${thL ? 'ฝึกเท่านั้น — ไม่มีคะแนน' : 'Practice only — not scored.'}</p>${speakingBlock(st.sentence, lang)}`, 'Next');
     bindSpeaking(box, st.sentence);
     btn.onclick = () => { ASR.stop(); Recorder.stop(); next(); };
   } else if (st.k === 'speakq') {
-    const btn = simple(`<span class="chip">Speaking · your turn</span><p class="small muted" style="margin:8px 0 0">Answer out loud. Practice only — not scored.</p>
+    const thL = lang === 'th', thA = thL ? ' lang="th"' : '';
+    const btn = simple(`<span class="chip"${thA}>${thL ? 'การพูด · ถึงตาคุณ' : 'Speaking · your turn'}</span><p class="small muted"${thA} style="margin:8px 0 0">${thL ? 'ตอบออกเสียง ฝึกเท่านั้น — ไม่มีคะแนน' : 'Answer out loud. Practice only — not scored.'}</p>
       <div class="card"><div class="target-sentence">${esc(st.q)}</div>
-        <button class="btn small secondary" id="hearq" style="margin-top:12px">${I.volume} Listen to the question</button></div>
-      <button class="btn secondary" id="ex-show">Show example answer</button><div id="exBox" style="display:none">${speakingBlock(st.sample)}</div>`, 'Finish');
+        <button class="btn small secondary" id="hearq" style="margin-top:12px">${I.volume} ${thL ? 'ฟังคำถาม' : 'Listen to the question'}</button></div>
+      <button class="btn secondary" id="ex-show">${thL ? 'ดูตัวอย่างคำตอบ' : 'Show example answer'}</button><div id="exBox" style="display:none">${speakingBlock(st.sample, lang)}</div>`, thL ? 'เสร็จสิ้น' : 'Finish');
     $('#hearq', box).onclick = () => TTS.speak(st.q);
     $('#ex-show', box).onclick = () => { $('#exBox', box).style.display = 'block'; $('#ex-show', box).style.display = 'none'; bindSpeaking($('#exBox', box), st.sample); };
     btn.onclick = () => { ASR.stop(); Recorder.stop(); next(); };
   } else {
-    exercise(box, st, lang, unit, (ok, given) => { A.results[i] = ok; A.given[i] = given || ''; A.step = Math.max(A.step, i + 1); save(); }, next);
+    exercise(box, st, lang, unit, (ok, given) => { A.results[i] = ok; A.given[i] = given || ''; A.step = Math.max(A.step, i + 1); save(); }, next, undefined, true);
   }
 }
 
@@ -1531,10 +1535,10 @@ function reviewItem(A, unit, i, n) {
   const V = unit.vocab, byWord = w => V.find(x => x.w === w);
   const item = { n, ok, given, why: st.why ? tr(st.why, lang) : '', note: '', label: '', correct: '', target: '' };
   if (st.k === 'mc') {
-    item.correct = tr(st.options[st.a], lang);
-    item.label = st.instr === 'meaning' ? `What does “${st.word}” mean?` : st.instr === 'pickWord' ? tr(st.q, lang) : st.q;
+    item.correct = tr(st.options[st.a], 'en');
+    item.label = st.instr === 'meaning' ? `What does “${st.word}” mean?` : st.instr === 'pickWord' ? tr(st.q, 'en') : st.q;
     if (!ok) {
-      const ci = st.options.findIndex(o => tr(o, lang) === given);
+      const ci = st.options.findIndex(o => tr(o, 'en') === given);
       if (st.instr === 'meaning' && ci >= 0 && st.ow) {
         item.note = th ? `คุณเลือกความหมายของคำว่า “${st.ow[ci]}” ไม่ใช่ “${st.word}”` : `You chose the meaning of “${st.ow[ci]}”, not “${st.word}”.`;
       } else if ((st.instr === 'fill' || st.instr === 'pickWord') && ci >= 0 && byWord(st.options[ci])) {
