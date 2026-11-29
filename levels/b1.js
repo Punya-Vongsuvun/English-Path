@@ -314,7 +314,7 @@ window.LEVEL_DATA = window.LEVEL_DATA || {};
           writing: {
             goal: W('Write about what happened before another past event.', 'เขียนเล่าเหตุการณ์ที่เกิดก่อนอีกเหตุการณ์หนึ่งในอดีต'),
             points: [
-              W('Past perfect = had + past participle: I had left my passport at home.', 'past perfect = had + past participle: I had left my passport at home.'),
+              W('Past perfect = had + past participle: I had left my passport at home.', 'past perfect = had + past participle (กริยาช่อง 3): I had left my passport at home (ฉันลืมพาสปอร์ตไว้ที่บ้านมาก่อนแล้ว)'),
               W('Use it for the earlier action: When I arrived, the train had left. (The train left first.)', 'ใช้กับเหตุการณ์ที่เกิดก่อน: When I arrived, the train had left. (รถไฟออกก่อน)'),
               W('Useful words: already, never … before, by the time, after, before.', 'คำที่ใช้บ่อย: already, never … before, by the time, after, before'),
               ...WRITE_STD
