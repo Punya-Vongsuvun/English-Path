@@ -2344,7 +2344,7 @@ function cupsHtml() {
     ? `<div class="cup on"><span class="ce">🏆</span><b>${L.code}</b><span class="small muted">${fmtDate(T[L.code].date + 'T12:00:00')}</span></div>`
     : `<div class="cup"><span class="ce">🏆</span><b>${L.code}</b><span class="small muted"${hlAttr()}>${hl('Pass the exam', 'สอบผ่านเพื่อรับ')}</span></div>`).join('')}</div></div>`;
 }
-const rewardsAllHtml = () => `<h2 style="margin:18px 0 8px">Rewards</h2>${mascotHtml('card')}${missionsHtml()}${stickerBookHtml(false)}${badgesHtml()}${cupsHtml()}`;
+const rewardsAllHtml = () => `<h2 style="margin:18px 0 8px"${hlAttr()}>${hl('Rewards', 'รางวัล')}</h2>${mascotHtml('card')}${missionsHtml()}${stickerBookHtml(false)}${badgesHtml()}${cupsHtml()}`;
 function kidHomeRewards() {
   const g = state.rewards.gifts;
   return `${mascotHtml('card kid-hero')}
@@ -2356,7 +2356,7 @@ function bindRewards(root) {
   const all = $('#rw-all', root); if (all) all.onclick = () => go('rewards');
 }
 ROUTES.rewards = view => {
-  view.innerHTML = `<div class="row between"><h1 style="margin:0">Rewards</h1>${langChipHtml()}</div>${mascotHtml('card')}${missionsHtml()}${stickerBookHtml(false)}${badgesHtml()}${cupsHtml()}`;
+  view.innerHTML = `<div class="row between"><h1 style="margin:0"${hlAttr()}>${hl('Rewards', 'รางวัล')}</h1>${langChipHtml()}</div>${mascotHtml('card')}${missionsHtml()}${stickerBookHtml(false)}${badgesHtml()}${cupsHtml()}`;
   bindLangChip(view);
   bindRewards(view);
 };
@@ -2371,7 +2371,7 @@ function rewardsBoxHtml(rw) {
     if (rw.mascot !== null) lines.push(`<div class="rw-line"><span class="rw-e mini">${mascotSvg(rw.mascot)}</span><span${hlAttr()}><b>${hl('Pip grew: ', 'Pip เติบโตเป็น: ')}${MASCOT[rw.mascot].name}!</b><br><span class="small muted">${hl('Keep collecting stars.', 'สะสมดาวต่อไปนะ')}</span></span></div>`);
     if (rw.gift) lines.push(`<div class="rw-line"><span class="rw-e">🎁</span><span${hlAttr()}><b>${hl('You got a gift box!', 'คุณได้กล่องของขวัญ!')}</b><br><span class="small muted">${rw.weekly ? hl('Weekly challenge complete.', 'ภารกิจประจำสัปดาห์สำเร็จ') : hl('All 3 missions complete.', 'ทำภารกิจครบทั้ง 3 ข้อ')}</span></span><button class="btn small" data-opengift${hlAttr()}>${hl('Open', 'เปิด')}</button></div>`);
   }
-  return `<div class="card rw-box"><h2>Rewards</h2>${lines.join('') || `<p class="small muted" style="margin:0 0 8px"${hlAttr()}>${hl('No new stickers or medals this time. Keep going!', 'ครั้งนี้ยังไม่มีสติกเกอร์หรือเหรียญใหม่ สู้ต่อไป!')}</p>`}
+  return `<div class="card rw-box"><h2${hlAttr()}>${hl('Rewards', 'รางวัล')}</h2>${lines.join('') || `<p class="small muted" style="margin:0 0 8px"${hlAttr()}>${hl('No new stickers or medals this time. Keep going!', 'ครั้งนี้ยังไม่มีสติกเกอร์หรือเหรียญใหม่ สู้ต่อไป!')}</p>`}
     <div class="small muted" style="margin-top:8px"${hlAttr()}>${hl(`Today’s missions: <b>${done} of 3</b> done${miss.claimed ? ' · gift box earned 🎁' : ''}`, `ภารกิจวันนี้: ทำแล้ว <b>${done} จาก 3</b>${miss.claimed ? ' · ได้กล่องของขวัญแล้ว 🎁' : ''}`)}</div></div>`;
 }
 
@@ -2556,7 +2556,7 @@ ROUTES.examresult = (view, [code]) => {
       <p class="small muted" style="margin:6px 0 0"${hlAttr()}>${hl('The line on each bar is 70%.', 'เส้นบนแถบแต่ละแถบคือ 70%')}</p></div>
     ${R.passed ? '' : `<div class="card"><h2${hlAttr()}>${hl('What to practise', 'ควรฝึกอะไร')}</h2>${weak.length ? `<ul class="steps">${weak.map(p => `<li${hlAttr()}>${esc(hl(EXAM_ADVICE[p.sk], EXAM_ADVICE_TH[p.sk]))}</li>`).join('')}</ul>`
       : `<p style="margin:0"${hlAttr()}>${hl('Every skill is above 70%, but the total is below 85%. Practise every skill a little more.', 'ทุกทักษะได้เกิน 70% แต่คะแนนรวมต่ำกว่า 85% ลองฝึกทุกทักษะเพิ่มอีกเล็กน้อย')}</p>`}</div>`}
-    ${R.badges.length ? `<div class="card"><h2>Rewards</h2>${R.badges.map(id => { const b = BADGES.find(x => x.id === id); return `<div class="rw-line"><span class="rw-e">${b.e}</span><span${hlAttr()}><b>${hl('New medal: ', 'เหรียญใหม่: ')}${esc(b.n)}</b><br><span class="small muted">${esc(hl(b.d, BADGE_TH[b.id]))}</span></span></div>`; }).join('')}</div>` : ''}
+    ${R.badges.length ? `<div class="card"><h2${hlAttr()}>${hl('Rewards', 'รางวัล')}</h2>${R.badges.map(id => { const b = BADGES.find(x => x.id === id); return `<div class="rw-line"><span class="rw-e">${b.e}</span><span${hlAttr()}><b>${hl('New medal: ', 'เหรียญใหม่: ')}${esc(b.n)}</b><br><span class="small muted">${esc(hl(b.d, BADGE_TH[b.id]))}</span></span></div>`; }).join('')}</div>` : ''}
     ${answerKeyHtml(R.review)}
     <div class="stack" style="margin-top:16px">
       ${R.passed ? `<button class="btn" id="go-learn"${hlAttr()}>${hl('Back to Learn', 'กลับไปหน้า Learn')}</button>` : `<button class="btn" id="retake">Take the exam again</button><button class="btn secondary" id="go-learn"${hlAttr()}>${hl('Back to Learn', 'กลับไปหน้า Learn')}</button>`}
