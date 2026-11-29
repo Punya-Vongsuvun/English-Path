@@ -1412,6 +1412,7 @@ function lessonView(view, A, unit) {
   $('#lang').onclick = () => {
     state.settings.helpLang = state.settings.helpLang === 'th' ? 'en' : 'th'; save();
     $('#lang').textContent = state.settings.helpLang === 'th' ? 'ไทย' : 'EN';
+    if (st.k === 'brief') { A.langs[i] = state.settings.helpLang; render(); return; }   // intro page changes right away
     toast('Help language will change from the next question');
   };
   const box = $('#ex', view);
@@ -1425,13 +1426,14 @@ function lessonView(view, A, unit) {
     const sk = SKILLS.find(s => s.id === A.skill), g = SKILL_GUIDE[A.skill], br = (unit.brief || {})[A.skill];
     const th = lang === 'th' ? ' lang="th"' : '';
     const li = arr => arr.map(x => `<li${th}>${esc(tr(x, lang))}</li>`).join('');
+    const h = (en, thai) => lang === 'th' ? thai : en;
     const btn = simple(`<span class="chip">${sk.icon} ${sk.name} · Unit ${findUnit(A.unitId).idx + 1}</span>
       <h1 style="margin-top:10px">${esc(unit.title)}</h1>
-      ${br ? `<div class="card"><h3>What you will learn</h3><p style="margin:0"${th}>${esc(tr(br.goal, lang))}</p></div>
-      <div class="card"><h3>Key points</h3><ul class="steps">${li(br.points)}</ul></div>` : ''}
-      <div class="card"><h3>How this lesson works</h3><ol class="steps">${li(g.how)}</ol></div>
-      <div class="card"><h3>Study tips</h3><ul class="steps">${li(g.tips)}</ul></div>
-      <div class="card"><h3>About the test</h3><p style="margin:0"${th}>${esc(tr(TEST_INFO[A.skill === 'speaking' ? 'speaking' : 'test'], lang))}</p></div>`, 'Start learning');
+      ${br ? `<div class="card"><h3${th}>${h('What you will learn', 'สิ่งที่จะได้เรียน')}</h3><p style="margin:0"${th}>${esc(tr(br.goal, lang))}</p></div>
+      <div class="card"><h3${th}>${h('Key points', 'ประเด็นสำคัญ')}</h3><ul class="steps">${li(br.points)}</ul></div>` : ''}
+      <div class="card"><h3${th}>${h('How this lesson works', 'บทเรียนนี้เรียนอย่างไร')}</h3><ol class="steps">${li(g.how)}</ol></div>
+      <div class="card"><h3${th}>${h('Study tips', 'เคล็ดลับการเรียน')}</h3><ul class="steps">${li(g.tips)}</ul></div>
+      <div class="card"><h3${th}>${h('About the test', 'เกี่ยวกับแบบทดสอบ')}</h3><p style="margin:0"${th}>${esc(tr(TEST_INFO[A.skill === 'speaking' ? 'speaking' : 'test'], lang))}</p></div>`, h('Start learning', 'เริ่มเรียน'));
     btn.onclick = next;
   } else if (st.k === 'testIntro') {
     const th = lang === 'th' ? ' lang="th"' : '';
