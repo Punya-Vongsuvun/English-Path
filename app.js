@@ -1007,6 +1007,14 @@ const TEST_INFO = {
     'หลังส่วนเรียนจะมีแบบทดสอบสั้นๆ ตอบแต่ละข้อแล้วรู้ผลทันที และเมื่อจบจะเฉลยทุกข้อพร้อมเหตุผล เมื่อกลับมาทำบทนี้อีกครั้งต้องเรียนก่อน และข้อสอบจะเป็นชุดใหม่'),
   speaking: G('Speaking is practice, so there is no test and no score. Finish all the sentences to pass.', 'การพูดเป็นการฝึก จึงไม่มีข้อสอบและไม่มีคะแนน ทำครบทุกประโยคก็ผ่าน')
 };
+/* Help-language helpers for pages outside a lesson (Review, Weekend Words) */
+const hl = (en, th) => state.settings.helpLang === 'th' ? th : en;
+const hlAttr = () => state.settings.helpLang === 'th' ? ' lang="th"' : '';
+const langChipHtml = () => `<button class="chip lang-chip" id="lang" aria-label="Help language">${state.settings.helpLang === 'th' ? 'ไทย' : 'EN'}</button>`;
+function bindLangChip(view) {
+  const b = $('#lang', view);
+  if (b) b.onclick = () => { state.settings.helpLang = state.settings.helpLang === 'th' ? 'en' : 'th'; save(); render(); };
+}
 const tr = (o, lang) => (o && typeof o === 'object' && !Array.isArray(o)) ? (o[lang] ?? o.en) : o;
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const PRAISE = {
@@ -1714,29 +1722,31 @@ ROUTES.review = view => {
   const mastered = keys.filter(k => state.vocab[k].box === 6).length;
   const n = dueCount(), allDue = dueKeys().length;
   let msg;
-  if (!keys.length) msg = 'Finish a Vocabulary lesson and its words will appear here.';
-  else if (allDue > 0 && n === 0) msg = `You reached today's limit of ${REVIEW_LIMIT} words. Come back tomorrow!`;
+  if (!keys.length) msg = hl('Finish a Vocabulary lesson and its words will appear here.', 'เรียนบทคำศัพท์ให้จบ แล้วคำศัพท์จะมาปรากฏที่นี่');
+  else if (allDue > 0 && n === 0) msg = hl(`You reached today's limit of ${REVIEW_LIMIT} words. Come back tomorrow!`, `วันนี้ทบทวนครบ ${REVIEW_LIMIT} คำแล้ว พรุ่งนี้มาต่อนะ!`);
   else if (n === 0) {
     const next = keys.map(k => state.vocab[k].due).sort()[0];
-    msg = `Nothing to review right now. Next review: ${fmtDate(next + 'T12:00:00')}.`;
-  } else msg = `${n} word${n === 1 ? '' : 's'} ready to review today.`;
+    msg = hl(`Nothing to review right now. Next review: ${fmtDate(next + 'T12:00:00')}.`, `ตอนนี้ไม่มีคำให้ทบทวน ทบทวนครั้งถัดไป: ${fmtDate(next + 'T12:00:00')}`);
+  } else msg = hl(`${n} word${n === 1 ? '' : 's'} ready to review today.`, `วันนี้มี ${n} คำพร้อมทบทวน`);
   view.innerHTML = `
-    <h1>Review</h1>
+    <div class="row between"><h1 style="margin:0">Review</h1>${langChipHtml()}</div>
     <div class="card empty">
       <div class="fi">${I.review}</div>
-      <h2>Vocabulary review</h2>
-      <p class="muted">${esc(msg)}</p>
-      ${n > 0 ? '<button class="btn" id="start">Start review</button>' : ''}
+      <h2${hlAttr()}>${hl('Vocabulary review', 'ทบทวนคำศัพท์')}</h2>
+      <p class="muted"${hlAttr()}>${esc(msg)}</p>
+      ${n > 0 ? `<button class="btn" id="start"${hlAttr()}>${hl('Start review', 'เริ่มทบทวน')}</button>` : ''}
     </div>
     <div class="grid2">
-      <div class="stat"><b>${keys.length}</b><span>Words learned</span></div>
-      <div class="stat"><b>${mastered}</b><span>Well remembered</span></div>
+      <div class="stat"><b>${keys.length}</b><span${hlAttr()}>${hl('Words learned', 'คำที่เรียนแล้ว')}</span></div>
+      <div class="stat"><b>${mastered}</b><span${hlAttr()}>${hl('Well remembered', 'จำได้ดี')}</span></div>
     </div>
-    <p class="small muted center">Words come back after 1, 2, 4, 7, 15 and 30 days. A wrong answer sends the word back to the start.</p>`;
+    <p class="small muted center"${hlAttr()}>${hl('Words come back after 1, 2, 4, 7, 15 and 30 days. A wrong answer sends the word back to the start.', 'คำศัพท์จะกลับมาหลังผ่านไป 1, 2, 4, 7, 15 และ 30 วัน ถ้าตอบผิดคำนั้นจะกลับไปเริ่มใหม่')}</p>`;
+  bindLangChip(view);
   const s = $('#start');
   if (s) s.onclick = () => {
     const queue = dueKeys().slice(0, reviewQuota());
     RV = { queue, i: 0, ok: 0, langs: {}, steps: {} };
+    reviewDone.played = false;
     render();
   };
 };
@@ -1768,14 +1778,16 @@ function reviewDone(view) {
   const kid = state.settings.mode === 'kid';
   const total = RV.queue.length, ok = RV.ok;
   view.innerHTML = `
-    <div class="center" style="padding-top:24px">
+    <div class="row" style="justify-content:flex-end">${langChipHtml()}</div>
+    <div class="center" style="padding-top:12px">
       <div style="font-size:64px">${kid ? '🎉' : '✅'}</div>
-      <h1>Review finished</h1>
-      <p class="muted">${kid ? 'Super memory! ' : ''}${ok} of ${total} correct.</p>
+      <h1${hlAttr()}>${hl('Review finished', 'ทบทวนเสร็จแล้ว')}</h1>
+      <p class="muted"${hlAttr()}>${kid ? hl('Super memory! ', 'ความจำเยี่ยม! ') : ''}${hl(`${ok} of ${total} correct.`, `ตอบถูก ${ok} จาก ${total} ข้อ`)}</p>
     </div>
-    <button class="btn" id="fin">Done</button>`;
-  SFX.play('done'); if (kid) confetti(30);
-  $('#fin').onclick = () => { RV = null; render(); };
+    <button class="btn" id="fin"${hlAttr()}>${hl('Done', 'เสร็จสิ้น')}</button>`;
+  bindLangChip(view);
+  if (!reviewDone.played) { reviewDone.played = true; SFX.play('done'); if (kid) confetti(30); }
+  $('#fin').onclick = () => { RV = null; reviewDone.played = false; render(); };
 }
 
 /* ================= Profile stats (Phase 2 item 8.7) ================= */

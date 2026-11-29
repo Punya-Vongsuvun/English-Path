@@ -107,52 +107,53 @@ function weeklyHomeCard() {
 function wwHub(view) {
   const id = wwWeekId(), S = wwSets()[id], pend = wwPending();
   const card = (icon, title, text, btnId, btnLabel, extra = '') => `<div class="card wk-card"><div class="wk-ic big" aria-hidden="true">${icon}</div>
-    <h2>${esc(title)}</h2><p class="muted">${esc(text)}</p>${btnId ? `<button class="btn" id="${btnId}">${esc(btnLabel)}</button>` : ''}${extra}</div>`;
-  let html = `<h1>Weekend Words</h1>
-    <p class="muted" style="margin-top:-4px">10 words every weekend. Learn them, test yourself, then check again after 2 days.</p>`;
+    <h2${hlAttr()}>${esc(title)}</h2><p class="muted"${hlAttr()}>${esc(text)}</p>${btnId ? `<button class="btn" id="${btnId}"${hlAttr()}>${esc(btnLabel)}</button>` : ''}${extra}</div>`;
+  let html = `<div class="row between"><h1 style="margin:0">Weekend Words</h1>${langChipHtml()}</div>
+    <p class="muted" style="margin-top:8px"${hlAttr()}>${hl('10 words every weekend. Learn them, test yourself, then check again after 2 days.', 'ทุกสุดสัปดาห์ 10 คำ เรียน ทดสอบตัวเอง แล้วเช็กซ้ำหลังผ่านไป 2 วัน')}</p>`;
   pend.forEach((p, i) => {
-    html += card('🔒', 'Quick recheck', `${p.recheck.items.length} words from ${wwFmt(p.id)}. Pass this check to make each word “Locked in”.`, 'recheck' + i, 'Start recheck');
+    html += card('🔒', 'Quick recheck', hl(`${p.recheck.items.length} words from ${wwFmt(p.id)}. Pass this check to make each word “Locked in”.`, `${p.recheck.items.length} คำจาก ${wwFmt(p.id)} ถ้าผ่านการเช็กนี้ แต่ละคำจะเป็น “Locked in”`), 'recheck' + i, 'Start recheck');
   });
   if (S) {
     const done = S.test && S.test.done;
-    if (!S.study.done) html += card('📖', S.makeup ? "Last weekend's words" : 'This weekend’s words', `${S.words.length} words you have already learned. Look, listen and say each word out loud.`, 'study', S.study.idx > 0 ? 'Continue studying' : 'Start studying');
-    else if (!S.test) html += card('📝', 'Ready for the test', 'Answer questions about your words in 3 different ways.', 'test', 'Start the test');
-    else if (!done) html += card('📝', 'Test in progress', 'Your place is saved.', 'test', 'Continue the test');
-    else html += card(S.recheck && !S.recheck.done ? '⏳' : '🎉', S.recheck && !S.recheck.done ? 'Test done' : 'All done this week',
-      S.recheck && !S.recheck.done ? `You remembered ${S.test.passed.length} of ${S.words.length} words. Quick recheck opens on ${wwFmt(S.recheck.due)}.`
-        : `Locked in ${(S.locked || []).length} of ${S.words.length} words.`, 'sum', 'See my results');
+    if (!S.study.done) html += card('📖', S.makeup ? hl("Last weekend's words", 'คำศัพท์ของสุดสัปดาห์ที่แล้ว') : hl('This weekend’s words', 'คำศัพท์สุดสัปดาห์นี้'), hl(`${S.words.length} words you have already learned. Look, listen and say each word out loud.`, `${S.words.length} คำที่คุณเคยเรียนแล้ว ดู ฟัง และพูดออกเสียงทีละคำ`), 'study', S.study.idx > 0 ? hl('Continue studying', 'เรียนต่อ') : hl('Start studying', 'เริ่มเรียน'));
+    else if (!S.test) html += card('📝', 'Ready for the test', hl('Answer questions about your words in 3 different ways.', 'ตอบคำถามเกี่ยวกับคำศัพท์ของคุณใน 3 รูปแบบ'), 'test', 'Start the test');
+    else if (!done) html += card('📝', 'Test in progress', hl('Your place is saved.', 'ระบบบันทึกตำแหน่งของคุณไว้แล้ว'), 'test', 'Continue the test');
+    else html += card(S.recheck && !S.recheck.done ? '⏳' : '🎉', S.recheck && !S.recheck.done ? hl('Test done', 'ทำแบบทดสอบเสร็จแล้ว') : hl('All done this week', 'เสร็จสัปดาห์นี้แล้ว'),
+      S.recheck && !S.recheck.done ? hl(`You remembered ${S.test.passed.length} of ${S.words.length} words. Quick recheck opens on ${wwFmt(S.recheck.due)}.`, `คุณจำได้ ${S.test.passed.length} จาก ${S.words.length} คำ การเช็กซ้ำจะเปิดวันที่ ${wwFmt(S.recheck.due)}`)
+        : hl(`Locked in ${(S.locked || []).length} of ${S.words.length} words.`, `Locked in ${(S.locked || []).length} จาก ${S.words.length} คำ`), 'sum', hl('See my results', 'ดูผลของฉัน'));
   } else if (wwLearnedCount() < WW.MIN) {
-    html += card('📚', 'Learn some words first', `Weekend Words uses words you have already learned. Finish a Vocabulary lesson in Learn first (at least ${WW.MIN} words).`, 'tolearn', 'Go to Learn');
+    html += card('📚', hl('Learn some words first', 'ต้องเรียนคำศัพท์ก่อน'), hl(`Weekend Words uses words you have already learned. Finish a Vocabulary lesson in Learn first (at least ${WW.MIN} words).`, `Weekend Words ใช้คำที่คุณเรียนแล้ว เรียนบทคำศัพท์ (Vocabulary) ใน Learn ให้จบก่อน (อย่างน้อย ${WW.MIN} คำ)`), 'tolearn', hl('Go to Learn', 'ไปที่ Learn'));
   } else if (wwIsWeekend()) {
-    html += card('✨', 'New words are open!', 'Your 10 words for this weekend are ready. They stay open until Sunday night.', 'new', 'Start Weekend Words');
+    html += card('✨', hl('New words are open!', 'เปิดคำศัพท์ใหม่แล้ว!'), hl('Your 10 words for this weekend are ready. They stay open until Sunday night.', 'คำศัพท์ 10 คำสำหรับสุดสัปดาห์นี้พร้อมแล้ว เปิดให้เรียนถึงคืนวันอาทิตย์'), 'new', hl('Start Weekend Words', 'เริ่ม Weekend Words'));
   } else if (wwCanMakeUp(id)) {
-    html += card('🕘', "Last weekend's words", 'You can still do them. Your words are chosen from what you have learned.', 'makeup', 'Do them now');
+    html += card('🕘', hl("Last weekend's words", 'คำศัพท์ของสุดสัปดาห์ที่แล้ว'), hl('You can still do them. Your words are chosen from what you have learned.', 'คุณยังทำได้ คำศัพท์เลือกมาจากสิ่งที่คุณเรียนแล้ว'), 'makeup', hl('Do them now', 'ทำตอนนี้'));
   } else {
-    html += card('🗓️', 'Next weekend', `Your next 10 words open on Saturday ${wwFmt(addDays(id, 7))}.`, '');
+    html += card('🗓️', hl('Next weekend', 'สุดสัปดาห์หน้า'), hl(`Your next 10 words open on Saturday ${wwFmt(addDays(id, 7))}.`, `คำศัพท์ 10 คำชุดต่อไปจะเปิดวันเสาร์ที่ ${wwFmt(addDays(id, 7))}`), '');
   }
   const hist = Object.values(wwSets()).filter(s => s.id !== id).sort((a, b) => b.id.localeCompare(a.id)).slice(0, 5);
   if (hist.length) {
-    html += `<h3 style="margin-top:20px">Earlier weekends</h3>` + hist.map(s => {
+    html += `<h3 style="margin-top:20px"${hlAttr()}>${hl('Earlier weekends', 'สุดสัปดาห์ก่อนหน้า')}</h3>` + hist.map(s => {
       let t;
-      if (!s.test || !s.test.done) t = 'Not finished';
-      else if (s.recheck && !s.recheck.done) t = `Test: ${s.test.passed.length} of ${s.words.length} · recheck waiting`;
-      else t = `Locked in ${(s.locked || []).length} of ${s.words.length}`;
-      return `<div class="card wk-hist"><b>${esc(wwFmt(s.id))}</b><span class="small muted">${esc(t)}</span></div>`;
+      if (!s.test || !s.test.done) t = hl('Not finished', 'ยังไม่เสร็จ');
+      else if (s.recheck && !s.recheck.done) t = hl(`Test: ${s.test.passed.length} of ${s.words.length} · recheck waiting`, `ทดสอบ: ${s.test.passed.length} จาก ${s.words.length} · รอเช็กซ้ำ`);
+      else t = hl(`Locked in ${(s.locked || []).length} of ${s.words.length}`, `Locked in ${(s.locked || []).length} จาก ${s.words.length} คำ`);
+      return `<div class="card wk-hist"><b>${esc(wwFmt(s.id))}</b><span class="small muted"${hlAttr()}>${esc(t)}</span></div>`;
     }).join('');
   }
   view.innerHTML = html;
+  bindLangChip(view);
   const on = (sel, fn) => { const b = $(sel, view); if (b) b.onclick = fn; };
   pend.forEach((p, i) => on('#recheck' + i, () => wwStartRecheck(p)));
   on('#study', () => go('weeklyplay/' + id + '/study'));
   on('#test', () => go('weeklyplay/' + id + '/test'));
   on('#sum', () => go('weeklyplay/' + id + '/summary'));
   on('#tolearn', () => go('learn'));
-  on('#new', () => { if (wwCreate(id, false)) go('weeklyplay/' + id + '/study'); else toast('Not enough learned words yet'); });
-  on('#makeup', () => { if (wwCreate(id, true)) go('weeklyplay/' + id + '/study'); else toast('Not enough learned words yet'); });
+  on('#new', () => { if (wwCreate(id, false)) go('weeklyplay/' + id + '/study'); else toast(hl('Not enough learned words yet', 'ยังเรียนคำศัพท์ไม่พอ')); });
+  on('#makeup', () => { if (wwCreate(id, true)) go('weeklyplay/' + id + '/study'); else toast(hl('Not enough learned words yet', 'ยังเรียนคำศัพท์ไม่พอ')); });
 }
 
 /* ---------- play routes ---------- */
-function wwTop(view, pos, total, onQuit, langChip) {
+function wwTop(view, pos, total, onQuit, langChip, instant) {
   view.innerHTML = `<div class="test-top">
       <button class="icon-btn" id="quit" aria-label="Stop for now">${I.close}</button>
       <div class="bar"><i style="width:${Math.round(pos / Math.max(1, total) * 100)}%"></i></div>
@@ -164,6 +165,7 @@ function wwTop(view, pos, total, onQuit, langChip) {
   if (l) l.onclick = () => {
     state.settings.helpLang = state.settings.helpLang === 'th' ? 'en' : 'th'; save();
     l.textContent = state.settings.helpLang === 'th' ? 'ไทย' : 'EN';
+    if (instant) { render(); return; }   // study page changes right away
     toast('Help language will change from the next question');
   };
   return $('#ex', view);
@@ -192,21 +194,21 @@ function wwStudy(view, s) {
     S.done = true; save(); go('weeklyplay/' + s.id + '/test'); return;
   }
   const total = S.order.length, wi = S.order[S.idx], e = wwEntry(s.words[wi]), rd = wwReadingHtml(e.w);
-  const box = wwTop(view, S.idx, total, () => { TTS.stop(); go('weekly'); }, false);
+  const box = wwTop(view, S.idx, total, () => { TTS.stop(); go('weekly'); }, true, true);
   const second = S.idx >= S.first;
-  box.innerHTML = `<span class="chip">${second ? 'Second look' : `Word ${S.idx + 1} of ${S.first}`}</span>
+  box.innerHTML = `<span class="chip"${hlAttr()}>${second ? hl('Second look', 'ดูอีกรอบ') : hl(`Word ${S.idx + 1} of ${S.first}`, `คำที่ ${S.idx + 1} จาก ${S.first}`)}</span>
     <div class="flash wk-flash">
       <div class="flash-w">${esc(e.w)}</div>
-      ${rd ? `<div class="wk-cap small muted">Thai reading</div><div class="wk-read" lang="th">${rd}</div>` : ''}
-      <div class="row wk-btns"><button class="btn small secondary" data-say="w">${I.volume} Normal</button><button class="btn small secondary" data-say="ws">${I.volume} Slow</button></div>
+      ${rd ? `<div class="wk-cap small muted"${hlAttr()}>${hl('Thai reading', 'คำอ่านภาษาไทย')}</div><div class="wk-read" lang="th">${rd}</div>` : ''}
+      <div class="row wk-btns"><button class="btn small secondary" data-say="w">${I.volume} ${hl('Normal', 'ปกติ')}</button><button class="btn small secondary" data-say="ws">${I.volume} ${hl('Slow', 'ช้า')}</button></div>
       <div class="flash-m" lang="th">${esc(e.th)}</div>
       <p class="wk-en">${esc(e.en)}</p>
       <p class="flash-ex">“${esc(e.ex)}”</p>
       <p class="muted small" lang="th" style="margin-top:0">${esc(e.exTh)}</p>
-      <div class="row wk-btns"><button class="btn small secondary" data-say="x">${I.volume} Sentence</button><button class="btn small secondary" data-say="xs">${I.volume} Slow</button></div>
+      <div class="row wk-btns"><button class="btn small secondary" data-say="x">${I.volume} ${hl('Sentence', 'ประโยค')}</button><button class="btn small secondary" data-say="xs">${I.volume} ${hl('Slow', 'ช้า')}</button></div>
     </div>
-    <p class="small muted center">Listen, then say the word out loud two times. Then tell yourself how it went.</p>
-    <div class="sticky-bottom" data-bottom><div class="grid2"><button class="btn secondary" id="again">Not sure yet</button><button class="btn" id="know">I know it</button></div></div>`;
+    <p class="small muted center"${hlAttr()}>${hl('Listen, then say the word out loud two times. Then tell yourself how it went.', 'ฟัง แล้วพูดคำนั้นออกเสียงสองครั้ง จากนั้นบอกตัวเองว่าทำได้แค่ไหน')}</p>
+    <div class="sticky-bottom" data-bottom><div class="grid2"><button class="btn secondary" id="again"${hlAttr()}>${hl('Not sure yet', 'ยังไม่แน่ใจ')}</button><button class="btn" id="know"${hlAttr()}>${hl('I know it', 'จำได้แล้ว')}</button></div></div>`;
   const say = { w: [e.w], ws: [e.w, { rate: 0.6 }], x: [e.ex], xs: [e.ex, { rate: 0.6 }] };
   $$('[data-say]', box).forEach(b => b.onclick = () => TTS.speak(...say[b.dataset.say]));
   const nextCard = unsure => {
@@ -309,7 +311,7 @@ function wwQuestion(view, s, R, mode) {
       if (R.pos >= R.queue.length) { if (mode === 'test') wwFinishTest(s); else wwFinishRecheck(s); }
     }
     save();
-  }, () => render(), 'Continue');
+  }, () => render(), 'Continue', true);
 }
 
 /* ---------- 3. recheck after 2 days ---------- */
@@ -349,18 +351,19 @@ function wwSummary(view, s) {
   if (final && s.recheck) {
     const lockedI = s.words.map((x, i) => i).filter(i => s.locked.includes(s.words[i].w));
     const rest = s.words.map((x, i) => i).filter(i => !lockedI.includes(i));
-    html = `<div class="center" style="padding-top:12px"><div style="font-size:64px">${kid ? '🎉' : '🔒'}</div><h1>Locked in ${lockedI.length} of ${n}</h1>
-      <p class="muted">${lockedI.length === n ? 'You remembered every word. Great memory!' : 'These words passed the test and the recheck.'}</p></div>
+    html = `<div class="row" style="justify-content:flex-end">${langChipHtml()}</div><div class="center" style="padding-top:12px"><div style="font-size:64px">${kid ? '🎉' : '🔒'}</div><h1${hlAttr()}>${hl(`Locked in ${lockedI.length} of ${n}`, `Locked in ${lockedI.length} จาก ${n} คำ`)}</h1>
+      <p class="muted"${hlAttr()}>${lockedI.length === n ? hl('You remembered every word. Great memory!', 'คุณจำได้ครบทุกคำ ความจำเยี่ยม!') : hl('These words passed the test and the recheck.', 'คำเหล่านี้ผ่านทั้งข้อสอบและการเช็กซ้ำ')}</p></div>
       ${lockedI.length ? `<div class="card"><h3>Locked in 🔒</h3>${lockedI.map(i => row(i, '🔒')).join('')}</div>` : ''}
-      ${rest.length ? `<div class="card"><h3>Back to Review 🔁</h3><p class="small muted" style="margin-top:0">These words will come back in your Review tab.</p>${rest.map(i => row(i, '🔁')).join('')}</div>` : ''}`;
+      ${rest.length ? `<div class="card"><h3${hlAttr()}>${hl('Back to Review 🔁', 'กลับไปทบทวน 🔁')}</h3><p class="small muted" style="margin-top:0"${hlAttr()}>${hl('These words will come back in your Review tab.', 'คำเหล่านี้จะกลับมาในแท็บ Review')}</p>${rest.map(i => row(i, '🔁')).join('')}</div>` : ''}`;
   } else {
-    html = `<div class="center" style="padding-top:12px"><div style="font-size:64px">${kid ? '🎉' : '🎯'}</div><h1>Test finished</h1>
-      <p class="muted">You remembered <b>${T.passed.length} of ${n}</b> words today.${kid ? ' Super memory!' : ''}</p></div>
-      ${T.passed.length ? `<div class="card"><h3>Passed ✅</h3>${T.passed.map(i => row(i, '✅')).join('')}
-        <p class="small muted" style="margin-bottom:0">${s.recheck ? `Come back on ${esc(wwFmt(s.recheck.due))} for a quick recheck. Pass it to make a word “Locked in”.` : ''}</p></div>` : ''}
-      ${T.failed.length ? `<div class="card"><h3>To review 🔁</h3><p class="small muted" style="margin-top:0">These words were added to your Review for tomorrow.</p>${T.failed.map(i => row(i, '🔁')).join('')}</div>` : ''}`;
+    html = `<div class="row" style="justify-content:flex-end">${langChipHtml()}</div><div class="center" style="padding-top:12px"><div style="font-size:64px">${kid ? '🎉' : '🎯'}</div><h1${hlAttr()}>${hl('Test finished', 'ทดสอบเสร็จแล้ว')}</h1>
+      <p class="muted"${hlAttr()}>${hl(`You remembered <b>${T.passed.length} of ${n}</b> words today.${kid ? ' Super memory!' : ''}`, `วันนี้คุณจำได้ <b>${T.passed.length} จาก ${n}</b> คำ${kid ? ' ความจำเยี่ยม!' : ''}`)}</p></div>
+      ${T.passed.length ? `<div class="card"><h3${hlAttr()}>${hl('Passed ✅', 'ผ่าน ✅')}</h3>${T.passed.map(i => row(i, '✅')).join('')}
+        <p class="small muted" style="margin-bottom:0">${s.recheck ? hl(`Come back on ${esc(wwFmt(s.recheck.due))} for a quick recheck. Pass it to make a word “Locked in”.`, `กลับมาเช็กซ้ำอีกครั้งวันที่ ${esc(wwFmt(s.recheck.due))} ถ้าผ่านคำนั้นจะเป็น “Locked in”`) : ''}</p></div>` : ''}
+      ${T.failed.length ? `<div class="card"><h3${hlAttr()}>${hl('To review 🔁', 'ต้องทบทวน 🔁')}</h3><p class="small muted" style="margin-top:0"${hlAttr()}>${hl('These words were added to your Review for tomorrow.', 'คำเหล่านี้ถูกเพิ่มเข้า Review สำหรับพรุ่งนี้')}</p>${T.failed.map(i => row(i, '🔁')).join('')}</div>` : ''}`;
   }
-  view.innerHTML = html + `<button class="btn" id="fin">Done</button>`;
+  view.innerHTML = html + `<button class="btn" id="fin"${hlAttr()}>${hl('Done', 'เสร็จสิ้น')}</button>`;
+  bindLangChip(view);
   $$('[data-say]', view).forEach(b => b.onclick = () => TTS.speak(b.dataset.say));
   $('#fin').onclick = () => go('weekly');
   const stage = s.id + (final ? ':final' : ':test');
